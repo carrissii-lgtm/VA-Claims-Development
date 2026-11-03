@@ -18,5 +18,5 @@ description: Update the Title 38 data and check what changed. Use when the month
    - `needs_review` should not grow.
 6. For each changed section that the code cites, grep the package (`grep -rn '"<section>' vaclaims`) and confirm the
    quoted text and the rule still match (`python -m vaclaims cite <section>`).
-7. Run `python -m unittest discover -s tests` and `python -m pyflakes vaclaims evidence_validation tests scripts`, then the
+7. Run `python -m unittest discover -s tests` and `python -m pyflakes vaclaims tests scripts`, then the
    `new-feature` skill's commit and PR steps. In the PR body, paste the diff summary and list each section changed.

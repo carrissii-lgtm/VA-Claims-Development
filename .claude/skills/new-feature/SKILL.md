@@ -22,7 +22,7 @@ Docs (check each one):
 9. `python -m vaclaims -h` still prints (catches help-text errors).
 
 Ship:
-10. `python -m unittest discover -s tests`, `python -m pyflakes vaclaims evidence_validation tests scripts`, and the `privacy-check`
+10. `python -m unittest discover -s tests`, `python -m pyflakes vaclaims tests scripts`, and the `privacy-check`
     skill on the staged files.
 11. Commit with a message that says what and why, ending with the session's attribution lines; no model names.
 12. `git push -u origin <branch>`; open a draft PR (summary and test plan); then follow the owner's instruction for
