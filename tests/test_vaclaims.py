@@ -3,7 +3,7 @@ import unittest
 
 from pathlib import Path
 
-from vaclaims import bva, changes, nexus, schedule
+from vaclaims import bva, changes, letter, nexus, schedule
 from vaclaims.cfr import clean, default_cfr, paragraph_paths, parse_citation
 from vaclaims.evidence import Evidence, weigh, weigh_element
 from vaclaims.ratings import Disability, combine, combine_pair, combined_rating
@@ -218,6 +218,77 @@ class NexusTests(unittest.TestCase):
     def test_credentials_are_case_sensitive(self):
         result = nexus.review("I do not agree.", "direct")
         self.assertEqual(result.findings[0].status, "missing")
+
+
+class _FakeBlock:
+    def __init__(self, text):
+        self.type, self.text = "text", text
+
+
+class _FakeResponse:
+    def __init__(self, text, stop_reason="end_turn"):
+        self.content, self.stop_reason = [_FakeBlock(text)], stop_reason
+
+
+class _FakeClient:
+    def __init__(self, text, stop_reason="end_turn"):
+        self.calls = []
+        response = _FakeResponse(text, stop_reason)
+        client = self
+
+        class _Messages:
+            def create(self, **kwargs):
+                client.calls.append(kwargs)
+                return response
+
+        self.beta = type("Beta", (), {"messages": _Messages()})()
+
+
+class LetterTests(unittest.TestCase):
+    def setUp(self):
+        self.intake = letter.Intake.from_json(EXAMPLES / "nexus_intake_secondary.json")
+
+    def test_template_leaves_medical_judgment_to_the_clinician(self):
+        result = letter.draft(self.intake)
+        self.assertTrue(result.text.startswith(letter.BANNER))
+        open_items = " ".join(result.not_yet_met)
+        for needed in ("credentials", "medical reasoning", "literature", "evidence against", "baseline"):
+            self.assertIn(needed, open_items)
+        self.assertNotIn("et al", nexus.PLACEHOLDER.sub("", result.text))
+
+    def test_template_uses_only_intake_facts(self):
+        text = letter.template_draft(self.intake)
+        self.assertIn("AHI 24", text)
+        self.assertIn("[DOCTOR: full name and credentials]", text)
+
+    def test_missing_theory_fact_is_rejected(self):
+        with self.assertRaises(ValueError):
+            letter.Intake(theory="secondary", veteran_name="x", condition="y")
+
+    def test_every_theory_drafts(self):
+        facts = {"in_service_event": "a 2008 knee injury", "service_connected_condition": "PTSD",
+                 "stressor": "a 2008 IED blast", "preexisting_condition": "asthma"}
+        for theory in nexus.ALL:
+            text = letter.template_draft(letter.Intake(theory=theory, veteran_name="x", condition="y", **facts))
+            self.assertIsNotNone(nexus.review(text, theory))
+
+    def test_ai_request_shape_and_banner(self):
+        client = _FakeClient("Re: polished letter without the banner")
+        text = letter.ai_draft(self.intake, client=client)
+        call = client.calls[0]
+        self.assertEqual(call["model"], "claude-opus-5-5")
+        self.assertEqual(call["fallbacks"], "default")
+        self.assertIn("server-side-fallback-2026-07-01", call["betas"])
+        self.assertIn("Template draft to rewrite", call["messages"][0]["content"])
+        self.assertTrue(text.startswith(letter.BANNER))
+
+    def test_ai_invented_citation_is_flagged(self):
+        text = letter.ai_draft(self.intake, client=_FakeClient(letter.BANNER + " Smith et al. (2019) showed this."))
+        self.assertIn("Verify or delete every citation", text)
+
+    def test_ai_refusal_raises(self):
+        with self.assertRaises(letter.DraftRefused):
+            letter.ai_draft(self.intake, client=_FakeClient("", stop_reason="refusal"))
 
 
 if __name__ == "__main__":

@@ -98,12 +98,18 @@ ITEMS: tuple[Item, ...] = (
          "Makes the opinion's source verifiable.", (), practical=True),
 )
 
+PLACEHOLDER = re.compile(r"\[DOCTOR:[^\]]*\]")
+# A restated list of the opinion questions is not an answer to them.
+QUESTIONS_BLOCK = re.compile(r"^Questions this opinion answers:.*?(?:\n\s*\n|\Z)", re.S | re.M)
+DRAFT_BANNER = re.compile(r"^DRAFT FOR THE CLINICIAN'S REVIEW\..*?(?:\n\s*\n|\Z)", re.S | re.M)
 _HEDGE = re.compile(r"\b(may|might|possibly|perhaps|could|conceivabl\w*|cannot (?:be )?(?:ruled out|exclude\w*)|"
                     r"can(?:not|'t) rule out|speculat\w*|suggests?)\b", re.I)
 _LINK = re.compile(r"\b(relat\w*|caus\w*|due to|result\w*|aggravat\w*|connect\w*|link\w*|secondary)\b", re.I)
 _STANDARD = re.compile(r"\b(at least as likely as not|more likely than not|as likely as not|"
                        r"50 ?(?:percent|%) or (?:greater|more))\b", re.I)
 _NEGATIVE = re.compile(r"\bless likely than not\b", re.I)
+_RESPONSE = re.compile(r"\b(?:however|but|because|does not|did not|do not|nevertheless|still holds|outweigh\w*|"
+                       r"less persuasive|neither|explains? the timing)\b", re.I)
 # Sentences reporting someone else's opinion (e.g. a VA examiner's) rather than the author's own conclusion.
 _ATTRIBUTED = re.compile(r"\b(?:examiner|VA (?:exam\w*|opinion|physician|clinician)|(?:he|she|they) (?:concluded|opined|found|stated)|"
                          r"according to|previous(?:ly)? opin\w*)\b", re.I)
@@ -116,7 +122,7 @@ PATTERNS = {
     "history": r"\b(?:in[- ]service|during (?:active |military )*service|while (?:on active duty|deployed|serving)|"
                r"deploy\w*|enlist\w*|basic training|discharge\w*)\b",
     "diagnosis": r"\bdiagnos\w*\b",
-    "rationale": r"\b(?:because|rationale|mechanism|pathophysiolog\w*|the reason|explain\w*|consistent with|"
+    "rationale": r"\b(?:because|mechanism|pathophysiolog\w*|the reason|explains|consistent with|"
                  r"this is supported by|supports? (?:the|my) (?:conclusion|opinion))\b",
     "literature": r"\bet al\b|\bjournal\b|\bstud(?:y|ies)\b|\bliterature\b|\bguidelines?\b|\(\d{4}\)",
     "contrary_evidence": r"\bVA (?:exam\w*|opinion)\b|\bcontrary\b|\bother (?:possible )?causes?\b|\bdespite\b|"
@@ -174,6 +180,7 @@ class Review:
     findings: list[Finding]
     favorable: bool | None
     suggested_ratings: dict[str, str] = field(default_factory=dict)
+    placeholders: list[str] = field(default_factory=list)
 
     @property
     def problems(self) -> list[Finding]:
@@ -185,7 +192,11 @@ def _sentences(text: str) -> list[str]:
 
 
 def review(text: str, theory: str) -> Review:
-    """Scan a draft letter for each checklist item. Flags are prompts for a person to confirm, not conclusions."""
+    """Scan a draft letter for each checklist item. Flags are prompts for a person to confirm, not conclusions.
+
+    Text inside [DOCTOR: ...] placeholders is ignored, so an item only counts once the clinician has written it."""
+    placeholders = PLACEHOLDER.findall(text)
+    text = DRAFT_BANNER.sub("", QUESTIONS_BLOCK.sub("", PLACEHOLDER.sub(" ", text)))
     findings = []
     sentences = _sentences(text)
     own = [s for s in sentences if not _ATTRIBUTED.search(s)]
@@ -223,11 +234,13 @@ def review(text: str, theory: str) -> Review:
             elif _NO_BASELINE.search(text):
                 status, detail = "weak", ("The letter says no baseline evidence exists; VA will not concede aggravation "
                                           "without it (§ 3.310(b)), so the claim rests on causation.")
+        if item.key == "contrary_evidence" and found and not _RESPONSE.search(text):
+            status, detail = "weak", "Mentions contrary evidence but does not explain why the conclusion still holds."
         if item.key == "literature" and not found:
             status, detail = "weak", "Optional, but no literature or guidelines are cited."
         findings.append(Finding(item, status, detail))
     favorable = False if own_negative else True if own_positive else None
-    return Review(theory, findings, favorable, _suggest_ratings(findings))
+    return Review(theory, findings, favorable, _suggest_ratings(findings), placeholders)
 
 
 def _suggest_ratings(findings: list[Finding]) -> dict[str, str]:

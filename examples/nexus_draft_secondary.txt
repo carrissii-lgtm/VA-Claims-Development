@@ -1,0 +1,41 @@
+DRAFT FOR THE CLINICIAN'S REVIEW. Prepared from information the veteran provided. It is a starting point, not an opinion: edit, rewrite, or delete anything you do not agree with, complete every [DOCTOR: ...] item, and sign only if the final letter reflects your own independent medical judgment.
+
+Re: John Doe (sample): obstructive sleep apnea
+
+Questions this opinion answers:
+1. Is it at least as likely as not (50 percent or greater probability) that the veteran's obstructive sleep apnea was caused by the service-connected PTSD, rated 50 percent since 2013?
+2. Is it at least as likely as not that the veteran's obstructive sleep apnea has been aggravated (permanently worsened beyond its natural progress) by the service-connected PTSD, rated 50 percent since 2013? If so, what was the baseline severity before the aggravation, based on medical records from before it began?
+
+Qualifications
+I am [DOCTOR: full name and credentials], [DOCTOR: specialty and board certification], with [DOCTOR: years of experience] treating conditions such as obstructive sleep apnea. [DOCTOR: how long you have treated the veteran, or that you are giving a records-based opinion.]
+
+Records reviewed
+I reviewed the following records:
+- Service treatment records (2004-2012)
+- VA treatment records (2012-2025), including the PTSD rating decision
+- Polysomnogram, June 2024
+- VA examination, August 2024
+- [DOCTOR: add or remove records to match what you actually reviewed]
+
+History
+The veteran served in the Army from 2004 to 2012, including a 2008 deployment to Iraq. The veteran is service connected for PTSD, rated 50 percent since 2013. Symptoms of obstructive sleep apnea began in 2015, after he gained about 45 pounds while taking mirtazapine for PTSD. Snoring and witnessed apneas have continued nightly since then. The veteran was diagnosed with moderate obstructive sleep apnea (AHI 24) by polysomnography in June 2024. [DOCTOR: correct anything above that does not match the records.]
+
+Statements of the veteran and others
+I considered the following accounts:
+- The veteran's spouse reports loud snoring and pauses in breathing beginning in 2015.
+
+Opinion
+It is at least as likely as not (50 percent or greater probability) that the veteran's obstructive sleep apnea was caused by the service-connected PTSD, rated 50 percent since 2013. [DOCTOR: keep this conclusion only if you agree; otherwise replace it with your own.]
+It is also at least as likely as not (50 percent or greater probability) that the veteran's obstructive sleep apnea has been aggravated, meaning permanently worsened beyond its natural progress, by the service-connected PTSD, rated 50 percent since 2013. [DOCTOR: keep this conclusion only if you agree; otherwise replace it with your own.]
+[DOCTOR: if you find aggravation, state the baseline severity before it began, based on medical records dated before the aggravation. VA will not concede aggravation without it (38 C.F.R. § 3.310(b)).]
+
+Rationale
+[DOCTOR: explain the medical reasoning that connects this veteran's history to your conclusion: the mechanism, the timing, and why the facts above support it. This is the most important part of the letter.]
+[DOCTOR: cite any medical literature or guidelines you rely on, and tie them to this veteran's facts.]
+
+Evidence against the claim
+I considered: the August 2024 VA examiner concluded the sleep apnea was less likely than not caused by PTSD, without addressing medication-related weight gain or aggravation. [DOCTOR: explain why your conclusion still holds.]
+I considered other possible causes, including age, alcohol use. [DOCTOR: explain why they do not account for the condition as well.]
+
+Sincerely,
+[DOCTOR: signature, printed name, credentials, license number, contact information, and date]

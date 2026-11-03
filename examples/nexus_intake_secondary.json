@@ -1,0 +1,15 @@
+{
+  "theory": "secondary",
+  "veteran_name": "John Doe (sample)",
+  "condition": "obstructive sleep apnea",
+  "diagnosis": "moderate obstructive sleep apnea (AHI 24) by polysomnography in June 2024",
+  "service": "the Army from 2004 to 2012, including a 2008 deployment to Iraq",
+  "service_connected_condition": "PTSD, rated 50 percent since 2013",
+  "symptom_onset": "in 2015, after he gained about 45 pounds while taking mirtazapine for PTSD",
+  "course": "Snoring and witnessed apneas have continued nightly since then",
+  "records": ["Service treatment records (2004-2012)", "VA treatment records (2012-2025), including the PTSD rating decision",
+              "Polysomnogram, June 2024", "VA examination, August 2024"],
+  "lay_statements": ["The veteran's spouse reports loud snoring and pauses in breathing beginning in 2015."],
+  "contrary_evidence": ["the August 2024 VA examiner concluded the sleep apnea was less likely than not caused by PTSD, without addressing medication-related weight gain or aggravation"],
+  "other_possible_causes": ["age", "alcohol use"]
+}

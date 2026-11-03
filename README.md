@@ -16,12 +16,14 @@ especially case law, before relying on it in a filing.
 | Service connection | `vaclaims/service_connection.py` | Element checklists for direct, PTSD, secondary, presumptive (chronic, herbicide, Camp Lejeune, POW, Gulf War, burn pits), and aggravation, each element tied to its paragraph |
 | Evidence rubric | `vaclaims/evidence.py` | Probative-weight scoring (competence, factual accuracy, rationale, certainty, consistency, timing, plausibility) and element weighing under the benefit-of-the-doubt rule, § 3.102 |
 | Nexus letters | `vaclaims/nexus.py` | A printable checklist for the clinician, tailored to the theory (ready-made in `examples/nexus_checklists/`), and a review of a draft letter that flags hedging, a missing standard or rationale, unanswered causation/aggravation, and more |
+| Letter drafts | `vaclaims/letter.py` | A draft nexus letter built from the veteran's intake for the clinician to edit and sign only if they agree; medical judgment, findings, and literature are left as `[DOCTOR: ...]` items. Optional Claude polish (`--ai`) |
 | Board examples | `vaclaims/bva.py` | 937 Board reasoning sentences from 75 decisions, searchable by rubric factor |
 | Change tracking | `vaclaims/changes.py` | Snapshot of every section; reports which sections changed in a new edition and which features depend on them |
 
 ## Usage
 
-Python 3.10+ with no third-party packages.
+Python 3.10+ with no third-party packages. The optional `--ai` letter polish needs `pip install anthropic` and
+Anthropic API credentials (`ANTHROPIC_API_KEY`); it uses Claude Opus 5.5 and costs a small amount per letter.
 
 ```bash
 python -m vaclaims cite "38 CFR 3.310(b)"          # quote a regulation
@@ -32,6 +34,8 @@ python -m vaclaims theory secondary --quote         # elements of a theory, with
 python -m vaclaims presumptive "prostate cancer"    # is it on a presumptive list?
 python -m vaclaims assess examples/secondary_claim.json -v   # weigh a claim's evidence
 python -m vaclaims nexus checklist secondary --out checklist.md   # checklist to give the doctor
+python -m vaclaims nexus draft examples/nexus_intake_secondary.json --out draft.txt   # draft a letter for the doctor
+python -m vaclaims nexus draft examples/nexus_intake_secondary.json --ai   # same, polished by Claude
 python -m vaclaims nexus review examples/nexus_letter_draft.txt --theory secondary   # flag gaps in a draft
 python -m vaclaims bva --factor rationale           # how the Board weighs reasoning
 python -m vaclaims fetch && python -m vaclaims changes data/govinfo/ECFR-title38.new.xml   # check for amendments

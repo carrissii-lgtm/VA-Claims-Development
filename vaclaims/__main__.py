@@ -147,6 +147,32 @@ def cmd_nexus_review(args):
     print("\nThis is a text scan; a person must confirm each flag. It cannot judge medical accuracy.")
 
 
+def cmd_nexus_draft(args):
+    from .letter import DraftRefused, Intake, draft
+
+    intake = Intake.from_json(args.intake)
+    try:
+        result = draft(intake, use_ai=args.ai)
+    except ImportError:
+        sys.exit("The AI draft needs the anthropic package: pip install anthropic")
+    except DraftRefused as e:
+        sys.exit(str(e))
+    if args.out:
+        Path(args.out).write_text(result.text, encoding="utf-8")
+        print(f"Wrote draft to {args.out}\n")
+    else:
+        print(result.text)
+    print(f"The draft already covers {len(result.done)} checklist items.")
+    if result.not_yet_met:
+        print("Not yet met (the clinician must write these):")
+        for item in result.not_yet_met:
+            print(_wrap(item, "  - ", "    "))
+    print(f"\nOpen [DOCTOR: ...] items for the clinician: {len(result.doctor_todo)}")
+    for item in result.doctor_todo:
+        print(_wrap(item, "  * ", "    "))
+    print("\nThe clinician must sign only if the final letter reflects their own medical judgment.")
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -233,6 +259,11 @@ def main(argv=None):
     n.add_argument("theory", choices=nexus.ALL)
     n.add_argument("--out", help="write Markdown to this file")
     n.set_defaults(func=cmd_nexus_checklist)
+    n = nsub.add_parser("draft", help="draft a letter for the clinician from an intake JSON file (see examples/)")
+    n.add_argument("intake")
+    n.add_argument("--ai", action="store_true", help="polish the draft with Claude (needs anthropic package and API key)")
+    n.add_argument("--out", help="write the draft to this file")
+    n.set_defaults(func=cmd_nexus_draft)
     n = nsub.add_parser("review", help="flag gaps in a draft letter (plain text file)")
     n.add_argument("file")
     n.add_argument("--theory", choices=nexus.ALL, required=True)
