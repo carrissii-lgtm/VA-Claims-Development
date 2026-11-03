@@ -19,7 +19,8 @@ CourtListener connector) before they ship.
 7. ~~**Separate ratings without pyramiding** (F2) and **rating protection** (G2).~~ Done: `vaclaims/protection.py`
    (double-counting under a shared formula and the amputation limit; symptom-level overlap still needs review by hand).
 8. ~~**Failure-to-report warning** (E1).~~ Done: every C&P prep sheet (`vaclaims/cp_prep.py`).
-9. **Decision-letter AI mode** (F1).
+9. ~~**Decision-letter AI mode** (F1).~~ Done: `read-letter --ai`; findings and reasons the model returns are kept
+   only if they appear in the letter.
 10. **Fill-ins** (section H), as data becomes available.
 11. ~~**Citation list**~~ Done: `vaclaims/citations.py` (`python -m vaclaims citations`).
 

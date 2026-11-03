@@ -299,10 +299,14 @@ def cmd_statement_review(args):
 def cmd_read_letter(args):
     from datetime import date
 
-    from .decision_letter import read
+    from .decision_letter import ai_read, read
     from .review_options import Situation, choose, cue_hint
 
-    reading = read(Path(args.file).read_text(encoding="utf-8"))
+    text = Path(args.file).read_text(encoding="utf-8")
+    try:
+        reading = ai_read(text) if args.ai else read(text)
+    except ImportError:
+        sys.exit("The AI reader needs the anthropic package: pip install anthropic")
     print(f"Decision date: {reading.decision_date or 'not found'}\n\nIssues decided:")
     for i in reading.issues:
         print(f"  - {i.text}: {i.outcome}" + (f" ({i.percent}%)" if i.percent is not None else ""))
@@ -320,7 +324,8 @@ def cmd_read_letter(args):
             print(f"\nBest-fitting review option: {best.name} ({best.form}). {best.deadline}")
         if cue_hint(situation):
             print(_wrap(cue_hint(situation)))
-    print("\nPattern matching only: read the letter to confirm.")
+    print("\n" + ("AI reading, checked against the letter's text" if args.ai else "Pattern matching only")
+          + ": read the letter to confirm.")
 
 
 def cmd_special(args):
@@ -601,6 +606,7 @@ def main(argv=None):
     s = sub.add_parser("read-letter", help="read a VA decision letter (text) and suggest the review option")
     s.add_argument("file")
     s.add_argument("--decision", default="initial", choices=["initial", "supplemental", "higher_level_review", "board"])
+    s.add_argument("--ai", action="store_true", help="read with Claude (needs anthropic package and API key)")
     s.set_defaults(func=cmd_read_letter)
 
     s = sub.add_parser("special", help="screen for TDIU, temporary 100%, extraschedular, and SMC")

@@ -711,5 +711,29 @@ class FailureToReportTests(unittest.TestCase):
         self.assertIn("the claim shall be denied", text)
 
 
+class LetterAITests(unittest.TestCase):
+    def test_ai_reading_is_checked_against_the_letter(self):
+        import json
+
+        from vaclaims.decision_letter import ai_read
+
+        letter = (EXAMPLES / "decision_letter_sample.txt").read_text()
+        reply = json.dumps({
+            "decision_date": "March 1, 2026",
+            "issues": [{"text": "Service connection for obstructive sleep apnea", "outcome": "denied", "percent": None}],
+            "favorable_findings": ["We found that you have a current diagnosis of obstructive sleep apnea.",
+                                   "We found that the veteran served in combat."],
+            "reasons": ["The VA examiner did not address whether your sleep apnea was aggravated by your PTSD medication."],
+            "problems": ["inadequate_exam", "made_up_problem"]})
+        client = _FakeClient(reply)
+        r = ai_read(letter, client=client)
+        self.assertEqual(r.decision_date, "March 1, 2026")
+        self.assertEqual(len(r.favorable_findings), 1)
+        self.assertEqual(r.problems, ["inadequate_exam"])
+        self.assertEqual(client.calls[0]["fallbacks"], "default")
+        with self.assertRaises(RuntimeError):
+            ai_read(letter, client=_FakeClient("", stop_reason="refusal"))
+
+
 if __name__ == "__main__":
     unittest.main()

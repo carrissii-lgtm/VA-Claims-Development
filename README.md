@@ -56,6 +56,7 @@ python -m vaclaims nexus review examples/nexus_letter_draft.txt --theory seconda
 python -m vaclaims statement draft examples/statement_intake_spouse.json --out memo.txt   # certified memo
 python -m vaclaims statement review memo.txt --element current_disability --onset 2015   # gaps and weight
 python -m vaclaims read-letter examples/decision_letter_sample.txt   # what VA decided and what to do next
+python -m vaclaims read-letter letter.txt --ai     # same, read by Claude and checked against the letter's text
 python -m vaclaims special 70 30 --unable-to-work   # TDIU, temporary 100%, extraschedular, SMC leads
 python -m vaclaims deadlines --intent-to-file 2026-02-01 --decision-notice 2026-03-01 --ics deadlines.ics
 python -m vaclaims discover --service "Republic of Vietnam:1968-01-01:1968-12-31" --service "Iraq:2004-01-01:2004-12-31"
