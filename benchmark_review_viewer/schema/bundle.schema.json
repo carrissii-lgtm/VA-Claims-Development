@@ -1,0 +1,469 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "benchmark-review-bundle/1.0",
+ "title": "Benchmark review bundle, version 1.0",
+ "description": "One benchmark run: settings, original sources, unchanged raw outputs, automatic checks, and independent reviewer findings. The viewer only reads it.",
+ "type": "object",
+ "required": [
+  "bundle_format",
+  "run",
+  "sources",
+  "items"
+ ],
+ "properties": {
+  "bundle_format": {
+   "const": "benchmark-review-bundle/1.0"
+  },
+  "bundle_id": {
+   "type": "string"
+  },
+  "run": {
+   "type": "object",
+   "required": [
+    "run_id",
+    "model",
+    "task",
+    "settings",
+    "scope",
+    "completion"
+   ],
+   "properties": {
+    "run_id": {
+     "type": "string"
+    },
+    "model": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "description": "null for offline software tests",
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "version": {
+       "type": "string"
+      }
+     }
+    },
+    "task": {
+     "type": "object",
+     "required": [
+      "task_id",
+      "task_version"
+     ],
+     "properties": {
+      "task_id": {
+       "type": "string"
+      },
+      "task_version": {
+       "type": "string"
+      }
+     }
+    },
+    "settings": {
+     "type": "object",
+     "description": "Free-form run settings, shown as recorded."
+    },
+    "scope": {
+     "type": "object",
+     "required": [
+      "kind"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "baseline_16q",
+        "diagnostic_3record",
+        "offline_software_test"
+       ],
+       "description": "Scoring denominators are kept per scope and never combined."
+      },
+      "label": {
+       "type": "string"
+      }
+     }
+    },
+    "completion": {
+     "type": "object",
+     "required": [
+      "status"
+     ],
+     "properties": {
+      "status": {
+       "enum": [
+        "complete",
+        "partial",
+        "failed"
+       ]
+      },
+      "started_at": {
+       "type": "string"
+      },
+      "finished_at": {
+       "type": "string"
+      },
+      "duration_seconds": {
+       "type": [
+        "number",
+        "null"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "source_id",
+     "document",
+     "sha256"
+    ],
+    "properties": {
+     "source_id": {
+      "type": "string"
+     },
+     "document": {
+      "type": "string"
+     },
+     "pages": {
+      "type": "array",
+      "description": "Inline text: pages of lines. Hash = SHA-256 of pages joined by form feed, lines by newline.",
+      "items": {
+       "type": "object",
+       "properties": {
+        "page": {
+         "type": "integer"
+        },
+        "lines": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     },
+     "path": {
+      "type": "string",
+      "description": "Or a UTF-8 text file relative to the bundle; pages split by form feed. Hash = SHA-256 of the file bytes."
+     },
+     "sha256": {
+      "type": "string",
+      "description": "Hash of the source as the run used it; a mismatch is reported as stale."
+     }
+    }
+   }
+  },
+  "items": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "item_id"
+    ],
+    "properties": {
+     "item_id": {
+      "type": "string"
+     },
+     "question": {
+      "type": "string"
+     },
+     "expected": {
+      "type": "object",
+      "properties": {
+       "facts": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "fact_id",
+          "statement",
+          "source_ref"
+         ],
+         "properties": {
+          "fact_id": {
+           "type": "string"
+          },
+          "statement": {
+           "type": "string"
+          },
+          "source_ref": {
+           "type": "object",
+           "required": [
+            "source_id",
+            "page",
+            "line_start"
+           ],
+           "properties": {
+            "source_id": {
+             "type": "string"
+            },
+            "page": {
+             "type": "integer",
+             "minimum": 1
+            },
+            "line_start": {
+             "type": "integer",
+             "minimum": 1
+            },
+            "line_end": {
+             "type": "integer",
+             "minimum": 1
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "response": {
+      "type": "object",
+      "required": [
+       "raw_output",
+       "raw_sha256",
+       "completion"
+      ],
+      "properties": {
+       "raw_output": {
+        "type": "string",
+        "description": "Exactly as received, including incomplete output."
+       },
+       "raw_sha256": {
+        "type": "string"
+       },
+       "completion": {
+        "enum": [
+         "complete",
+         "truncated",
+         "empty",
+         "error",
+         "timeout"
+        ]
+       },
+       "format": {
+        "type": "string"
+       },
+       "duration_seconds": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     },
+     "auto_validation": {
+      "type": "object",
+      "description": "Automatic checks (for example valid JSON, exact quote). Never counted as factual acceptance.",
+      "properties": {
+       "checks": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "check_id",
+          "result"
+         ],
+         "properties": {
+          "check_id": {
+           "type": "string"
+          },
+          "result": {
+           "enum": [
+            "pass",
+            "fail"
+           ]
+          },
+          "detail": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "reviews": {
+      "type": "array",
+      "description": "Independent reviewer findings; the latest review per item is used. Empty means not reviewed.",
+      "items": {
+       "type": "object",
+       "required": [
+        "reviewer",
+        "findings"
+       ],
+       "properties": {
+        "reviewer": {
+         "type": "string"
+        },
+        "reviewed_at": {
+         "type": "string"
+        },
+        "findings": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "finding_id",
+           "kind",
+           "status"
+          ],
+          "properties": {
+           "finding_id": {
+            "type": "string"
+           },
+           "kind": {
+            "enum": [
+             "fact",
+             "reference"
+            ]
+           },
+           "fact_id": {
+            "type": "string",
+            "description": "Required for kind=fact."
+           },
+           "status": {
+            "enum": [
+             "accepted",
+             "rejected",
+             "omitted",
+             "correct",
+             "incorrect"
+            ],
+            "description": "fact: accepted, rejected, omitted. reference: correct, incorrect."
+           },
+           "expected": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "actual": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "actual_quote": {
+            "type": "string",
+            "description": "Exact text from raw_output; never present for an omission."
+           },
+           "output_span": {
+            "type": "object",
+            "required": [
+             "start",
+             "end"
+            ],
+            "description": "Where the finding points in raw_output; never present for an omission.",
+            "properties": {
+             "start": {
+              "type": "integer",
+              "minimum": 0
+             },
+             "end": {
+              "type": "integer",
+              "minimum": 1
+             }
+            }
+           },
+           "source_ref": {
+            "type": "object",
+            "required": [
+             "source_id",
+             "page",
+             "line_start"
+            ],
+            "properties": {
+             "source_id": {
+              "type": "string"
+             },
+             "page": {
+              "type": "integer",
+              "minimum": 1
+             },
+             "line_start": {
+              "type": "integer",
+              "minimum": 1
+             },
+             "line_end": {
+              "type": "integer",
+              "minimum": 1
+             }
+            }
+           },
+           "explanation": {
+            "type": [
+             "string",
+             "null"
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "derived": {
+      "type": "array",
+      "description": "Optional observations derived from the output, linked to it.",
+      "items": {
+       "type": "object",
+       "required": [
+        "observation",
+        "derived_from"
+       ],
+       "properties": {
+        "observation": {
+         "type": "string"
+        },
+        "derived_from": {
+         "type": "object",
+         "required": [
+          "start",
+          "end"
+         ],
+         "description": "Character offsets into raw_output (start inclusive, end exclusive).",
+         "properties": {
+          "start": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "end": {
+           "type": "integer",
+           "minimum": 1
+          }
+         }
+        }
+       }
+      }
+     },
+     "test_name": {
+      "type": "string",
+      "description": "offline_software_test only"
+     },
+     "outcome": {
+      "enum": [
+       "pass",
+       "fail",
+       "error",
+       "skip"
+      ],
+      "description": "offline_software_test only"
+     },
+     "message": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "log": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

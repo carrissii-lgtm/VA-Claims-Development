@@ -1,0 +1,230 @@
+{
+ "bundle_format": "benchmark-review-bundle/1.0",
+ "bundle_id": "diagnostic-001",
+ "run": {
+  "run_id": "diagnostic-001",
+  "model": {
+   "name": "sample-model-alpha",
+   "version": "1.0 (fictional)"
+  },
+  "task": {
+   "task_id": "diagnosis-extraction",
+   "task_version": "2026.10"
+  },
+  "settings": {
+   "temperature": 0,
+   "max_output_tokens": 64
+  },
+  "scope": {
+   "kind": "diagnostic_3record",
+   "label": "Three-record diagnostic (sample)"
+  },
+  "completion": {
+   "status": "partial",
+   "started_at": "2026-11-01T12:00:00Z",
+   "finished_at": "2026-11-01T12:01:30Z",
+   "duration_seconds": 90.0
+  }
+ },
+ "sources": [
+  {
+   "source_id": "REC-A",
+   "document": "Fictional clinic record A (sample)",
+   "pages": [
+    {
+     "page": 1,
+     "lines": [
+      "SAMPLE FOR TESTING ONLY - fictional clinic record for Pat Example (sample).",
+      "Visit date: 2025-03-14.",
+      "Chief complaint: right shoulder pain for six months.",
+      "Range of motion: right shoulder abduction 0 to 120 degrees.",
+      "Pain began at 90 degrees of abduction.",
+      "After three repetitions, abduction was 0 to 100 degrees.",
+      "Flare-ups reported twice a month, lasting two days.",
+      "Medication: naproxen 500 mg twice daily.",
+      "Imaging: MRI of the right shoulder recommended if no improvement.",
+      "Assessment: right rotator cuff tendinopathy."
+     ]
+    },
+    {
+     "page": 2,
+     "lines": [
+      "Work: missed four days of work in February 2025.",
+      "Sleep: wakes twice nightly from shoulder pain.",
+      "Left shoulder: normal range of motion.",
+      "Follow-up: return in six weeks.",
+      "Signed: Clinician Example, NP (sample)."
+     ]
+    }
+   ],
+   "sha256": "9960bb7f84b16498ad3f255a117bff87b5e660dda818f426cfe2760c41bda5f6"
+  },
+  {
+   "source_id": "REC-B",
+   "document": "Fictional record B (sample)",
+   "path": "../sources/fictional_record_B.txt",
+   "sha256": "eef5df1f59b401cf0b83372817383e6227145040959c0986218bf56507a296d1"
+  },
+  {
+   "source_id": "REC-C",
+   "document": "Fictional record C (sample)",
+   "pages": [
+    {
+     "page": 1,
+     "lines": [
+      "SAMPLE - fictional record C.",
+      "Diagnosis: tinnitus, bilateral.",
+      "Onset reported in 2019."
+     ]
+    }
+   ],
+   "sha256": "63f5fea53a65ad99f28b700c0d4216de11731af38dbb2195d2b392c17b85fdf9"
+  }
+ ],
+ "items": [
+  {
+   "item_id": "R1",
+   "question": "Record A: diagnosis?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "R1-fact",
+      "statement": "Right rotator cuff tendinopathy.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 1,
+       "line_start": 10,
+       "line_end": 10
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"diagnosis\": \"right rotator cuff tendinopathy\"}",
+    "raw_sha256": "b02ec8c323b8661bbccac6e4b3d5568cbf9a616591d9f2b48ea33fe5625f3c05",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 1.2
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer One (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "R1-fact",
+       "status": "accepted",
+       "expected": "Right rotator cuff tendinopathy.",
+       "actual": "right rotator cuff tendinopathy",
+       "explanation": "Correct.",
+       "actual_quote": "right rotator cuff tendinopathy",
+       "output_span": {
+        "start": 15,
+        "end": 46
+       }
+      }
+     ]
+    }
+   ],
+   "derived": []
+  },
+  {
+   "item_id": "R2",
+   "question": "Record B: diagnosis and side?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "R2-fact",
+      "statement": "Lumbar strain with left-sided radiating pain.",
+      "source_ref": {
+       "source_id": "REC-B",
+       "page": 1,
+       "line_start": 3
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"diagnosis\": \"lumbar strain\"}",
+    "raw_sha256": "c2a7e6b8164406d35685fbc5d1fdabf5c7deba8d428f954f388a2730028533c0",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 1.2
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer One (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "R2-fact",
+       "status": "omitted",
+       "expected": "Lumbar strain with left-sided radiating pain.",
+       "actual": null,
+       "explanation": "The diagnosis is given but the left-sided radiating pain is left out."
+      }
+     ]
+    }
+   ],
+   "derived": []
+  },
+  {
+   "item_id": "R3",
+   "question": "Record C: diagnosis and onset?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "R3-fact",
+      "statement": "Tinnitus, bilateral, onset 2019.",
+      "source_ref": {
+       "source_id": "REC-C",
+       "page": 1,
+       "line_start": 2,
+       "line_end": 3
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"diagnosis\": \"tinnitus\", \"onset\": \"20",
+    "raw_sha256": "9a150f77910dab91e4d4cae768d8b4e5669700719fbccde0daa323af5c0d1e88",
+    "completion": "timeout",
+    "format": "json",
+    "duration_seconds": 1.2
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "fail",
+      "detail": "The output is not valid JSON."
+     }
+    ]
+   },
+   "reviews": [],
+   "derived": []
+  }
+ ]
+}
