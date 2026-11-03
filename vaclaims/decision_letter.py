@@ -91,7 +91,12 @@ def ai_read(text: str, client=None, model: str = "claude-opus-5-5") -> LetterRea
     if response.stop_reason in ("refusal", "max_tokens"):
         raise RuntimeError(f"The AI reader stopped ({response.stop_reason}); use the pattern reader instead.")
     raw = "".join(b.text for b in response.content if b.type == "text").strip()
-    data = json.loads(raw[raw.find("{"): raw.rfind("}") + 1])
+    return verify_reading(text, json.loads(raw[raw.find("{"): raw.rfind("}") + 1]))
+
+
+def verify_reading(text: str, data: dict) -> LetterReading:
+    """Check any AI's reading of a letter (Claude, ChatGPT, or other) against the letter itself: dates, findings,
+    and reasons are kept only if they appear in the letter, and problems only if they are known categories."""
     flat = " ".join(text.split())
     in_letter = lambda s: isinstance(s, str) and " ".join(s.split()) in flat
     date = data.get("decision_date") if in_letter(data.get("decision_date")) else None

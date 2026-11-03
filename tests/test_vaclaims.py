@@ -799,5 +799,36 @@ class RebuttalSessionTests(unittest.TestCase):
         self.assertIn("error", call_tool(self.session, "no_such_tool", {}))
 
 
+class ChatGPTTests(unittest.TestCase):
+    def test_external_reading_is_verified(self):
+        from vaclaims.decision_letter import verify_reading
+
+        letter = (EXAMPLES / "decision_letter_sample.txt").read_text()
+        r = verify_reading(letter, {"decision_date": "March 1, 2026",
+                                    "favorable_findings": ["We found that you are service connected for posttraumatic "
+                                                           "stress disorder.", "We found something not in the letter."],
+                                    "reasons": [], "problems": ["missing_evidence", "invented"]})
+        self.assertEqual(len(r.favorable_findings), 1)
+        self.assertEqual(r.problems, ["missing_evidence"])
+
+    def test_openai_tool_format(self):
+        from vaclaims.rebuttal_session import TOOLS, openai_tools
+
+        tools = openai_tools()
+        self.assertEqual([t["function"]["name"] for t in tools], [t["name"] for t in TOOLS])
+        self.assertTrue(all(t["type"] == "function" and "parameters" in t["function"] for t in tools))
+
+    def test_prompts_match_the_code(self):
+        from vaclaims.decision_letter import AI_SYSTEM
+        from vaclaims.letter import BANNER, SYSTEM_PROMPT
+
+        prompts = Path(__file__).resolve().parent.parent / "prompts"
+        self.assertIn(AI_SYSTEM, (prompts / "decision_letter_reader.md").read_text())
+        polish = (prompts / "nexus_letter_polish.md").read_text()
+        self.assertIn(SYSTEM_PROMPT, polish)
+        self.assertIn(BANNER, polish)
+        self.assertIn("Never confirm a point on your own judgment", (prompts / "rebuttal_session.md").read_text())
+
+
 if __name__ == "__main__":
     unittest.main()
