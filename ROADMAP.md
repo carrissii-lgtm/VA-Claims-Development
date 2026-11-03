@@ -10,7 +10,7 @@ CourtListener connector) before they ship.
 
 1. ~~**Deadlines and effective dates.**~~ Done: `vaclaims/deadlines.py`.
 2. **Document intake and weighing** (stage A below). Every other step depends on knowing what evidence exists.
-3. **Condition discovery from service history** (B1).
+3. ~~**Condition discovery from service history** (B1).~~ Done: `vaclaims/discovery.py`.
 4. **Evidence inventory and records requests** (C1, C2).
 5. **Filing package builder** (D1-D3).
 6. **Separate ratings without pyramiding** (F2) and **rating protection** (G2).

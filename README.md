@@ -23,6 +23,7 @@ especially case law, before relying on it in a filing.
 | Decision letters | `vaclaims/decision_letter.py` | Reads a VA decision letter: issues decided, binding favorable findings (§ 3.104(c)), and reasons for denial, which feed the review-option chooser |
 | Special ratings | `vaclaims/special_ratings.py` | Screens for TDIU (§ 4.16), temporary 100% (§§ 4.29, 4.30), extraschedular referral (§ 3.321(b)), and special monthly compensation (§§ 3.350, 3.352) |
 | Deadlines | `vaclaims/deadlines.py` | Every dated deadline (Intent to File, one year from separation, review windows, Board evidence window) and an estimated effective date (§§ 3.155, 3.400), with a calendar file for Google Calendar |
+| Condition discovery | `vaclaims/discovery.py` | From service locations and dates, the presumptive exposures that apply (Vietnam, Korean DMZ, C-123, Camp Lejeune, Southwest Asia, post-9/11 burn-pit locations, POW) and the conditions presumed for each |
 | Board examples | `vaclaims/bva.py` | 937 Board reasoning sentences from 75 decisions, searchable by rubric factor |
 | Whole claim | `vaclaims/claim.py` | Runs one claim file through every step: the nexus letter review feeds the evidence assessment, gaps become review-option problems, and the diagnostic code drives the C&P prep sheet and a what-if combined rating; writes a report with next steps and deadlines |
 | Change tracking | `vaclaims/changes.py` | Snapshot of every section; reports which sections changed in a new edition and which features depend on them |
@@ -50,6 +51,7 @@ python -m vaclaims statement review memo.txt --element current_disability --onse
 python -m vaclaims read-letter examples/decision_letter_sample.txt   # what VA decided and what to do next
 python -m vaclaims special 70 30 --unable-to-work   # TDIU, temporary 100%, extraschedular, SMC leads
 python -m vaclaims deadlines --intent-to-file 2026-02-01 --decision-notice 2026-03-01 --ics deadlines.ics
+python -m vaclaims discover --service "Republic of Vietnam:1968-01-01:1968-12-31" --service "Iraq:2004-01-01:2004-12-31"
 python -m vaclaims prep 5260 --out prep.md          # C&P exam prep sheet for a diagnostic code
 python -m vaclaims options --notice-date 2026-03-01 --problem weak_medical_opinion   # best review option after a denial
 python -m vaclaims cue "rated under the wrong code" --final --outcome-changes --undebatable   # CUE screen

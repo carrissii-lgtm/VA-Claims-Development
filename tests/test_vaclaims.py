@@ -516,5 +516,35 @@ class DeadlineTests(unittest.TestCase):
         self.assertEqual(ics(items).count("BEGIN:VEVENT"), len(items))
 
 
+class DiscoveryTests(unittest.TestCase):
+    def test_exposures_and_dates(self):
+        from vaclaims.discovery import Service, discover
+
+        keys = lambda h: {e.citation for e in discover(h)}
+        self.assertEqual(keys([Service("Republic of Vietnam", date(1968, 1, 1), date(1968, 12, 31))]), {"3.307(a)(6)(iii)"})
+        self.assertEqual(keys([Service("Vietnam", date(1980, 1, 1), date(1981, 1, 1))]), set())
+        self.assertEqual(keys([Service("Korea", date(1969, 1, 1), date(1969, 6, 1), korean_dmz_unit=True)]), {"3.307(a)(6)(iv)"})
+        self.assertEqual(keys([Service("Camp Lejeune", date(1980, 1, 1), date(1980, 1, 20))]), set())
+        self.assertEqual(keys([Service("Camp Lejeune", date(1980, 1, 1), date(1980, 3, 1))]), {"3.307(a)(7)(iii)"})
+        self.assertEqual(keys([Service("Iraq", date(2004, 1, 1), date(2004, 12, 31))]), {"3.317(e)(2)", "3.320(a)(5)(i)"})
+        self.assertEqual(keys([Service("Afghanistan", date(2010, 1, 1), date(2010, 9, 1))]), {"3.320(a)(5)(ii)"})
+        thailand = discover([Service("Thailand", date(1970, 1, 1), date(1970, 6, 1))])
+        self.assertIn("verify", thailand[0].caution)
+
+    def test_conditions_and_citations(self):
+        from vaclaims.discovery import Service, discover
+
+        vietnam = discover([Service("Vietnam", date(1968, 1, 1), date(1968, 6, 1))])[0]
+        self.assertIn("Prostate cancer", vietnam.conditions)
+        cfr = default_cfr()
+        for cite in ("3.307(a)(6)(iii)", "3.307(a)(6)(iv)", "3.307(a)(6)(v)", "3.307(a)(7)(iii)", "3.317(e)(2)",
+                     "3.320(a)(5)(i)", "3.320(a)(5)(ii)", "3.309(c)"):
+            self.assertTrue(cfr.exists(cite), cite)
+        for phrase in ("January 9, 1962, and ending on May 7, 1975", "April 1, 1968, and August 31, 1971",
+                       "August 1, 1953, and ending on December 31, 1987"):
+            self.assertIn(phrase, " ".join(cfr.quote("3.307(a)").split()))
+        self.assertIn("on or after September 19, 2001", cfr.quote("3.320(a)(5)"))
+
+
 if __name__ == "__main__":
     unittest.main()
