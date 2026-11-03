@@ -235,8 +235,8 @@ def _ratings(findings: list[Finding]) -> dict[str, str]:
     return {k: min(v, key=order.index) for k, v in out.items()}
 
 
-# Regulation quotes are verified against data/govinfo/ECFR-title38.xml by the tests. The statute and the cases are
-# not in this project's data; check them before filing.
+# Regulation quotes are verified against data/govinfo/ECFR-title38.xml by the tests. Case citations and their
+# verification status are in CASE_LAW.md; the statute is not in this project's data.
 REGULATION_AUTHORITIES: tuple[tuple[str, str], ...] = (
     ("3.303(a)", "service connection is decided on \"all pertinent medical and lay evidence\" and \"review of the "
                  "entire evidence of record.\""),
@@ -262,8 +262,9 @@ STATUTE_AND_CASES: tuple[str, ...] = (
     "Barr v. Nicholson, 21 Vet. App. 303 (2007) (lay testimony is competent to establish observable symptoms).",
 )
 AUTHORITY_NOTE = ("Board of Veterans' Appeals decisions bind only the case decided (38 C.F.R. § 20.1303), so this "
-                  "block cites the statute, the regulations, and precedential court decisions instead. The statute and "
-                  "case citations are not in this project's data; confirm them before filing.")
+                  "block cites the statute, the regulations, and precedential court decisions instead. The case "
+                  "citations were checked against published sources (see CASE_LAW.md); the statute, 38 U.S.C. "
+                  "§ 1154(a), is not in this project's data, so confirm it before filing.")
 
 
 def authority_block() -> str:
