@@ -8,7 +8,7 @@ import textwrap
 import urllib.request
 from pathlib import Path
 
-from . import bva, changes, schedule
+from . import bva, changes, nexus, schedule
 from .cfr import CFR, DATA_DIR, DEFAULT_XML, default_cfr, parse_citation
 from .evidence import FACTORS, Evidence
 from .ratings import Disability, combined_rating
@@ -122,6 +122,31 @@ def cmd_assess(args):
                     print(_wrap(g, "      fix: "))
 
 
+def cmd_nexus_checklist(args):
+    text = nexus.checklist_markdown(args.theory)
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+        print(f"Wrote {args.out}")
+    else:
+        print(text)
+
+
+def cmd_nexus_review(args):
+    from .evidence import weigh
+
+    result = nexus.review(Path(args.file).read_text(encoding="utf-8"), args.theory)
+    stance = {True: "favorable", False: "unfavorable", None: "no clear conclusion found"}[result.favorable]
+    print(f"Nexus letter review ({args.theory}): opinion is {stance}\n")
+    for f in result.findings:
+        print(_wrap(f"[{f.status}] {f.item.ask}", "", "       "))
+        if f.detail and f.status != "ok":
+            print(_wrap(f.detail, "       "))
+    if result.favorable is not None:
+        w = weigh(Evidence("nexus letter", "medical_opinion", result.favorable, result.suggested_ratings))
+        print(f"\nRubric weight if a reviewer confirms these ratings: {w.weight}/100 {result.suggested_ratings}")
+    print("\nThis is a text scan; a person must confirm each flag. It cannot judge medical accuracy.")
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -201,6 +226,17 @@ def main(argv=None):
     s.add_argument("file")
     s.add_argument("-v", "--verbose", action="store_true")
     s.set_defaults(func=cmd_assess)
+
+    s = sub.add_parser("nexus", help="nexus letter checklist for a clinician, or review of a draft letter")
+    nsub = s.add_subparsers(dest="action", required=True)
+    n = nsub.add_parser("checklist", help="printable checklist for the clinician (presumptive theories usually need no nexus letter)")
+    n.add_argument("theory", choices=nexus.ALL)
+    n.add_argument("--out", help="write Markdown to this file")
+    n.set_defaults(func=cmd_nexus_checklist)
+    n = nsub.add_parser("review", help="flag gaps in a draft letter (plain text file)")
+    n.add_argument("file")
+    n.add_argument("--theory", choices=nexus.ALL, required=True)
+    n.set_defaults(func=cmd_nexus_review)
 
     s = sub.add_parser("bva", help="Board reasoning sentences by rubric factor or pattern")
     g = s.add_mutually_exclusive_group(required=True)

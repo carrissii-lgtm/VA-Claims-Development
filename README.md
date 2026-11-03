@@ -15,6 +15,7 @@ especially case law, before relying on it in a filing.
 | Diagnostic codes | `vaclaims/schedule.py` | All Part 4 diagnostic codes with criteria and percentages, shared formulas (mental, spine, heart, eye, skin…), and "rate under" pointers |
 | Service connection | `vaclaims/service_connection.py` | Element checklists for direct, PTSD, secondary, presumptive (chronic, herbicide, Camp Lejeune, POW, Gulf War, burn pits), and aggravation, each element tied to its paragraph |
 | Evidence rubric | `vaclaims/evidence.py` | Probative-weight scoring (competence, factual accuracy, rationale, certainty, consistency, timing, plausibility) and element weighing under the benefit-of-the-doubt rule, § 3.102 |
+| Nexus letters | `vaclaims/nexus.py` | A printable checklist for the clinician, tailored to the theory (ready-made in `examples/nexus_checklists/`), and a review of a draft letter that flags hedging, a missing standard or rationale, unanswered causation/aggravation, and more |
 | Board examples | `vaclaims/bva.py` | 937 Board reasoning sentences from 75 decisions, searchable by rubric factor |
 | Change tracking | `vaclaims/changes.py` | Snapshot of every section; reports which sections changed in a new edition and which features depend on them |
 
@@ -30,6 +31,8 @@ python -m vaclaims combine 60 20 10:left:leg 10:right:leg   # combined rating wi
 python -m vaclaims theory secondary --quote         # elements of a theory, with regulation text
 python -m vaclaims presumptive "prostate cancer"    # is it on a presumptive list?
 python -m vaclaims assess examples/secondary_claim.json -v   # weigh a claim's evidence
+python -m vaclaims nexus checklist secondary --out checklist.md   # checklist to give the doctor
+python -m vaclaims nexus review examples/nexus_letter_draft.txt --theory secondary   # flag gaps in a draft
 python -m vaclaims bva --factor rationale           # how the Board weighs reasoning
 python -m vaclaims fetch && python -m vaclaims changes data/govinfo/ECFR-title38.new.xml   # check for amendments
 python -m vaclaims build                            # regenerate data/derived after updating the XML

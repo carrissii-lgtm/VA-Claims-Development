@@ -1,7 +1,9 @@
 import re
 import unittest
 
-from vaclaims import bva, changes, schedule
+from pathlib import Path
+
+from vaclaims import bva, changes, nexus, schedule
 from vaclaims.cfr import clean, default_cfr, paragraph_paths, parse_citation
 from vaclaims.evidence import Evidence, weigh, weigh_element
 from vaclaims.ratings import Disability, combine, combine_pair, combined_rating
@@ -173,6 +175,49 @@ class ChangeTrackingTests(unittest.TestCase):
         hit = changes.affected(result, changes.watched_citations())
         self.assertIn("secondary.causation_or_aggravation", hit["3.310"])
         self.assertIn("ratings.bilateral", hit["4.26"])
+
+
+EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
+
+
+class NexusTests(unittest.TestCase):
+    def test_checklist_items_cite_existing_regulations(self):
+        cfr = default_cfr()
+        for theory in nexus.ALL:
+            for item in nexus.checklist(theory):
+                for source in item.authority:
+                    if source.startswith("38 C.F.R."):
+                        self.assertTrue(cfr.exists(source.split("§ ")[1]), source)
+
+    def test_theory_specific_items(self):
+        keys = {i.key for i in nexus.checklist("secondary")}
+        self.assertTrue({"causation_and_aggravation", "baseline"} <= keys)
+        self.assertNotIn("dsm5", keys)
+        self.assertIn("dsm5", {i.key for i in nexus.checklist("ptsd")})
+        with self.assertRaises(KeyError):
+            nexus.checklist("herbicide")
+
+    def test_weak_draft_is_flagged(self):
+        result = nexus.review((EXAMPLES / "nexus_letter_draft.txt").read_text(), "secondary")
+        problems = {f.item.key: f.status for f in result.problems}
+        self.assertEqual(problems["standard"], "missing")
+        self.assertEqual(problems["no_speculation"], "weak")
+        self.assertEqual(problems["causation_and_aggravation"], "missing")
+        self.assertIsNone(result.favorable)
+
+    def test_strong_letter_passes_and_quoted_negative_opinion_is_ignored(self):
+        result = nexus.review((EXAMPLES / "nexus_letter_strong.txt").read_text(), "secondary")
+        self.assertTrue(result.favorable)
+        self.assertEqual([f.item.key for f in result.problems], ["baseline"])
+        self.assertEqual(set(result.suggested_ratings.values()), {"strong"})
+
+    def test_own_negative_conclusion_is_unfavorable(self):
+        result = nexus.review("It is less likely than not that the condition was caused by service.", "direct")
+        self.assertFalse(result.favorable)
+
+    def test_credentials_are_case_sensitive(self):
+        result = nexus.review("I do not agree.", "direct")
+        self.assertEqual(result.findings[0].status, "missing")
 
 
 if __name__ == "__main__":
