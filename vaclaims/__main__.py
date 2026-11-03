@@ -22,6 +22,17 @@ def _wrap(text: str, indent: str = "", hanging: str | None = None) -> str:
 
 
 def cmd_cite(args):
+    if args.as_of:
+        from datetime import date
+
+        from .review_options import law_at
+
+        number, designators = parse_citation(args.citation)
+        section = law_at(number, date.fromisoformat(args.as_of))
+        print(f"{section.citation} {section.heading} (as of {args.as_of}, from the eCFR)\n")
+        for para in (section.paragraph(designators) if designators else section.paragraphs):
+            print(_wrap(para) + "\n")
+        return
     cfr = default_cfr()
     section = cfr.get(args.citation)
     print(f"{section.citation} {section.heading}\n")
@@ -173,6 +184,45 @@ def cmd_nexus_draft(args):
     print("\nThe clinician must sign only if the final letter reflects their own medical judgment.")
 
 
+def cmd_options(args):
+    from datetime import date
+
+    from .review_options import PROBLEMS, Situation, choose, court_note, cue_hint
+
+    if args.list_problems:
+        for key, text in PROBLEMS.items():
+            print(f"{key:22} {text}")
+        return
+    situation = Situation(args.decision, date.fromisoformat(args.notice_date), args.problem or [], args.pending)
+    print(f"{situation.days_since_notice} days since the decision notice "
+          f"({'within' if situation.within_one_year else 'past'} the one-year review period).\n")
+    for n, o in enumerate(choose(situation), 1):
+        status = "" if o.available else "  [not available]"
+        print(f"{n}. {o.name} ({o.form}, § {o.citation}){status}")
+        for r in o.reasons:
+            print(_wrap("fits: " + r, "     ", "       "))
+        print(_wrap(o.deadline, "     ", "       "))
+        print(_wrap(o.note, "     ", "       ") + "\n")
+    for extra in (cue_hint(situation), court_note(situation)):
+        if extra:
+            print(_wrap(extra) + "\n")
+
+
+def cmd_cue(args):
+    from .review_options import CUE_KINDS, CueAllegation, cue_screen
+
+    if args.list_kinds:
+        for key, text in CUE_KINDS.items():
+            print(f"{key:30} {text}")
+        return
+    result = cue_screen(args.decision, args.final, CueAllegation(
+        args.description, args.kind, args.outcome_changes, args.undebatable, not args.uses_later_evidence))
+    print(("Worth pursuing: " if result.viable else "Not CUE as described: ") + args.description + "\n")
+    for r in result.reasons:
+        print(_wrap(r, "  - ", "    "))
+    print("\n" + _wrap("How to file: " + result.filing))
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -223,6 +273,7 @@ def main(argv=None):
 
     s = sub.add_parser("cite", help="quote a regulation, e.g. 3.310(b)")
     s.add_argument("citation")
+    s.add_argument("--as-of", help="the text as it read on a past date, YYYY-MM-DD (2017 onward; needs network)")
     s.set_defaults(func=cmd_cite)
 
     s = sub.add_parser("search", help="full-text search of Title 38")
@@ -268,6 +319,25 @@ def main(argv=None):
     n.add_argument("file")
     n.add_argument("--theory", choices=nexus.ALL, required=True)
     n.set_defaults(func=cmd_nexus_review)
+
+    s = sub.add_parser("options", help="after a decision: which review option fits what went wrong")
+    s.add_argument("--decision", choices=["initial", "supplemental", "higher_level_review", "board", "court"], default="initial")
+    s.add_argument("--notice-date", default="2000-01-01", help="date on the decision notice, YYYY-MM-DD")
+    s.add_argument("--problem", action="append", help="what went wrong (repeatable; see --list-problems)")
+    s.add_argument("--pending", action="store_true", help="a review is already pending on this issue")
+    s.add_argument("--list-problems", action="store_true")
+    s.set_defaults(func=cmd_options)
+
+    s = sub.add_parser("cue", help="screen an alleged clear and unmistakable error in a final decision")
+    s.add_argument("description", nargs="?", default="")
+    s.add_argument("--decision", choices=["initial", "supplemental", "higher_level_review", "board"], default="initial")
+    s.add_argument("--kind", default="law_misapplied", help="see --list-kinds")
+    s.add_argument("--final", action="store_true", help="the decision is final")
+    s.add_argument("--outcome-changes", action="store_true", help="correcting it would manifestly change the outcome")
+    s.add_argument("--undebatable", action="store_true", help="reasonable minds could not differ")
+    s.add_argument("--uses-later-evidence", action="store_true", help="relies on evidence or law from after the decision")
+    s.add_argument("--list-kinds", action="store_true")
+    s.set_defaults(func=cmd_cue)
 
     s = sub.add_parser("bva", help="Board reasoning sentences by rubric factor or pattern")
     g = s.add_mutually_exclusive_group(required=True)

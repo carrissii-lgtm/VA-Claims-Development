@@ -12,4 +12,5 @@ Title 38 CFR (Pensions, Bonuses, and Veterans' Relief). U.S. government works; n
 
 `lltlab-vetclaims-json/` is a copy of https://github.com/LLTLab/VetClaims-JSON (MIT license, notice in its `LICENSE`): Board of Veterans' Appeals PTSD decisions annotated with evidence, findings, and reasoning by the Hofstra Law, Logic & Technology Research Lab.
 
-The eCFR full-text XML endpoint (`/api/versioner/v1/full/...`) returned HTTP 406 for Title 38; the govinfo XML carries the same eCFR text.
+The eCFR full-text endpoint (`/api/versioner/v1/full/...`) requires a compressed response (`Accept-Encoding: gzip`);
+`vaclaims cite SECTION --as-of DATE` uses it to fetch a section as it read on a past date (eCFR history begins in 2017).

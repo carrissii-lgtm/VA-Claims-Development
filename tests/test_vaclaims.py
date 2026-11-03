@@ -1,9 +1,10 @@
 import re
 import unittest
+from datetime import date
 
 from pathlib import Path
 
-from vaclaims import bva, changes, letter, nexus, schedule
+from vaclaims import bva, changes, letter, nexus, review_options, schedule
 from vaclaims.cfr import clean, default_cfr, paragraph_paths, parse_citation
 from vaclaims.evidence import Evidence, weigh, weigh_element
 from vaclaims.ratings import Disability, combine, combine_pair, combined_rating
@@ -289,6 +290,48 @@ class LetterTests(unittest.TestCase):
     def test_ai_refusal_raises(self):
         with self.assertRaises(letter.DraftRefused):
             letter.ai_draft(self.intake, client=_FakeClient("", stop_reason="refusal"))
+
+
+class ReviewOptionTests(unittest.TestCase):
+    def test_weak_evidence_points_to_supplemental_claim(self):
+        situation = review_options.Situation("initial", date(2026, 3, 1), ["weak_medical_opinion"], today=date(2026, 11, 3))
+        best = review_options.choose(situation)[0]
+        self.assertEqual(best.key, "supplemental")
+        self.assertEqual(best.form, "VA Form 20-0995")
+
+    def test_record_error_points_to_higher_level_review(self):
+        situation = review_options.Situation("initial", date(2026, 3, 1), ["law_misapplied"], today=date(2026, 11, 3))
+        self.assertEqual(review_options.choose(situation)[0].key, "higher_level_review")
+
+    def test_no_second_higher_level_review(self):
+        situation = review_options.Situation("higher_level_review", date(2026, 3, 1), today=date(2026, 11, 3))
+        self.assertNotIn("higher_level_review", [o.key for o in review_options.choose(situation)])
+
+    def test_after_one_year_only_supplemental_remains_and_cue_is_suggested(self):
+        situation = review_options.Situation("initial", date(2024, 1, 1), ["law_misapplied"], today=date(2026, 11, 3))
+        available = [o.key for o in review_options.choose(situation) if o.available]
+        self.assertEqual(available, ["supplemental"])
+        self.assertIn("clear and unmistakable error", review_options.cue_hint(situation))
+
+    def test_all_option_citations_exist(self):
+        cfr = default_cfr()
+        for lane in review_options.LANES.values():
+            self.assertTrue(cfr.exists(lane["citation"]), lane["citation"])
+        for cite in (*review_options.ONE_YEAR.values(), *review_options.CUE_EXCLUDED.values()):
+            self.assertTrue(cfr.exists(cite), cite)
+
+    def test_cue_screen(self):
+        good = review_options.CueAllegation("wrong DC", "law_misapplied", True, True, True)
+        self.assertTrue(review_options.cue_screen("initial", True, good).viable)
+        self.assertFalse(review_options.cue_screen("initial", False, good).viable)
+        weighing = review_options.CueAllegation("weighed wrong", "weighing", True, True, True)
+        result = review_options.cue_screen("board", True, weighing)
+        self.assertFalse(result.viable)
+        self.assertIn("20.1403(d)(3)", " ".join(result.reasons))
+
+    def test_point_in_time_law_starts_in_2017(self):
+        with self.assertRaises(ValueError):
+            review_options.law_at("3.310", date(2010, 1, 1))
 
 
 if __name__ == "__main__":
