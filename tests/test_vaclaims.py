@@ -1048,6 +1048,43 @@ class WhatIfAndSecondaryTests(unittest.TestCase):
                 self.assertTrue(cfr.exists(p.citation), p.citation)
 
 
+class SkillsTests(unittest.TestCase):
+    def test_skills_reference_real_commands_and_citations(self):
+        import re
+
+        root = Path(__file__).resolve().parent.parent
+        main = (root / "vaclaims" / "__main__.py").read_text(encoding="utf-8")
+        commands = set(re.findall(r'add_parser\("([a-z-]+)"', main))
+        cfr = default_cfr()
+        skills = sorted((root / ".claude" / "skills").glob("*/SKILL.md"))
+        self.assertGreaterEqual(len(skills), 15)
+        for path in skills:
+            text = path.read_text(encoding="utf-8")
+            self.assertRegex(text, rf"(?m)^name: {path.parent.name}$", path)
+            self.assertRegex(text, r"(?m)^description: .{40,}", path)
+            for cmd in re.findall(r"python -m vaclaims ([a-z][a-z-]*)", text):
+                self.assertIn(cmd, commands, f"{path.parent.name}: {cmd}")
+            for cite in re.findall(r"§§? (\d+\.\d+(?:\([a-z0-9]+\))*)", text):
+                self.assertTrue(cfr.exists(cite), f"{path.parent.name}: {cite}")
+            for ref in re.findall(r"`((?:examples|scripts|prompts)/[\w./-]+)`", text):
+                self.assertTrue((root / ref).exists(), f"{path.parent.name}: {ref}")
+
+    def test_scripts(self):
+        import subprocess
+        import sys
+
+        root = Path(__file__).resolve().parent.parent
+        derived = str(root / "data" / "derived" / "diagnostic_codes.json")
+        out = subprocess.run([sys.executable, str(root / "scripts" / "diff_derived.py"), derived, derived],
+                             capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0)
+        self.assertIn("ratings_changed: []", out.stdout)
+        sys.path.insert(0, str(root / "scripts"))
+        from privacy_scan import scan
+
+        self.assertEqual(scan(["examples/statement_spouse_memo.txt", "vaclaims/deid.py"]), [])
+
+
 class DeidTests(unittest.TestCase):
     def test_redact_and_restore(self):
         from vaclaims.deid import deidentify, leftovers, reidentify

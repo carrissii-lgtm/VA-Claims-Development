@@ -6,7 +6,9 @@ decisions. The output helps veterans and their representatives; it is not legal 
 ## Setup and checks
 
 - Python 3.10+; no third-party packages (the optional `--ai` letter polish needs `pip install anthropic`).
-- Run before every commit: `python -m unittest discover -s tests` and `python -m pyflakes vaclaims tests`.
+- Run before every commit: `python -m unittest discover -s tests`, `python -m pyflakes vaclaims tests scripts`, and
+  `python scripts/privacy_scan.py $(git diff --cached --name-only)`.
+- Step-by-step procedures for common tasks are in `.claude/skills/*/SKILL.md`; any agent can follow them.
 - Entry point: `python -m vaclaims -h` lists every command. `python -m vaclaims claim examples/claim_sleep_apnea.json`
   exercises the whole pipeline.
 
