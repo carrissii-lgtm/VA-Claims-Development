@@ -32,7 +32,8 @@ CourtListener connector) before they ship.
 
 - **Claim strength meters** (section 2): three headline meters (granted, worth, ready) over element meters that
   switch with the claim type, plus shared meters for weight and credibility, rating level, effective date,
-  review-option eligibility, and file readiness. Next to build.
+  review-option eligibility, and file readiness. Built: `vaclaims/strength.py` (claim types covered: the
+  service-connection theories; increased-rating and TDIU element meters still to add).
 - **Scaffolding** (section 3): removing identifiers before AI, a hosted service for ChatGPT, a compliance review,
   a symptom diary, survivor benefits, accuracy evaluation on real cases, and the data still missing.
 

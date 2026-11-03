@@ -37,6 +37,8 @@ class Package:
     checks: list[Check]
     forms: list[tuple[str, str]]
     notes: list[str] = field(default_factory=list)
+    assessment: object = None
+    report: object = None
 
     @property
     def ready(self) -> bool:
@@ -53,8 +55,8 @@ def build(claim_path: str | Path, documents: list[str | Path], tdiu: bool = Fals
     evidence = {k: [Evidence(**e) for e in v] for k, v in claim.evidence.items()}
     for r in results:
         for element in r.elements:
-            if r.evidence is not None:
-                evidence.setdefault(element, []).append(r.evidence)
+            if r.evidence_for(element) is not None:
+                evidence.setdefault(element, []).append(r.evidence_for(element))
     assessment = assess(claim.theory, evidence) if documents else report.assessment
     checks = []
     for s in assessment.elements:
@@ -91,7 +93,7 @@ def build(claim_path: str | Path, documents: list[str | Path], tdiu: bool = Fals
     notes = ["Form numbers and versions change; confirm each on va.gov before filing.",
              "If evidence is not ready, file an Intent to File (VA Form 21-0966) first to hold the effective date "
              "(§ 3.155(b))."]
-    return Package(claim, results, checks, forms, notes)
+    return Package(claim, results, checks, forms, notes, assessment, report)
 
 
 def write(pkg: Package, out_dir: str | Path) -> list[Path]:

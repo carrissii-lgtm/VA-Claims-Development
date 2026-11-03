@@ -5,7 +5,7 @@ status, and what to request next, including which records VA must help obtain (3
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .evidence import weigh_element
+from .evidence import weigh, weigh_element
 from .intake import IntakeResult, intake
 from .service_connection import THEORIES
 
@@ -58,10 +58,10 @@ class ElementInventory:
 def build(theory: str, results: list[IntakeResult], personal_assault: bool = False) -> list[ElementInventory]:
     rows = []
     for element in THEORIES[theory].elements:
-        docs = [r for r in results if element.key in r.elements and r.evidence is not None]
-        listed = [(r.file, r.weight, r.evidence.favorable) for r in docs]
+        docs = [r for r in results if element.key in r.elements and r.evidence_for(element.key) is not None]
+        listed = [(r.file, weigh(r.evidence_for(element.key)).weight, r.evidence_for(element.key).favorable) for r in docs]
         if docs:
-            weighed = weigh_element([r.evidence for r in docs])
+            weighed = weigh_element([r.evidence_for(element.key) for r in docs])
             status, detail = weighed.outcome, weighed.explanation
         else:
             status, detail = "no evidence", "Nothing uploaded yet supports this element."

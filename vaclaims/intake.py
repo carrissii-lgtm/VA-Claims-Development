@@ -73,6 +73,11 @@ class IntakeResult:
     evidence: Evidence | None
     weight: int | None
     notes: list[str] = field(default_factory=list)
+    per_element: dict[str, Evidence] = field(default_factory=dict)
+
+    def evidence_for(self, element: str) -> Evidence | None:
+        """The evidence this document gives on one element; a VA exam can support the diagnosis but oppose the link."""
+        return self.per_element.get(element, self.evidence)
 
 
 def classify(text: str) -> tuple[DocType | None, list[str]]:
@@ -94,6 +99,7 @@ def intake(path: str | Path, theory: str, record_onset: str = "") -> IntakeResul
     elements = [e for e in doc.elements if e in keys]
     notes = [doc.weighing + (f" ({'; '.join('§ ' + a for a in doc.authority)})" if doc.authority else "")]
     evidence = None
+    per_element: dict[str, Evidence] = {}
     if doc.key == "decision_letter":
         reading = decision_letter.read(text)
         notes.append(f"Favorable findings: {len(reading.favorable_findings)}; problems for review: "
@@ -105,6 +111,11 @@ def intake(path: str | Path, theory: str, record_onset: str = "") -> IntakeResul
         evidence = Evidence(f"VA examination ({name})", "medical_opinion", favorable,
                             {"competence": "strong", "factual_accuracy": "adequate",
                              "rationale": "weak" if any(d.key == "no_rationale" for d in defects) else "adequate"})
+        diagnosed = re.search(r"\bdiagnos\w*", text, re.I)
+        per_element = {e: Evidence(f"VA examination diagnosis ({name})", "medical_record", True,
+                                   {"competence": "strong", "factual_accuracy": "adequate",
+                                    "contemporaneity": "strong", "consistency": "adequate"})
+                       for e in ("current_disability", "diagnosis") if diagnosed}
     elif doc.key == "nexus_opinion":
         r = nexus.review(text, theory)
         evidence = Evidence(f"Medical opinion ({name})", "medical_opinion", r.favorable is not False, r.suggested_ratings)
@@ -122,4 +133,4 @@ def intake(path: str | Path, theory: str, record_onset: str = "") -> IntakeResul
     if not elements and doc.elements:
         notes.append(f"Bears on elements not in the {theory} theory: {', '.join(doc.elements)}.")
     weight = weigh(evidence).weight if evidence else None
-    return IntakeResult(name, doc, hits, elements, evidence, weight, notes)
+    return IntakeResult(name, doc, hits, elements, evidence, weight, notes, per_element)

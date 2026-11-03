@@ -29,7 +29,7 @@ service records ─┘        ▼           ▼               C&P prep sheet
 - **AI boundary:** AI (ChatGPT via `prompts/`, or Claude via `--ai`) only writes prose or reads documents. Its output
   always passes back through a check: `nexus review`, `verify_reading`, or user confirmation in the rebuttal session.
 
-## 2. Claim strength meters (next to build)
+## 2. Claim strength meters (built: `vaclaims/strength.py`)
 
 ### Principles
 

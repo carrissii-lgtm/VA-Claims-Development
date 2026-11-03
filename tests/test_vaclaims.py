@@ -869,5 +869,28 @@ class DiaryTests(unittest.TestCase):
             d.add(Entry("not a date", "x"))
 
 
+class StrengthTests(unittest.TestCase):
+    def test_weakest_element_decides(self):
+        from vaclaims.strength import measure
+
+        weak = measure(EXAMPLES / "claim_sleep_apnea.json",
+                       [EXAMPLES / "exam_report_sample.txt", EXAMPLES / "statement_spouse_memo.txt"], date(2026, 11, 3))
+        strong = measure(EXAMPLES / "claim_sleep_apnea.json",
+                         [EXAMPLES / "nexus_letter_strong.txt", EXAMPLES / "statement_spouse_memo.txt"], date(2026, 11, 3))
+        self.assertEqual(weak.headline["granted"], "weak")
+        self.assertEqual(strong.headline["granted"], "strong")
+        meters = {m.key: m for m in weak.meters}
+        self.assertEqual(meters["element:current_disability"].level, "strong")  # the exam's diagnosis still counts
+        self.assertIn("medical opinion", meters["element:causation_or_aggravation"].next_step)
+        self.assertEqual(meters["readiness"].level, "adequate")
+
+    def test_no_win_percentage(self):
+        from vaclaims.strength import markdown, measure
+
+        text = markdown(measure(EXAMPLES / "claim_sleep_apnea.json", [], date(2026, 11, 3)))
+        self.assertNotRegex(text, r"\d+% (?:chance|likely|probability)")
+        self.assertIn("not a prediction", text)
+
+
 if __name__ == "__main__":
     unittest.main()

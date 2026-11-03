@@ -580,6 +580,13 @@ def cmd_diary(args):
         print(text)
 
 
+def cmd_strength(args):
+    from .strength import markdown, measure, to_json
+
+    result = measure(args.claim, args.docs or [])
+    print(to_json(result) if args.json else markdown(result))
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -801,6 +808,12 @@ def main(argv=None):
     s.add_argument("--treatment", default="")
     s.add_argument("--out", help="write the summary here, for summary")
     s.set_defaults(func=cmd_diary)
+
+    s = sub.add_parser("strength", help="claim strength meters: granted, worth, ready, and the meters behind them")
+    s.add_argument("claim", help="claim JSON file")
+    s.add_argument("--docs", nargs="*", help="documents in the file (text)")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=cmd_strength)
 
     s = sub.add_parser("prep", help="C&P exam prep sheet for a diagnostic code")
     s.add_argument("code")
