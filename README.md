@@ -33,6 +33,7 @@ especially case law, before relying on it in a filing.
 | Rating protection | `vaclaims/protection.py` | When ratings become protected (5-year stabilization § 3.344, 10-year service connection § 3.957, 20-year level § 3.951), deadlines after a proposed reduction (§ 3.105(e), (i)), double-counting under a shared formula (§ 4.14), and the amputation limit (§ 4.68) |
 | Hearing loss | `vaclaims/hearing.py` | DC 6100 ratings from audiogram results: § 4.85 Tables VI, VIa, and VII (transcribed from the eCFR images) and the § 4.86 exceptional patterns |
 | Rebuttal session | `vaclaims/rebuttal_session.py` | Interactive rebuttal for a chat interface: proposes points from the documents, asks the user one question at a time, accepts the user's own disagreements, and renders a memo from confirmed points only; `TOOLS` gives the function definitions for Claude or ChatGPT tool use |
+| Chat tools | `vaclaims/chat_tools.py` | Function definitions and a dispatcher so ChatGPT or Claude can run the decision audit, the strength meters, and the rebuttal session |
 | Symptom diary | `vaclaims/diary.py` | Dated entries of the veteran's own observations, summarized as the rates the code's criteria use (attacks per month, episodes per year, weeks incapacitated) beside those criteria, with a certification for submission |
 | Claim strength | `vaclaims/strength.py` | Three headline meters (will it be granted, what is it worth, is it ready) over element meters for the claim's theory (service connection, increased rating, or TDIU) and meters for weight and credibility, rating, effective date, review option, and readiness; each with its regulation and next step; never a percentage of winning |
 | Decision audit | `vaclaims/decision_audit.py` | Overall check of a decision letter: notice contents (§ 3.103(f)), benefit of the doubt (§ 3.102), higher of two ratings (§ 4.7), staged ratings, evidence and lay statements considered, functional loss (§§ 4.40, 4.45, 4.59), duty to assist, favorable findings, undecided issues, effective date, pyramiding, combined math, and unemployability; each result points to the review that fits |
@@ -101,12 +102,12 @@ factors (`strong`, `adequate`, `weak`, `absent`).
 ChatGPT does the AI work; the toolkit prepares it and checks it, so nothing unverified gets through.
 
 - **Instructions:** `prompts/` holds ready-made instructions for reading a decision letter, polishing a nexus letter,
-  and running the interactive rebuttal session. They carry the same rules as the code: no invented facts or citations,
+  running the interactive rebuttal session, and auditing a decision and measuring claim strength. They carry the same rules as the code: no invented facts or citations,
   doctor and writer blanks left alone, no identifiers.
 - **Checking ChatGPT's work:** `read-letter letter.txt --reading reply.json` keeps only what appears in the letter;
   `nexus review` checks a polished letter; the rebuttal session accepts only points the veteran confirmed.
-- **Tools:** `python -m vaclaims rebuttal-session tools --format openai` prints the rebuttal tools in ChatGPT's
-  function format. Calling them live requires the toolkit to run where ChatGPT can reach it (for example, a hosted
+- **Tools:** `python -m vaclaims chat-tools --format openai` prints every chat tool (decision audit, strength meters,
+  and the rebuttal session) in ChatGPT's function format; `vaclaims/chat_tools.py` runs the calls. Calling them live requires the toolkit to run where ChatGPT can reach it (for example, a hosted
   service behind a Custom GPT Action).
 - **Privacy:** whatever ChatGPT reads is sent to OpenAI. Run `deid redact` first, and `deid restore` on what
   comes back; the key never leaves your computer.
