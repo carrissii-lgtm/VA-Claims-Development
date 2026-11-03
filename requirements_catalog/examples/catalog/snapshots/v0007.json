@@ -1,0 +1,1475 @@
+{
+ "catalog_id": "sample-requirements-catalog",
+ "change_note": "Rejected an invalid decision on P0002.",
+ "created_at": "2026-11-03T12:06:00+00:00",
+ "decision_attempts": [
+  {
+   "decision": {
+    "catalog_version": null,
+    "decision": null,
+    "dependency_hash": null,
+    "item_id": null,
+    "proposal_id": "P0002",
+    "reason": null,
+    "reviewer_ref": null,
+    "signature": null,
+    "signed_at": null
+   },
+   "problems": [
+    "decision must be one of ['approve', 'reject'].",
+    "A decision needs a reason.",
+    "The decision names a different item than the proposal.",
+    "The decision is for catalog version None, but the proposal was made in version 6.",
+    "The item or a source it cites changed after the reviewer saw it; review the current version.",
+    "The decision names no reviewer.",
+    "The signature does not verify (HMAC-SHA256 reviewer registry (2 reviewer(s))); an approval flag alone is not accepted."
+   ]
+  }
+ ],
+ "decisions": [
+  {
+   "catalog_version": 4,
+   "decision": "approve",
+   "dependency_hash": "80265785a80b13c115ae9baefdade034fcbf929cb3592a1e8dc448e56a1e9b07",
+   "item_id": "knee-rom-repetitive",
+   "proposal_id": "P0001",
+   "reason": "Confirmed for treatment notes (sample).",
+   "reviewer_ref": "reviewer-a (sample)",
+   "signature": "2a1a657c8e03c2d28cbd4313261a38bc6570823e96d47f93588250abeec8178d",
+   "signed_at": "2026-11-03",
+   "verified_by": "HMAC-SHA256 reviewer registry (2 reviewer(s))"
+  }
+ ],
+ "inventories": [
+  {
+   "document": {
+    "description": "Fictional sample inventory, version 1.",
+    "entries": [
+     {
+      "applicability": {
+       "assessment_scopes": [
+        "examination"
+       ],
+       "conditions": [
+        "knee"
+       ],
+       "document_types": [
+        "va_exam",
+        "private_exam"
+       ],
+       "pathways": [
+        "initial",
+        "increased_rating"
+       ]
+      },
+      "evidence_expectation": {
+       "context": "initial",
+       "measure_name": "flexion",
+       "type": "measurement"
+      },
+      "explanation": "Sample explanation: the rating schedule measures limitation of motion.",
+      "id": "knee-rom-initial",
+      "requirement": "Record initial flexion and extension in degrees.",
+      "source_refs": [
+       {
+        "section": "4.40",
+        "source_id": "SRC-REG-4.40"
+       }
+      ],
+      "title": "Initial range of motion (sample)"
+     },
+     {
+      "applicability": {
+       "assessment_scopes": [
+        "examination"
+       ],
+       "conditions": [
+        "knee"
+       ],
+       "document_types": [
+        "va_exam",
+        "private_exam"
+       ],
+       "pathways": [
+        "initial",
+        "increased_rating"
+       ]
+      },
+      "cross_references": [
+       "knee-rom-initial"
+      ],
+      "evidence_expectation": {
+       "context": "after_repetitions",
+       "measure_name": "flexion",
+       "minimum_repetitions": 3,
+       "type": "measurement"
+      },
+      "explanation": "Sample explanation: functional loss on repeated use.",
+      "id": "knee-rom-repetitive",
+      "requirement": "Record flexion after at least three repetitions, with the count.",
+      "source_refs": [
+       {
+        "section": "Part 2, Ch. 4, Sec. b",
+        "source_id": "SRC-MAN-KNEE"
+       },
+       {
+        "section": "Rule 1",
+        "source_id": "SRC-RULE-1"
+       }
+      ],
+      "title": "Motion after repetitive use (sample)"
+     },
+     {
+      "applicability": {
+       "assessment_scopes": [
+        "examination"
+       ],
+       "conditions": [
+        "knee"
+       ],
+       "document_types": [
+        "va_exam",
+        "private_exam"
+       ],
+       "pathways": [
+        "initial",
+        "increased_rating"
+       ]
+      },
+      "cross_references": [
+       "SAMPLE-MANUAL-IV.ii.1"
+      ],
+      "evidence_expectation": {
+       "context": "flare_estimate",
+       "type": "measurement"
+      },
+      "explanation": null,
+      "id": "knee-flare-estimate",
+      "requirement": "Record the estimated motion during flare-ups or why it cannot be estimated.",
+      "source_refs": [
+       {
+        "section": "4.59",
+        "source_id": "SRC-REG-4.59"
+       }
+      ],
+      "title": "Flare-up estimate (sample)"
+     },
+     {
+      "applicability": {
+       "assessment_scopes": [
+        "treatment"
+       ],
+       "conditions": [
+        "knee"
+       ],
+       "document_types": [
+        "treatment_note"
+       ],
+       "pathways": [
+        "initial",
+        "increased_rating"
+       ]
+      },
+      "explanation": "Sample explanation: continuity of symptoms.",
+      "id": "knee-pain-notes",
+      "requirement": "Record dated pain reports.",
+      "source_refs": [
+       {
+        "section": "Rule 1",
+        "source_id": "SRC-RULE-1"
+       }
+      ],
+      "title": "Pain reports in treatment notes (sample)"
+     },
+     {
+      "applicability": {
+       "assessment_scopes": [
+        "examination",
+        "treatment"
+       ],
+       "conditions": [
+        "tinnitus"
+       ],
+       "document_types": [
+        "va_exam",
+        "treatment_note"
+       ],
+       "pathways": null
+      },
+      "explanation": "Sample explanation.",
+      "id": "tinnitus-onset",
+      "requirement": "Record when ringing began.",
+      "source_refs": [
+       {
+        "section": "Rule 1",
+        "source_id": "SRC-RULE-1"
+       }
+      ],
+      "title": "Tinnitus onset (sample)"
+     },
+     {
+      "applicability": {
+       "assessment_scopes": [
+        "examination"
+       ],
+       "conditions": [
+        "*"
+       ],
+       "document_types": [
+        "va_exam"
+       ],
+       "pathways": [
+        "*"
+       ]
+      },
+      "explanation": "Sample explanation.",
+      "legacy_note": "kept exactly as supplied",
+      "requirement": "Record the examiner's specialty.",
+      "source_refs": [
+       {
+        "section": "Rule 1",
+        "source_id": "SRC-RULE-1"
+       }
+      ],
+      "title": "Entry supplied without an ID (sample)"
+     },
+     {
+      "applicability": {
+       "assessment_scopes": [
+        "examination"
+       ],
+       "conditions": [
+        "knee"
+       ],
+       "document_types": [
+        "va_exam",
+        "private_exam"
+       ],
+       "pathways": [
+        "initial",
+        "increased_rating"
+       ]
+      },
+      "evidence_expectation": {
+       "context": "initial",
+       "measure_name": "flexion",
+       "type": "measurement"
+      },
+      "explanation": "Sample explanation: the rating schedule measures limitation of motion.",
+      "id": "knee-rom-initial",
+      "requirement": "Record initial flexion and extension in degrees.",
+      "source_refs": [
+       {
+        "section": "4.40",
+        "source_id": "SRC-REG-4.40"
+       }
+      ],
+      "title": "Initial range of motion (sample)"
+     },
+     {
+      "applicability": {
+       "assessment_scopes": [
+        "examination"
+       ],
+       "conditions": [
+        "knee"
+       ],
+       "document_types": [
+        "va_exam",
+        "private_exam"
+       ],
+       "pathways": [
+        "initial",
+        "increased_rating"
+       ]
+      },
+      "explanation": "Sample.",
+      "id": "knee-instability",
+      "requirement": "Record instability testing.",
+      "source_refs": [
+       {
+        "source_id": "SRC-MAN-KNEE"
+       }
+      ],
+      "title": "Instability (sample)"
+     },
+     {
+      "applicability": {
+       "assessment_scopes": [
+        "examination"
+       ],
+       "conditions": [
+        "knee"
+       ],
+       "document_types": [
+        "va_exam",
+        "private_exam"
+       ],
+       "pathways": [
+        "initial",
+        "increased_rating"
+       ]
+      },
+      "explanation": "Sample.",
+      "id": "knee-instability",
+      "requirement": "Record instability testing and the tests used.",
+      "source_refs": [
+       {
+        "source_id": "SRC-MAN-KNEE"
+       }
+      ],
+      "title": "Instability (sample)"
+     }
+    ],
+    "inventory_format": "requirements-inventory/1.0",
+    "inventory_id": "sample-knee-inventory",
+    "sources": [
+     {
+      "accessed_at": "2026-11-01",
+      "cache_path": "cache/sample-4.40.txt",
+      "citation": "38 C.F.R. § 4.40 (sample record)",
+      "currency": "current",
+      "effective_date": "2025-01-01",
+      "historical_applicability": "Sample: applies to claims decided on or after 2025-01-01.",
+      "origin": "cached",
+      "revision_date": "2025-01-01",
+      "section": "4.40",
+      "sha256": "0fdb730d16f1563777a8447d2003e161b72e3f918ecb6426d83c7e27b0c08f97",
+      "source_id": "SRC-REG-4.40",
+      "source_type": "regulation",
+      "url": "https://example.invalid/sample/38cfr-4.40"
+     },
+     {
+      "accessed_at": "2026-11-01",
+      "cache_path": null,
+      "citation": "38 C.F.R. § 4.59 (sample record)",
+      "currency": null,
+      "effective_date": null,
+      "historical_applicability": null,
+      "origin": "online",
+      "revision_date": null,
+      "section": "4.59",
+      "sha256": null,
+      "source_id": "SRC-REG-4.59",
+      "source_type": "regulation",
+      "url": "https://example.invalid/sample/38cfr-4.59"
+     },
+     {
+      "accessed_at": "2026-11-01",
+      "cache_path": null,
+      "citation": "Sample Exam Manual, Part 2, Chapter 4 (fictional)",
+      "currency": "current",
+      "effective_date": "2024-06-01",
+      "historical_applicability": null,
+      "origin": "online",
+      "revision_date": null,
+      "section": "Part 2, Ch. 4, Sec. b",
+      "sha256": null,
+      "source_id": "SRC-MAN-KNEE",
+      "source_type": "manual_guidance",
+      "url": "https://example.invalid/sample/manual-knee"
+     },
+     {
+      "accessed_at": "2026-11-01",
+      "cache_path": "cache/rules.txt",
+      "citation": "Project rule 1 (sample): record the repetition count",
+      "currency": "current",
+      "effective_date": "2026-10-01",
+      "historical_applicability": "Sample: all records reviewed after 2026-10-01.",
+      "origin": "cached",
+      "revision_date": "2026-10-01",
+      "section": "Rule 1",
+      "sha256": "414b6238bc1a54c0c6c3713fc23021b86823e670dadb8ba4c51ad529d1c70063",
+      "source_id": "SRC-RULE-1",
+      "source_type": "project_rule",
+      "url": "https://example.invalid/sample/project-rules"
+     }
+    ]
+   },
+   "inventory_id": "sample-knee-inventory",
+   "sha256": "9045219c1b3b6682c4e45d86874e30e07a624ec18ed36ca6e0e0b2c6fd1a3d09"
+  },
+  {
+   "document": {
+    "description": "Fictional second inventory that overlaps the first.",
+    "entries": [
+     {
+      "applicability": {
+       "assessment_scopes": [
+        "treatment"
+       ],
+       "conditions": [
+        "knee"
+       ],
+       "document_types": [
+        "treatment_note"
+       ],
+       "pathways": [
+        "*"
+       ]
+      },
+      "explanation": "Sample.",
+      "id": "knee-pain-notes",
+      "requirement": "Record pain reports with dates and severity.",
+      "source_refs": [
+       {
+        "source_id": "SRC-RULE-1"
+       }
+      ],
+      "title": "Pain reports (sample, other wording)"
+     }
+    ],
+    "inventory_format": "requirements-inventory/1.0",
+    "inventory_id": "sample-project-rules",
+    "sources": [
+     {
+      "accessed_at": "2026-11-01",
+      "cache_path": "cache/rules.txt",
+      "citation": "Project rule 1 (sample): record the repetition count",
+      "currency": "current",
+      "effective_date": "2026-10-01",
+      "historical_applicability": "Sample: all records reviewed after 2026-10-01.",
+      "origin": "cached",
+      "revision_date": "2026-10-15",
+      "section": "Rule 1",
+      "sha256": "8a8facd3ec2766d8eec187b65296198b769091097ccfec3405a1a637d3479884",
+      "source_id": "SRC-RULE-1",
+      "source_type": "project_rule",
+      "url": "https://example.invalid/sample/project-rules"
+     }
+    ]
+   },
+   "inventory_id": "sample-project-rules",
+   "sha256": "b2385c89ec3bd791263977e535b7864afc08bfbc17fabb3ca1fa731aa4f2f795"
+  }
+ ],
+ "items": {
+  "auto-36c448c7c665": {
+   "applicability": {
+    "assessment_scopes": [
+     "examination"
+    ],
+    "conditions": [
+     "*"
+    ],
+    "document_types": [
+     "va_exam"
+    ],
+    "pathways": [
+     "*"
+    ]
+   },
+   "cross_references": null,
+   "evidence_expectation": null,
+   "explanation": "Sample explanation.",
+   "id_generated": true,
+   "item_id": "auto-36c448c7c665",
+   "origins": [
+    {
+     "entry_index": 5,
+     "inventory_id": "sample-knee-inventory",
+     "inventory_sha256": "9045219c1b3b6682c4e45d86874e30e07a624ec18ed36ca6e0e0b2c6fd1a3d09"
+    }
+   ],
+   "requirement": "Record the examiner's specialty.",
+   "source_refs": [
+    {
+     "section": "Rule 1",
+     "source_id": "SRC-RULE-1"
+    }
+   ],
+   "supersedes": null,
+   "title": "Entry supplied without an ID (sample)",
+   "variants": [
+    {
+     "applicability": {
+      "assessment_scopes": [
+       "examination"
+      ],
+      "conditions": [
+       "*"
+      ],
+      "document_types": [
+       "va_exam"
+      ],
+      "pathways": [
+       "*"
+      ]
+     },
+     "cross_references": null,
+     "evidence_expectation": null,
+     "explanation": "Sample explanation.",
+     "requirement": "Record the examiner's specialty.",
+     "source_refs": [
+      {
+       "section": "Rule 1",
+       "source_id": "SRC-RULE-1"
+      }
+     ],
+     "supersedes": null,
+     "title": "Entry supplied without an ID (sample)"
+    }
+   ]
+  },
+  "knee-flare-estimate": {
+   "applicability": {
+    "assessment_scopes": [
+     "examination"
+    ],
+    "conditions": [
+     "knee"
+    ],
+    "document_types": [
+     "va_exam",
+     "private_exam"
+    ],
+    "pathways": [
+     "initial",
+     "increased_rating"
+    ]
+   },
+   "cross_references": [
+    "SAMPLE-MANUAL-IV.ii.1"
+   ],
+   "evidence_expectation": {
+    "context": "flare_estimate",
+    "type": "measurement"
+   },
+   "explanation": null,
+   "id_generated": false,
+   "item_id": "knee-flare-estimate",
+   "origins": [
+    {
+     "entry_index": 2,
+     "inventory_id": "sample-knee-inventory",
+     "inventory_sha256": "9045219c1b3b6682c4e45d86874e30e07a624ec18ed36ca6e0e0b2c6fd1a3d09"
+    }
+   ],
+   "requirement": "Record the estimated motion during flare-ups or why it cannot be estimated.",
+   "source_refs": [
+    {
+     "section": "4.59",
+     "source_id": "SRC-REG-4.59"
+    }
+   ],
+   "supersedes": null,
+   "title": "Flare-up estimate (sample)",
+   "variants": [
+    {
+     "applicability": {
+      "assessment_scopes": [
+       "examination"
+      ],
+      "conditions": [
+       "knee"
+      ],
+      "document_types": [
+       "va_exam",
+       "private_exam"
+      ],
+      "pathways": [
+       "initial",
+       "increased_rating"
+      ]
+     },
+     "cross_references": [
+      "SAMPLE-MANUAL-IV.ii.1"
+     ],
+     "evidence_expectation": {
+      "context": "flare_estimate",
+      "type": "measurement"
+     },
+     "explanation": null,
+     "requirement": "Record the estimated motion during flare-ups or why it cannot be estimated.",
+     "source_refs": [
+      {
+       "section": "4.59",
+       "source_id": "SRC-REG-4.59"
+      }
+     ],
+     "supersedes": null,
+     "title": "Flare-up estimate (sample)"
+    }
+   ]
+  },
+  "knee-instability": {
+   "applicability": {
+    "assessment_scopes": [
+     "examination"
+    ],
+    "conditions": [
+     "knee"
+    ],
+    "document_types": [
+     "va_exam",
+     "private_exam"
+    ],
+    "pathways": [
+     "initial",
+     "increased_rating"
+    ]
+   },
+   "cross_references": null,
+   "evidence_expectation": null,
+   "explanation": "Sample.",
+   "id_generated": false,
+   "item_id": "knee-instability",
+   "origins": [
+    {
+     "entry_index": 7,
+     "inventory_id": "sample-knee-inventory",
+     "inventory_sha256": "9045219c1b3b6682c4e45d86874e30e07a624ec18ed36ca6e0e0b2c6fd1a3d09"
+    },
+    {
+     "entry_index": 8,
+     "inventory_id": "sample-knee-inventory",
+     "inventory_sha256": "9045219c1b3b6682c4e45d86874e30e07a624ec18ed36ca6e0e0b2c6fd1a3d09"
+    }
+   ],
+   "requirement": "Record instability testing.",
+   "source_refs": [
+    {
+     "source_id": "SRC-MAN-KNEE"
+    }
+   ],
+   "supersedes": null,
+   "title": "Instability (sample)",
+   "variants": [
+    {
+     "applicability": {
+      "assessment_scopes": [
+       "examination"
+      ],
+      "conditions": [
+       "knee"
+      ],
+      "document_types": [
+       "va_exam",
+       "private_exam"
+      ],
+      "pathways": [
+       "initial",
+       "increased_rating"
+      ]
+     },
+     "cross_references": null,
+     "evidence_expectation": null,
+     "explanation": "Sample.",
+     "requirement": "Record instability testing.",
+     "source_refs": [
+      {
+       "source_id": "SRC-MAN-KNEE"
+      }
+     ],
+     "supersedes": null,
+     "title": "Instability (sample)"
+    },
+    {
+     "applicability": {
+      "assessment_scopes": [
+       "examination"
+      ],
+      "conditions": [
+       "knee"
+      ],
+      "document_types": [
+       "va_exam",
+       "private_exam"
+      ],
+      "pathways": [
+       "initial",
+       "increased_rating"
+      ]
+     },
+     "cross_references": null,
+     "evidence_expectation": null,
+     "explanation": "Sample.",
+     "requirement": "Record instability testing and the tests used.",
+     "source_refs": [
+      {
+       "source_id": "SRC-MAN-KNEE"
+      }
+     ],
+     "supersedes": null,
+     "title": "Instability (sample)"
+    }
+   ]
+  },
+  "knee-pain-notes": {
+   "applicability": {
+    "assessment_scopes": [
+     "treatment"
+    ],
+    "conditions": [
+     "knee"
+    ],
+    "document_types": [
+     "treatment_note"
+    ],
+    "pathways": [
+     "initial",
+     "increased_rating"
+    ]
+   },
+   "cross_references": null,
+   "evidence_expectation": null,
+   "explanation": "Sample explanation: continuity of symptoms.",
+   "id_generated": false,
+   "item_id": "knee-pain-notes",
+   "origins": [
+    {
+     "entry_index": 3,
+     "inventory_id": "sample-knee-inventory",
+     "inventory_sha256": "9045219c1b3b6682c4e45d86874e30e07a624ec18ed36ca6e0e0b2c6fd1a3d09"
+    },
+    {
+     "entry_index": 0,
+     "inventory_id": "sample-project-rules",
+     "inventory_sha256": "b2385c89ec3bd791263977e535b7864afc08bfbc17fabb3ca1fa731aa4f2f795"
+    }
+   ],
+   "requirement": "Record dated pain reports.",
+   "source_refs": [
+    {
+     "section": "Rule 1",
+     "source_id": "SRC-RULE-1"
+    }
+   ],
+   "supersedes": null,
+   "title": "Pain reports in treatment notes (sample)",
+   "variants": [
+    {
+     "applicability": {
+      "assessment_scopes": [
+       "treatment"
+      ],
+      "conditions": [
+       "knee"
+      ],
+      "document_types": [
+       "treatment_note"
+      ],
+      "pathways": [
+       "initial",
+       "increased_rating"
+      ]
+     },
+     "cross_references": null,
+     "evidence_expectation": null,
+     "explanation": "Sample explanation: continuity of symptoms.",
+     "requirement": "Record dated pain reports.",
+     "source_refs": [
+      {
+       "section": "Rule 1",
+       "source_id": "SRC-RULE-1"
+      }
+     ],
+     "supersedes": null,
+     "title": "Pain reports in treatment notes (sample)"
+    },
+    {
+     "applicability": {
+      "assessment_scopes": [
+       "treatment"
+      ],
+      "conditions": [
+       "knee"
+      ],
+      "document_types": [
+       "treatment_note"
+      ],
+      "pathways": [
+       "*"
+      ]
+     },
+     "cross_references": null,
+     "evidence_expectation": null,
+     "explanation": "Sample.",
+     "requirement": "Record pain reports with dates and severity.",
+     "source_refs": [
+      {
+       "source_id": "SRC-RULE-1"
+      }
+     ],
+     "supersedes": null,
+     "title": "Pain reports (sample, other wording)"
+    }
+   ]
+  },
+  "knee-rom-initial": {
+   "applicability": {
+    "assessment_scopes": [
+     "examination"
+    ],
+    "conditions": [
+     "knee"
+    ],
+    "document_types": [
+     "va_exam",
+     "private_exam"
+    ],
+    "pathways": [
+     "initial",
+     "increased_rating"
+    ]
+   },
+   "cross_references": null,
+   "evidence_expectation": {
+    "context": "initial",
+    "measure_name": "flexion",
+    "type": "measurement"
+   },
+   "explanation": "Sample explanation: the rating schedule measures limitation of motion.",
+   "id_generated": false,
+   "item_id": "knee-rom-initial",
+   "origins": [
+    {
+     "entry_index": 0,
+     "inventory_id": "sample-knee-inventory",
+     "inventory_sha256": "9045219c1b3b6682c4e45d86874e30e07a624ec18ed36ca6e0e0b2c6fd1a3d09"
+    },
+    {
+     "entry_index": 6,
+     "inventory_id": "sample-knee-inventory",
+     "inventory_sha256": "9045219c1b3b6682c4e45d86874e30e07a624ec18ed36ca6e0e0b2c6fd1a3d09"
+    }
+   ],
+   "requirement": "Record initial flexion and extension in degrees.",
+   "source_refs": [
+    {
+     "section": "4.40",
+     "source_id": "SRC-REG-4.40"
+    }
+   ],
+   "supersedes": null,
+   "title": "Initial range of motion (sample)",
+   "variants": [
+    {
+     "applicability": {
+      "assessment_scopes": [
+       "examination"
+      ],
+      "conditions": [
+       "knee"
+      ],
+      "document_types": [
+       "va_exam",
+       "private_exam"
+      ],
+      "pathways": [
+       "initial",
+       "increased_rating"
+      ]
+     },
+     "cross_references": null,
+     "evidence_expectation": {
+      "context": "initial",
+      "measure_name": "flexion",
+      "type": "measurement"
+     },
+     "explanation": "Sample explanation: the rating schedule measures limitation of motion.",
+     "requirement": "Record initial flexion and extension in degrees.",
+     "source_refs": [
+      {
+       "section": "4.40",
+       "source_id": "SRC-REG-4.40"
+      }
+     ],
+     "supersedes": null,
+     "title": "Initial range of motion (sample)"
+    }
+   ]
+  },
+  "knee-rom-repetitive": {
+   "applicability": {
+    "assessment_scopes": [
+     "examination"
+    ],
+    "conditions": [
+     "knee"
+    ],
+    "document_types": [
+     "va_exam",
+     "private_exam"
+    ],
+    "pathways": [
+     "initial",
+     "increased_rating"
+    ]
+   },
+   "cross_references": [
+    "knee-rom-initial"
+   ],
+   "evidence_expectation": {
+    "context": "after_repetitions",
+    "measure_name": "flexion",
+    "minimum_repetitions": 3,
+    "type": "measurement"
+   },
+   "explanation": "Sample explanation: functional loss on repeated use.",
+   "id_generated": false,
+   "item_id": "knee-rom-repetitive",
+   "origins": [
+    {
+     "entry_index": 1,
+     "inventory_id": "sample-knee-inventory",
+     "inventory_sha256": "9045219c1b3b6682c4e45d86874e30e07a624ec18ed36ca6e0e0b2c6fd1a3d09"
+    }
+   ],
+   "requirement": "Record flexion after at least three repetitions, with the count.",
+   "source_refs": [
+    {
+     "section": "Part 2, Ch. 4, Sec. b",
+     "source_id": "SRC-MAN-KNEE"
+    },
+    {
+     "section": "Rule 1",
+     "source_id": "SRC-RULE-1"
+    }
+   ],
+   "supersedes": null,
+   "title": "Motion after repetitive use (sample)",
+   "variants": [
+    {
+     "applicability": {
+      "assessment_scopes": [
+       "examination"
+      ],
+      "conditions": [
+       "knee"
+      ],
+      "document_types": [
+       "va_exam",
+       "private_exam"
+      ],
+      "pathways": [
+       "initial",
+       "increased_rating"
+      ]
+     },
+     "cross_references": [
+      "knee-rom-initial"
+     ],
+     "evidence_expectation": {
+      "context": "after_repetitions",
+      "measure_name": "flexion",
+      "minimum_repetitions": 3,
+      "type": "measurement"
+     },
+     "explanation": "Sample explanation: functional loss on repeated use.",
+     "requirement": "Record flexion after at least three repetitions, with the count.",
+     "source_refs": [
+      {
+       "section": "Part 2, Ch. 4, Sec. b",
+       "source_id": "SRC-MAN-KNEE"
+      },
+      {
+       "section": "Rule 1",
+       "source_id": "SRC-RULE-1"
+      }
+     ],
+     "supersedes": null,
+     "title": "Motion after repetitive use (sample)"
+    }
+   ]
+  },
+  "tinnitus-onset": {
+   "applicability": {
+    "assessment_scopes": [
+     "examination",
+     "treatment"
+    ],
+    "conditions": [
+     "tinnitus"
+    ],
+    "document_types": [
+     "va_exam",
+     "treatment_note"
+    ],
+    "pathways": null
+   },
+   "cross_references": null,
+   "evidence_expectation": null,
+   "explanation": "Sample explanation.",
+   "id_generated": false,
+   "item_id": "tinnitus-onset",
+   "origins": [
+    {
+     "entry_index": 4,
+     "inventory_id": "sample-knee-inventory",
+     "inventory_sha256": "9045219c1b3b6682c4e45d86874e30e07a624ec18ed36ca6e0e0b2c6fd1a3d09"
+    }
+   ],
+   "requirement": "Record when ringing began.",
+   "source_refs": [
+    {
+     "section": "Rule 1",
+     "source_id": "SRC-RULE-1"
+    }
+   ],
+   "supersedes": null,
+   "title": "Tinnitus onset (sample)",
+   "variants": [
+    {
+     "applicability": {
+      "assessment_scopes": [
+       "examination",
+       "treatment"
+      ],
+      "conditions": [
+       "tinnitus"
+      ],
+      "document_types": [
+       "va_exam",
+       "treatment_note"
+      ],
+      "pathways": null
+     },
+     "cross_references": null,
+     "evidence_expectation": null,
+     "explanation": "Sample explanation.",
+     "requirement": "Record when ringing began.",
+     "source_refs": [
+      {
+       "section": "Rule 1",
+       "source_id": "SRC-RULE-1"
+      }
+     ],
+     "supersedes": null,
+     "title": "Tinnitus onset (sample)"
+    }
+   ]
+  }
+ },
+ "parent_version": 6,
+ "proposals": [
+  {
+   "catalog_version": 4,
+   "dependency_hash": "80265785a80b13c115ae9baefdade034fcbf929cb3592a1e8dc448e56a1e9b07",
+   "item_hash": "d394a3166cd85757ed8a56b6b4819cfbd774c472d4dcb806f8be090afc16aa45",
+   "item_id": "knee-rom-repetitive",
+   "kind": "not_applicable",
+   "merge_into": null,
+   "original_item": {
+    "applicability": {
+     "assessment_scopes": [
+      "examination"
+     ],
+     "conditions": [
+      "knee"
+     ],
+     "document_types": [
+      "va_exam",
+      "private_exam"
+     ],
+     "pathways": [
+      "initial",
+      "increased_rating"
+     ]
+    },
+    "cross_references": [
+     "knee-rom-initial"
+    ],
+    "evidence_expectation": {
+     "context": "after_repetitions",
+     "measure_name": "flexion",
+     "minimum_repetitions": 3,
+     "type": "measurement"
+    },
+    "explanation": "Sample explanation: functional loss on repeated use.",
+    "id_generated": false,
+    "item_id": "knee-rom-repetitive",
+    "origins": [
+     {
+      "entry_index": 1,
+      "inventory_id": "sample-knee-inventory",
+      "inventory_sha256": "9045219c1b3b6682c4e45d86874e30e07a624ec18ed36ca6e0e0b2c6fd1a3d09"
+     }
+    ],
+    "requirement": "Record flexion after at least three repetitions, with the count.",
+    "source_refs": [
+     {
+      "section": "Part 2, Ch. 4, Sec. b",
+      "source_id": "SRC-MAN-KNEE"
+     },
+     {
+      "section": "Rule 1",
+      "source_id": "SRC-RULE-1"
+     }
+    ],
+    "supersedes": null,
+    "title": "Motion after repetitive use (sample)",
+    "variants": [
+     {
+      "applicability": {
+       "assessment_scopes": [
+        "examination"
+       ],
+       "conditions": [
+        "knee"
+       ],
+       "document_types": [
+        "va_exam",
+        "private_exam"
+       ],
+       "pathways": [
+        "initial",
+        "increased_rating"
+       ]
+      },
+      "cross_references": [
+       "knee-rom-initial"
+      ],
+      "evidence_expectation": {
+       "context": "after_repetitions",
+       "measure_name": "flexion",
+       "minimum_repetitions": 3,
+       "type": "measurement"
+      },
+      "explanation": "Sample explanation: functional loss on repeated use.",
+      "requirement": "Record flexion after at least three repetitions, with the count.",
+      "source_refs": [
+       {
+        "section": "Part 2, Ch. 4, Sec. b",
+        "source_id": "SRC-MAN-KNEE"
+       },
+       {
+        "section": "Rule 1",
+        "source_id": "SRC-RULE-1"
+       }
+      ],
+      "supersedes": null,
+      "title": "Motion after repetitive use (sample)"
+     }
+    ]
+   },
+   "proposal_id": "P0001",
+   "proposed_by": "proposer-1 (sample)",
+   "reason": "Repetition testing is not part of a treatment note (sample).",
+   "scope": {
+    "document_type": "treatment_note"
+   }
+  },
+  {
+   "catalog_version": 6,
+   "dependency_hash": "c02761738ccb5c0fa808fee57075b40e0c2ef4f60d10b58532bbe08251e79e83",
+   "item_hash": "fb3d6c0c0fc670619d3dc64c3022c6349ea15339b5e7d60c6643c0258dd58ca0",
+   "item_id": "auto-36c448c7c665",
+   "kind": "omit",
+   "merge_into": null,
+   "original_item": {
+    "applicability": {
+     "assessment_scopes": [
+      "examination"
+     ],
+     "conditions": [
+      "*"
+     ],
+     "document_types": [
+      "va_exam"
+     ],
+     "pathways": [
+      "*"
+     ]
+    },
+    "cross_references": null,
+    "evidence_expectation": null,
+    "explanation": "Sample explanation.",
+    "id_generated": true,
+    "item_id": "auto-36c448c7c665",
+    "origins": [
+     {
+      "entry_index": 5,
+      "inventory_id": "sample-knee-inventory",
+      "inventory_sha256": "9045219c1b3b6682c4e45d86874e30e07a624ec18ed36ca6e0e0b2c6fd1a3d09"
+     }
+    ],
+    "requirement": "Record the examiner's specialty.",
+    "source_refs": [
+     {
+      "section": "Rule 1",
+      "source_id": "SRC-RULE-1"
+     }
+    ],
+    "supersedes": null,
+    "title": "Entry supplied without an ID (sample)",
+    "variants": [
+     {
+      "applicability": {
+       "assessment_scopes": [
+        "examination"
+       ],
+       "conditions": [
+        "*"
+       ],
+       "document_types": [
+        "va_exam"
+       ],
+       "pathways": [
+        "*"
+       ]
+      },
+      "cross_references": null,
+      "evidence_expectation": null,
+      "explanation": "Sample explanation.",
+      "requirement": "Record the examiner's specialty.",
+      "source_refs": [
+       {
+        "section": "Rule 1",
+        "source_id": "SRC-RULE-1"
+       }
+      ],
+      "supersedes": null,
+      "title": "Entry supplied without an ID (sample)"
+     }
+    ]
+   },
+   "proposal_id": "P0002",
+   "proposed_by": "proposer-1 (sample)",
+   "reason": "Covered by the examiner credentials item elsewhere (sample).",
+   "scope": null
+  }
+ ],
+ "reports": [
+  {
+   "conflicting_ids": [
+    "knee-instability"
+   ],
+   "duplicate_ids": [
+    "knee-instability",
+    "knee-rom-initial"
+   ],
+   "entries": 9,
+   "generated_ids": [
+    "auto-36c448c7c665"
+   ],
+   "inventory_id": "sample-knee-inventory",
+   "inventory_sha256": "9045219c1b3b6682c4e45d86874e30e07a624ec18ed36ca6e0e0b2c6fd1a3d09",
+   "items_changed": [],
+   "items_created": [
+    "auto-36c448c7c665",
+    "knee-flare-estimate",
+    "knee-instability",
+    "knee-pain-notes",
+    "knee-rom-initial",
+    "knee-rom-repetitive",
+    "tinnitus-onset"
+   ],
+   "items_retained_not_in_latest": [],
+   "notes": [],
+   "replaced_inventory_sha256": null
+  },
+  {
+   "conflicting_ids": [
+    "knee-instability",
+    "knee-pain-notes"
+   ],
+   "duplicate_ids": [
+    "knee-instability",
+    "knee-pain-notes",
+    "knee-rom-initial"
+   ],
+   "entries": 1,
+   "generated_ids": [
+    "auto-36c448c7c665"
+   ],
+   "inventory_id": "sample-project-rules",
+   "inventory_sha256": "b2385c89ec3bd791263977e535b7864afc08bfbc17fabb3ca1fa731aa4f2f795",
+   "items_changed": [],
+   "items_created": [],
+   "items_retained_not_in_latest": [],
+   "notes": [
+    {
+     "detail": "sample-project-rules describes SRC-RULE-1 differently from an earlier inventory; both descriptions are kept.",
+     "issue": "source_conflict",
+     "source_id": "SRC-RULE-1"
+    }
+   ],
+   "replaced_inventory_sha256": null
+  }
+ ],
+ "schema_version": "1.0",
+ "snapshot_sha256": "c0080bcabac07b0e1486b6a4573b43fed57a2621d33dc6574b1dae4dd4a89ef0",
+ "sources": {
+  "SRC-MAN-KNEE": {
+   "origins": [
+    {
+     "index": 2,
+     "inventory_id": "sample-knee-inventory",
+     "inventory_sha256": "9045219c1b3b6682c4e45d86874e30e07a624ec18ed36ca6e0e0b2c6fd1a3d09"
+    }
+   ],
+   "record": {
+    "accessed_at": "2026-11-01",
+    "cache_path": null,
+    "citation": "Sample Exam Manual, Part 2, Chapter 4 (fictional)",
+    "currency": "current",
+    "effective_date": "2024-06-01",
+    "historical_applicability": null,
+    "origin": "online",
+    "revision_date": null,
+    "section": "Part 2, Ch. 4, Sec. b",
+    "sha256": null,
+    "source_type": "manual_guidance",
+    "url": "https://example.invalid/sample/manual-knee"
+   },
+   "source_id": "SRC-MAN-KNEE",
+   "variants": [
+    {
+     "accessed_at": "2026-11-01",
+     "cache_path": null,
+     "citation": "Sample Exam Manual, Part 2, Chapter 4 (fictional)",
+     "currency": "current",
+     "effective_date": "2024-06-01",
+     "historical_applicability": null,
+     "origin": "online",
+     "revision_date": null,
+     "section": "Part 2, Ch. 4, Sec. b",
+     "sha256": null,
+     "source_type": "manual_guidance",
+     "url": "https://example.invalid/sample/manual-knee"
+    }
+   ]
+  },
+  "SRC-REG-4.40": {
+   "origins": [
+    {
+     "index": 0,
+     "inventory_id": "sample-knee-inventory",
+     "inventory_sha256": "9045219c1b3b6682c4e45d86874e30e07a624ec18ed36ca6e0e0b2c6fd1a3d09"
+    }
+   ],
+   "record": {
+    "accessed_at": "2026-11-01",
+    "cache_path": "cache/sample-4.40.txt",
+    "citation": "38 C.F.R. § 4.40 (sample record)",
+    "currency": "current",
+    "effective_date": "2025-01-01",
+    "historical_applicability": "Sample: applies to claims decided on or after 2025-01-01.",
+    "origin": "cached",
+    "revision_date": "2025-01-01",
+    "section": "4.40",
+    "sha256": "0fdb730d16f1563777a8447d2003e161b72e3f918ecb6426d83c7e27b0c08f97",
+    "source_type": "regulation",
+    "url": "https://example.invalid/sample/38cfr-4.40"
+   },
+   "source_id": "SRC-REG-4.40",
+   "variants": [
+    {
+     "accessed_at": "2026-11-01",
+     "cache_path": "cache/sample-4.40.txt",
+     "citation": "38 C.F.R. § 4.40 (sample record)",
+     "currency": "current",
+     "effective_date": "2025-01-01",
+     "historical_applicability": "Sample: applies to claims decided on or after 2025-01-01.",
+     "origin": "cached",
+     "revision_date": "2025-01-01",
+     "section": "4.40",
+     "sha256": "0fdb730d16f1563777a8447d2003e161b72e3f918ecb6426d83c7e27b0c08f97",
+     "source_type": "regulation",
+     "url": "https://example.invalid/sample/38cfr-4.40"
+    }
+   ]
+  },
+  "SRC-REG-4.59": {
+   "origins": [
+    {
+     "index": 1,
+     "inventory_id": "sample-knee-inventory",
+     "inventory_sha256": "9045219c1b3b6682c4e45d86874e30e07a624ec18ed36ca6e0e0b2c6fd1a3d09"
+    }
+   ],
+   "record": {
+    "accessed_at": "2026-11-01",
+    "cache_path": null,
+    "citation": "38 C.F.R. § 4.59 (sample record)",
+    "currency": null,
+    "effective_date": null,
+    "historical_applicability": null,
+    "origin": "online",
+    "revision_date": null,
+    "section": "4.59",
+    "sha256": null,
+    "source_type": "regulation",
+    "url": "https://example.invalid/sample/38cfr-4.59"
+   },
+   "source_id": "SRC-REG-4.59",
+   "variants": [
+    {
+     "accessed_at": "2026-11-01",
+     "cache_path": null,
+     "citation": "38 C.F.R. § 4.59 (sample record)",
+     "currency": null,
+     "effective_date": null,
+     "historical_applicability": null,
+     "origin": "online",
+     "revision_date": null,
+     "section": "4.59",
+     "sha256": null,
+     "source_type": "regulation",
+     "url": "https://example.invalid/sample/38cfr-4.59"
+    }
+   ]
+  },
+  "SRC-RULE-1": {
+   "origins": [
+    {
+     "index": 3,
+     "inventory_id": "sample-knee-inventory",
+     "inventory_sha256": "9045219c1b3b6682c4e45d86874e30e07a624ec18ed36ca6e0e0b2c6fd1a3d09"
+    },
+    {
+     "index": 0,
+     "inventory_id": "sample-project-rules",
+     "inventory_sha256": "b2385c89ec3bd791263977e535b7864afc08bfbc17fabb3ca1fa731aa4f2f795"
+    }
+   ],
+   "record": {
+    "accessed_at": "2026-11-01",
+    "cache_path": "cache/rules.txt",
+    "citation": "Project rule 1 (sample): record the repetition count",
+    "currency": "current",
+    "effective_date": "2026-10-01",
+    "historical_applicability": "Sample: all records reviewed after 2026-10-01.",
+    "origin": "cached",
+    "revision_date": "2026-10-01",
+    "section": "Rule 1",
+    "sha256": "414b6238bc1a54c0c6c3713fc23021b86823e670dadb8ba4c51ad529d1c70063",
+    "source_type": "project_rule",
+    "url": "https://example.invalid/sample/project-rules"
+   },
+   "source_id": "SRC-RULE-1",
+   "variants": [
+    {
+     "accessed_at": "2026-11-01",
+     "cache_path": "cache/rules.txt",
+     "citation": "Project rule 1 (sample): record the repetition count",
+     "currency": "current",
+     "effective_date": "2026-10-01",
+     "historical_applicability": "Sample: all records reviewed after 2026-10-01.",
+     "origin": "cached",
+     "revision_date": "2026-10-01",
+     "section": "Rule 1",
+     "sha256": "414b6238bc1a54c0c6c3713fc23021b86823e670dadb8ba4c51ad529d1c70063",
+     "source_type": "project_rule",
+     "url": "https://example.invalid/sample/project-rules"
+    },
+    {
+     "accessed_at": "2026-11-01",
+     "cache_path": "cache/rules.txt",
+     "citation": "Project rule 1 (sample): record the repetition count",
+     "currency": "current",
+     "effective_date": "2026-10-01",
+     "historical_applicability": "Sample: all records reviewed after 2026-10-01.",
+     "origin": "cached",
+     "revision_date": "2026-10-15",
+     "section": "Rule 1",
+     "sha256": "8a8facd3ec2766d8eec187b65296198b769091097ccfec3405a1a637d3479884",
+     "source_type": "project_rule",
+     "url": "https://example.invalid/sample/project-rules"
+    }
+   ]
+  }
+ },
+ "version": 7
+}

@@ -1,0 +1,60 @@
+{
+ "$id": "requirements_catalog/validation-fragment-0.1",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "properties": {
+  "catalog_version": {
+   "type": "integer"
+  },
+  "compatibility": {
+   "type": "string"
+  },
+  "context": {
+   "type": "object"
+  },
+  "fragment": {
+   "properties": {
+    "checklist": {
+     "items": {
+      "required": [
+       "item_id",
+       "status"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "required_items": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "checklist",
+    "required_items"
+   ],
+   "type": "object"
+  },
+  "report": {
+   "required": [
+    "unsupported_mappings",
+    "applicability_pending",
+    "out_of_scope",
+    "superseded",
+    "excluded_by_review",
+    "pending_review"
+   ],
+   "type": "object"
+  }
+ },
+ "required": [
+  "compatibility",
+  "catalog_version",
+  "context",
+  "fragment",
+  "report"
+ ],
+ "title": "Adapter output for the evidence validation candidate (unreviewed)",
+ "type": "object"
+}

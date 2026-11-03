@@ -1,0 +1,32 @@
+{
+ "decisions_added": 0,
+ "from_version": 9,
+ "items_added": [
+  "knee-flare-estimate-2",
+  "knee-rom-repeated-over-time"
+ ],
+ "items_changed": {
+  "knee-rom-repetitive": [
+   "requirement",
+   "variants"
+  ],
+  "tinnitus-onset": [
+   "missing_from_latest_import"
+  ]
+ },
+ "items_no_longer_in_inventory": [
+  "tinnitus-onset"
+ ],
+ "items_superseded": [
+  "knee-flare-estimate"
+ ],
+ "proposals_added": [],
+ "reviews_needing_renewal": [
+  "P0001"
+ ],
+ "sources_added": [],
+ "sources_changed": [
+  "SRC-REG-4.59"
+ ],
+ "to_version": 10
+}

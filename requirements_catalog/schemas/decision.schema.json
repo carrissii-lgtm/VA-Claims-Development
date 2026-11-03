@@ -1,0 +1,50 @@
+{
+ "$id": "requirements_catalog/decision-1.0",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "properties": {
+  "catalog_version": {
+   "type": "integer"
+  },
+  "decision": {
+   "enum": [
+    "approve",
+    "reject"
+   ]
+  },
+  "dependency_hash": {
+   "type": "string"
+  },
+  "item_id": {
+   "type": "string"
+  },
+  "proposal_id": {
+   "type": "string"
+  },
+  "reason": {
+   "type": "string"
+  },
+  "reviewer_ref": {
+   "type": "string"
+  },
+  "signature": {
+   "description": "Checked by the trusted ReviewerVerifier over the canonical JSON of the other fields.",
+   "type": "string"
+  },
+  "signed_at": {
+   "type": "string"
+  }
+ },
+ "required": [
+  "proposal_id",
+  "item_id",
+  "dependency_hash",
+  "catalog_version",
+  "decision",
+  "reason",
+  "reviewer_ref",
+  "signed_at",
+  "signature"
+ ],
+ "title": "Review decision (signed by the reviewer)",
+ "type": "object"
+}

@@ -1,0 +1,49 @@
+{
+ "inventory_format": "requirements-inventory/1.0",
+ "inventory_id": "sample-project-rules",
+ "description": "Fictional second inventory that overlaps the first.",
+ "sources": [
+  {
+   "source_id": "SRC-RULE-1",
+   "source_type": "project_rule",
+   "citation": "Project rule 1 (sample): record the repetition count",
+   "section": "Rule 1",
+   "url": "https://example.invalid/sample/project-rules",
+   "revision_date": "2026-10-15",
+   "effective_date": "2026-10-01",
+   "accessed_at": "2026-11-01",
+   "origin": "cached",
+   "cache_path": "cache/rules.txt",
+   "sha256": "8a8facd3ec2766d8eec187b65296198b769091097ccfec3405a1a637d3479884",
+   "currency": "current",
+   "historical_applicability": "Sample: all records reviewed after 2026-10-01."
+  }
+ ],
+ "entries": [
+  {
+   "id": "knee-pain-notes",
+   "title": "Pain reports (sample, other wording)",
+   "requirement": "Record pain reports with dates and severity.",
+   "explanation": "Sample.",
+   "source_refs": [
+    {
+     "source_id": "SRC-RULE-1"
+    }
+   ],
+   "applicability": {
+    "conditions": [
+     "knee"
+    ],
+    "pathways": [
+     "*"
+    ],
+    "document_types": [
+     "treatment_note"
+    ],
+    "assessment_scopes": [
+     "treatment"
+    ]
+   }
+  }
+ ]
+}

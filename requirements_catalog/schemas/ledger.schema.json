@@ -1,0 +1,81 @@
+{
+ "$id": "requirements_catalog/requirements-catalog-review-ledger/1.0",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "properties": {
+  "catalog_id": {
+   "type": "string"
+  },
+  "catalog_version": {
+   "type": "integer"
+  },
+  "entries": {
+   "items": {
+    "properties": {
+     "detail": {
+      "type": "string"
+     },
+     "issue": {
+      "type": "string"
+     },
+     "item_id": {
+      "type": "string"
+     },
+     "proposal_id": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "source_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "issue",
+     "detail"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  },
+  "export_format": {
+   "const": "requirements-catalog-review-ledger/1.0"
+  },
+  "proposals": {
+   "items": {
+    "properties": {
+     "kind": {
+      "enum": [
+       "omit",
+       "merge",
+       "not_applicable"
+      ]
+     },
+     "state": {
+      "enum": [
+       "pending",
+       "approved",
+       "rejected",
+       "review_stale"
+      ]
+     }
+    },
+    "required": [
+     "proposal_id",
+     "state"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  }
+ },
+ "required": [
+  "export_format",
+  "catalog_id",
+  "catalog_version",
+  "entries",
+  "proposals"
+ ],
+ "title": "Unresolved-review ledger (export)",
+ "type": "object"
+}

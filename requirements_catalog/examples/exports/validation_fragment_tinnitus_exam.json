@@ -1,0 +1,194 @@
+{
+ "adapter": "requirements_catalog -> evidence_validation candidate",
+ "adapter_version": "0.1.0",
+ "catalog_id": "sample-requirements-catalog",
+ "catalog_version": 10,
+ "compatibility": "unreviewed: shape only, pending Atlas's interface review",
+ "context": {
+  "assessment_scope": "examination",
+  "condition": "tinnitus",
+  "document_type": "va_exam"
+ },
+ "fragment": {
+  "checklist": [
+   {
+    "condition": "tinnitus",
+    "finding_ids": [],
+    "item_id": "auto-36c448c7c665",
+    "status": "review_pending"
+   },
+   {
+    "condition": "tinnitus",
+    "finding_ids": [],
+    "item_id": "tinnitus-onset",
+    "status": "review_pending"
+   }
+  ],
+  "required_items": [
+   "auto-36c448c7c665",
+   "tinnitus-onset"
+  ]
+ },
+ "report": {
+  "applicability_pending": [
+   {
+    "item_id": "tinnitus-onset",
+    "reasons": [
+     "pathways not stated"
+    ]
+   }
+  ],
+  "excluded_by_review": [],
+  "out_of_scope": [
+   {
+    "item_id": "knee-flare-estimate-2",
+    "reasons": [
+     "condition 'tinnitus' is not in ['knee']",
+     "no pathway given"
+    ]
+   },
+   {
+    "item_id": "knee-instability",
+    "reasons": [
+     "condition 'tinnitus' is not in ['knee']",
+     "no pathway given"
+    ]
+   },
+   {
+    "item_id": "knee-pain-notes",
+    "reasons": [
+     "condition 'tinnitus' is not in ['knee']",
+     "no pathway given",
+     "document_type 'va_exam' is not in ['treatment_note']",
+     "assessment_scope 'examination' is not in ['treatment']"
+    ]
+   },
+   {
+    "item_id": "knee-rom-initial",
+    "reasons": [
+     "condition 'tinnitus' is not in ['knee']",
+     "no pathway given"
+    ]
+   },
+   {
+    "item_id": "knee-rom-repeated-over-time",
+    "reasons": [
+     "condition 'tinnitus' is not in ['knee']",
+     "no pathway given"
+    ]
+   },
+   {
+    "item_id": "knee-rom-repetitive",
+    "reasons": [
+     "condition 'tinnitus' is not in ['knee']",
+     "no pathway given"
+    ]
+   }
+  ],
+  "pending_review": [
+   {
+    "item_id": "auto-36c448c7c665"
+   }
+  ],
+  "superseded": [
+   {
+    "item_id": "knee-flare-estimate",
+    "superseded_by": [
+     "knee-flare-estimate-2"
+    ]
+   }
+  ],
+  "unsupported_mappings": [
+   {
+    "fields": [
+     "pathways",
+     "document_types",
+     "assessment_scopes",
+     "source_refs",
+     "explanation"
+    ],
+    "item_id": "auto-36c448c7c665",
+    "note": "No field for these in the candidate's checklist item; kept in the catalog export only."
+   },
+   {
+    "fields": [
+     "pathways",
+     "document_types",
+     "assessment_scopes",
+     "source_refs",
+     "explanation"
+    ],
+    "item_id": "knee-flare-estimate-2",
+    "note": "No field for these in the candidate's checklist item; kept in the catalog export only."
+   },
+   {
+    "fields": [
+     "pathways",
+     "document_types",
+     "assessment_scopes",
+     "source_refs",
+     "explanation"
+    ],
+    "item_id": "knee-instability",
+    "note": "No field for these in the candidate's checklist item; kept in the catalog export only."
+   },
+   {
+    "fields": [
+     "pathways",
+     "document_types",
+     "assessment_scopes",
+     "source_refs",
+     "explanation"
+    ],
+    "item_id": "knee-pain-notes",
+    "note": "No field for these in the candidate's checklist item; kept in the catalog export only."
+   },
+   {
+    "fields": [
+     "pathways",
+     "document_types",
+     "assessment_scopes",
+     "source_refs",
+     "explanation"
+    ],
+    "item_id": "knee-rom-initial",
+    "note": "No field for these in the candidate's checklist item; kept in the catalog export only."
+   },
+   {
+    "fields": [
+     "pathways",
+     "document_types",
+     "assessment_scopes",
+     "source_refs",
+     "explanation"
+    ],
+    "item_id": "knee-rom-repeated-over-time",
+    "note": "No field for these in the candidate's checklist item; kept in the catalog export only."
+   },
+   {
+    "fields": [
+     "pathways",
+     "document_types",
+     "assessment_scopes",
+     "source_refs",
+     "cross_references",
+     "explanation",
+     "evidence_expectation.minimum_repetitions"
+    ],
+    "item_id": "knee-rom-repetitive",
+    "note": "No field for these in the candidate's checklist item; kept in the catalog export only."
+   },
+   {
+    "fields": [
+     "document_types",
+     "assessment_scopes",
+     "source_refs",
+     "explanation"
+    ],
+    "item_id": "tinnitus-onset",
+    "note": "No field for these in the candidate's checklist item; kept in the catalog export only."
+   }
+  ]
+ },
+ "snapshot_sha256": "ce555c97c51a2fdda1b4a457fba70edbbe5e4a900aef914f99f97370c925f6e1"
+}
