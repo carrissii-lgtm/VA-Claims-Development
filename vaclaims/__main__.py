@@ -359,6 +359,31 @@ def cmd_deadlines(args):
         print(f"\nWrote {args.ics} (import into Google Calendar or any calendar app)")
 
 
+def cmd_discover(args):
+    from datetime import date
+
+    from .discovery import Service, discover
+
+    history = []
+    for spec in args.service:
+        parts = spec.split(":")
+        flags = set(parts[3:])
+        history.append(Service(parts[0], date.fromisoformat(parts[1]), date.fromisoformat(parts[2]),
+                               "dmz" in flags, "c123" in flags, "pow" in flags))
+    found = discover(history)
+    if not found:
+        print("No presumptive exposure matched this service history.")
+    for e in found:
+        print(f"{e.name} (§ {e.citation})")
+        print(_wrap(e.reason, "  ", "  "))
+        if e.conditions:
+            print(_wrap("Presumed conditions: " + "; ".join(e.conditions[:14]) + ("; ..." if len(e.conditions) > 14 else ""), "  ", "    "))
+        if e.caution:
+            print(_wrap("Caution: " + e.caution, "  ", "    "))
+        print()
+    print("Leads to discuss with a clinician, not diagnoses.")
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -487,6 +512,11 @@ def main(argv=None):
     s.add_argument("--increase", action="store_true", help="the claim is for an increased rating")
     s.add_argument("--ics", help="also write the deadlines to this calendar file")
     s.set_defaults(func=cmd_deadlines)
+
+    s = sub.add_parser("discover", help="presumptive exposures and conditions from service history")
+    s.add_argument("--service", action="append", required=True,
+                   help="LOCATION:START:END[:dmz][:c123][:pow], e.g. 'Republic of Vietnam:1968-01-01:1968-12-31'")
+    s.set_defaults(func=cmd_discover)
 
     s = sub.add_parser("prep", help="C&P exam prep sheet for a diagnostic code")
     s.add_argument("code")
