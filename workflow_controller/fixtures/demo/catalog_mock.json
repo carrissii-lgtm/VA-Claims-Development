@@ -1,0 +1,86 @@
+{
+ "catalog_id": "sample-requirements-catalog",
+ "catalog_version": "2026.11-1",
+ "notice": "Fictional mock of the requirements catalogue's export, for tests only.",
+ "items": [
+  {
+   "item_id": "rom-initial",
+   "requirement": "Record initial flexion (sample).",
+   "applicability": {
+    "document_types": [
+     "va_exam"
+    ]
+   },
+   "catalog_status": "active"
+  },
+  {
+   "item_id": "rom-repetitive",
+   "requirement": "Record flexion after repetitive use (sample).",
+   "applicability": {
+    "document_types": [
+     "va_exam"
+    ]
+   },
+   "catalog_status": "active"
+  },
+  {
+   "item_id": "flare-estimate",
+   "requirement": "Record the flare-up estimate (sample).",
+   "applicability": {
+    "document_types": [
+     "va_exam"
+    ]
+   },
+   "catalog_status": "active",
+   "unresolved": [
+    {
+     "issue": "explanation_missing",
+     "detail": "No regulatory explanation was supplied."
+    }
+   ]
+  },
+  {
+   "item_id": "pain-reports",
+   "requirement": "Record dated pain reports (sample).",
+   "applicability": {
+    "document_types": [
+     "treatment_note"
+    ]
+   },
+   "catalog_status": "active"
+  },
+  {
+   "item_id": "instability",
+   "requirement": "Record instability testing (sample).",
+   "applicability": {
+    "document_types": [
+     "va_exam"
+    ]
+   },
+   "catalog_status": "out_of_scope",
+   "catalog_decision": {
+    "proposal_id": "P0004",
+    "state": "approved",
+    "kind": "not_applicable",
+    "reviewer": "catalog-reviewer (sample)",
+    "catalog_version": "2026.11-1",
+    "note": "Kept as evidence only; the controller needs its own review."
+   }
+  },
+  {
+   "item_id": "examiner-specialty",
+   "requirement": "Record the examiner's specialty (sample).",
+   "applicability": null,
+   "catalog_status": "active",
+   "unsupported_mappings": [
+    "assessment_scopes"
+   ]
+  }
+ ],
+ "unresolved": [
+  {
+   "issue": "source_dates_unresolved",
+   "detail": "The sample manual source has no effective date."
+  }
+ ]
+}

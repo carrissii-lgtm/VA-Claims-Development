@@ -1,0 +1,163 @@
+{
+ "manifest_format": "workflow-manifest/1.0",
+ "workflow_id": "sample-decision-letter-workflow",
+ "workflow_version": "1.0.0",
+ "case_id": "sample-case-0001",
+ "mode": "production",
+ "paths": {
+  "sources": "sources.json",
+  "registry": "skills/registry.json",
+  "skills_root": "skills",
+  "catalog": "catalog_mock.json"
+ },
+ "steps": [
+  {
+   "step_id": "map_letter",
+   "kind": "model",
+   "task": "Map the decisions and the records the letter considered.",
+   "skill": {
+    "skill_id": "decision-letter-mapping",
+    "version": "1.0.0"
+   },
+   "depends_on": [],
+   "inputs": {
+    "sources": [
+     {
+      "document_id": "letter-2026",
+      "units": [
+       "letter"
+      ]
+     }
+    ]
+   },
+   "outputs": [
+    "issues"
+   ],
+   "review": {
+    "required": true,
+    "role": "claims_reviewer"
+   },
+   "limits": {
+    "max_evidence_chars": 6000
+   }
+  },
+  {
+   "step_id": "extract_facts",
+   "kind": "model",
+   "task": "Extract the examination and treatment facts.",
+   "skill": {
+    "skill_id": "factual-extraction",
+    "version": "1.2.0"
+   },
+   "depends_on": [
+    "map_letter"
+   ],
+   "inputs": {
+    "sources": [
+     {
+      "document_id": "exam-2025",
+      "units": [
+       "encounter-1"
+      ]
+     },
+     {
+      "document_id": "treatment-2025"
+     }
+    ],
+    "optional_sources": [
+     {
+      "document_id": "str-records"
+     }
+    ],
+    "upstream": [
+     {
+      "step_id": "map_letter",
+      "use": "accepted"
+     }
+    ]
+   },
+   "outputs": [
+    "findings"
+   ],
+   "review": {
+    "required": true,
+    "role": "claims_reviewer"
+   },
+   "limits": {
+    "max_evidence_chars": 8000
+   }
+  },
+  {
+   "step_id": "validate_facts",
+   "kind": "validation",
+   "validates": "extract_facts",
+   "depends_on": [
+    "extract_facts"
+   ],
+   "inputs": {
+    "sources": [
+     {
+      "document_id": "exam-2025"
+     },
+     {
+      "document_id": "treatment-2025"
+     }
+    ],
+    "optional_sources": [
+     {
+      "document_id": "str-records"
+     }
+    ],
+    "upstream": [
+     {
+      "step_id": "extract_facts",
+      "use": "completed"
+     }
+    ]
+   },
+   "outputs": [
+    "validation_report"
+   ],
+   "review": {
+    "required": false
+   }
+  },
+  {
+   "step_id": "checklist",
+   "kind": "catalog",
+   "depends_on": [],
+   "inputs": {
+    "sources": [
+     {
+      "document_id": "exam-2025"
+     },
+     {
+      "document_id": "treatment-2025"
+     }
+    ]
+   },
+   "outputs": [
+    "checklist"
+   ],
+   "review": {
+    "required": true,
+    "role": "claims_reviewer"
+   }
+  },
+  {
+   "step_id": "handoff",
+   "kind": "handoff",
+   "depends_on": [
+    "extract_facts",
+    "validate_facts",
+    "checklist"
+   ],
+   "outputs": [
+    "accepted_handoff"
+   ],
+   "review": {
+    "required": false
+   }
+  }
+ ]
+}

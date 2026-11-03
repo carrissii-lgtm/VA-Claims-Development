@@ -1,0 +1,17 @@
+{
+ "_warning": "FICTIONAL review authority keys for tests and the demo only. This is not production authentication.",
+ "reviewers": {
+  "reviewer-a (sample)": {
+   "key": "fictional-key-a",
+   "roles": [
+    "claims_reviewer"
+   ]
+  },
+  "auditor-b (sample)": {
+   "key": "fictional-key-b",
+   "roles": [
+    "audit"
+   ]
+  }
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "$id": "skill-registry/1.0",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "properties": {
+  "registry_format": {
+   "const": "skill-registry/1.0"
+  },
+  "registry_version": {
+   "type": "string"
+  },
+  "skills": {
+   "items": {
+    "properties": {
+     "fingerprint": {
+      "description": "sha256 over the instruction and resource hashes; any change blocks the skill until re-approved.",
+      "type": "string"
+     },
+     "instructions": {
+      "type": "string"
+     },
+     "resources": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "status": {
+      "enum": [
+       "approved",
+       "draft",
+       "revoked",
+       "development_only"
+      ]
+     }
+    },
+    "required": [
+     "skill_id",
+     "version",
+     "status",
+     "instructions",
+     "fingerprint"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  }
+ },
+ "required": [
+  "registry_format",
+  "registry_version",
+  "skills"
+ ],
+ "title": "Skill approval registry",
+ "type": "object"
+}

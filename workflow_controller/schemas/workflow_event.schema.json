@@ -1,0 +1,37 @@
+{
+ "$id": "workflow-event/1.0",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "properties": {
+  "type": {
+   "enum": [
+    "run_started",
+    "step_blocked",
+    "step_waiting",
+    "attempt_claimed",
+    "attempt_completed",
+    "attempt_failed",
+    "attempt_reconciled",
+    "attempt_cancelled",
+    "parsed_recorded",
+    "retry_requested",
+    "review_recorded",
+    "review_refused",
+    "handoff_written",
+    "source_registered",
+    "paused",
+    "resumed",
+    "cancelled"
+   ]
+  }
+ },
+ "required": [
+  "format",
+  "seq",
+  "type",
+  "at",
+  "prev_hash",
+  "hash"
+ ],
+ "title": "Event (append-only, hash-chained)",
+ "type": "object"
+}

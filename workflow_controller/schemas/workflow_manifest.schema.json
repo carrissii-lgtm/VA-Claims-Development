@@ -1,0 +1,177 @@
+{
+ "$id": "workflow-manifest/1.0",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "properties": {
+  "case_id": {
+   "description": "A run store holds one case; findings never cross cases.",
+   "type": "string"
+  },
+  "manifest_format": {
+   "const": "workflow-manifest/1.0"
+  },
+  "mode": {
+   "enum": [
+    "production",
+    "development"
+   ]
+  },
+  "paths": {
+   "description": "Relative to the manifest; paths that escape its folder are rejected.",
+   "required": [
+    "sources",
+    "registry",
+    "skills_root"
+   ],
+   "type": "object"
+  },
+  "steps": {
+   "items": {
+    "properties": {
+     "depends_on": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "inputs": {
+      "properties": {
+       "optional_sources": {
+        "description": "Missing ones are recorded as missing records.",
+        "items": {
+         "properties": {
+          "document_id": {
+           "type": "string"
+          },
+          "units": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          }
+         },
+         "required": [
+          "document_id"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "sources": {
+        "items": {
+         "properties": {
+          "document_id": {
+           "type": "string"
+          },
+          "units": {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          }
+         },
+         "required": [
+          "document_id"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "upstream": {
+        "items": {
+         "properties": {
+          "use": {
+           "enum": [
+            "accepted",
+            "completed"
+           ]
+          }
+         },
+         "required": [
+          "step_id",
+          "use"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       }
+      },
+      "type": "object"
+     },
+     "kind": {
+      "enum": [
+       "model",
+       "validation",
+       "catalog",
+       "handoff"
+      ]
+     },
+     "limits": {
+      "properties": {
+       "max_evidence_chars": {
+        "type": "integer"
+       }
+      },
+      "type": "object"
+     },
+     "outputs": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "review": {
+      "properties": {
+       "required": {
+        "type": "boolean"
+       },
+       "role": {
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "skill": {
+      "description": "Exact approved version; required for model steps.",
+      "required": [
+       "skill_id",
+       "version"
+      ],
+      "type": "object"
+     },
+     "step_id": {
+      "type": "string"
+     },
+     "task": {
+      "type": "string"
+     },
+     "validates": {
+      "description": "validation steps: the step whose output is checked",
+      "type": "string"
+     }
+    },
+    "required": [
+     "step_id",
+     "kind"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  },
+  "workflow_id": {
+   "type": "string"
+  },
+  "workflow_version": {
+   "type": "string"
+  }
+ },
+ "required": [
+  "manifest_format",
+  "workflow_id",
+  "workflow_version",
+  "case_id",
+  "paths",
+  "steps"
+ ],
+ "title": "Workflow manifest",
+ "type": "object"
+}

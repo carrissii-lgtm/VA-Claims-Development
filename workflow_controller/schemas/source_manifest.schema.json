@@ -1,0 +1,98 @@
+{
+ "$id": "source-manifest/1.0",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "properties": {
+  "documents": {
+   "items": {
+    "properties": {
+     "role": {
+      "description": "Only evidence may reach a model.",
+      "enum": [
+       "evidence",
+       "answer_key",
+       "prior_output",
+       "review_record",
+       "secret"
+      ]
+     },
+     "units": {
+      "items": {
+       "properties": {
+        "end": {
+         "properties": {
+          "line": {
+           "minimum": 1,
+           "type": "integer"
+          },
+          "page": {
+           "minimum": 1,
+           "type": "integer"
+          }
+         },
+         "required": [
+          "page",
+          "line"
+         ],
+         "type": "object"
+        },
+        "start": {
+         "properties": {
+          "line": {
+           "minimum": 1,
+           "type": "integer"
+          },
+          "page": {
+           "minimum": 1,
+           "type": "integer"
+          }
+         },
+         "required": [
+          "page",
+          "line"
+         ],
+         "type": "object"
+        }
+       },
+       "required": [
+        "unit_id",
+        "kind",
+        "start",
+        "end"
+       ],
+       "type": "object"
+      },
+      "type": [
+       "array",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "document_id",
+     "path",
+     "sha256",
+     "role",
+     "document_type"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  },
+  "referenced_not_supplied": {
+   "type": "array"
+  },
+  "source_root": {
+   "type": "string"
+  },
+  "sources_format": {
+   "const": "source-manifest/1.0"
+  }
+ },
+ "required": [
+  "sources_format",
+  "source_root",
+  "documents"
+ ],
+ "title": "Source manifest",
+ "type": "object"
+}

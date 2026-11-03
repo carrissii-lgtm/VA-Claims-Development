@@ -1,0 +1,1 @@
+ANSWER KEY (sample): F1 initial_flexion = 40; F2 repetitions_flexion = 30; expected verdicts withheld.

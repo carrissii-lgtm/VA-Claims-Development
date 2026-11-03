@@ -1,0 +1,14 @@
+{
+ "$id": "accepted-handoff/1.0",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "required": [
+  "handoff_format",
+  "accepted_findings",
+  "rejected",
+  "checklist",
+  "unresolved",
+  "notice"
+ ],
+ "title": "Accepted handoff",
+ "type": "object"
+}
