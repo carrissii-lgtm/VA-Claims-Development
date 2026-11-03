@@ -1,0 +1,360 @@
+{
+ "schema_version": "1.0",
+ "bundle_id": "sample-alex-left-knee",
+ "_note": "Fictional sample for testing; no real person or record.",
+ "sources": [
+  {
+   "source_id": "S1",
+   "name": "ortho_notes.txt",
+   "path": "../sources/ortho_notes.txt",
+   "kind": "private_treatment",
+   "sha256": "670159c4b0b4735a5542c6e3dfabf98d8734d37ed8b734576dbb019be7692212"
+  },
+  {
+   "source_id": "S2",
+   "name": "va_exam.txt",
+   "path": "../sources/va_exam.txt",
+   "kind": "va_exam",
+   "sha256": "345c7766323f414b91d52793da8272ccf73cc794932614b52a9724956d8970f8"
+  },
+  {
+   "source_id": "S3",
+   "name": "decision_letter.txt",
+   "path": "../sources/decision_letter.txt",
+   "kind": "decision_letter",
+   "sha256": "8970a74d1c124d027a65ea71dce69430abddae36d6a7d358e81e97258dbeb81b"
+  }
+ ],
+ "findings": [
+  {
+   "finding_id": "F1",
+   "type": "measurement",
+   "condition": "left knee",
+   "side": "left",
+   "encounter_date": "2025-12-08",
+   "attribution": "treating_provider",
+   "citation": {
+    "source_id": "S1",
+    "page": 2,
+    "quote": "left knee flexion 0 to 40 degrees"
+   },
+   "review": {
+    "status": "unreviewed"
+   },
+   "measure": {
+    "name": "flexion",
+    "value": 40,
+    "units": "degrees",
+    "context": "initial"
+   }
+  },
+  {
+   "finding_id": "F2",
+   "type": "measurement",
+   "condition": "left knee",
+   "side": "left",
+   "encounter_date": "2025-12-08",
+   "attribution": "treating_provider",
+   "citation": {
+    "source_id": "S1",
+    "page": 2,
+    "quote": "painful from 30 degrees"
+   },
+   "review": {
+    "status": "unreviewed"
+   },
+   "measure": {
+    "name": "flexion",
+    "value": 30,
+    "units": "degrees",
+    "context": "pain_onset"
+   }
+  },
+  {
+   "finding_id": "F3",
+   "type": "measurement",
+   "condition": "left knee",
+   "side": "left",
+   "encounter_date": "2025-12-08",
+   "attribution": "treating_provider",
+   "citation": {
+    "source_id": "S1",
+    "page": 2,
+    "quote": "Repetitive use (three repetitions): left knee flexion reduced to 30 degrees from pain and fatigue."
+   },
+   "review": {
+    "status": "unreviewed"
+   },
+   "measure": {
+    "name": "flexion",
+    "value": 30,
+    "units": "degrees",
+    "context": "after_repetitions",
+    "repetitions": 3
+   }
+  },
+  {
+   "finding_id": "F4",
+   "type": "measurement",
+   "condition": "left knee",
+   "side": "left",
+   "encounter_date": "2025-12-08",
+   "attribution": "veteran",
+   "citation": {
+    "source_id": "S1",
+    "page": 2,
+    "quote": "During flare-ups the patient estimates flexion is limited to about 20 degrees."
+   },
+   "review": {
+    "status": "unreviewed"
+   },
+   "measure": {
+    "name": "flexion",
+    "value": 20,
+    "units": "degrees",
+    "context": "flare_estimate"
+   }
+  },
+  {
+   "finding_id": "F5",
+   "type": "diagnosis",
+   "condition": "left knee",
+   "side": "left",
+   "encounter_date": "2024-11-12",
+   "attribution": "treating_provider",
+   "citation": {
+    "source_id": "S1",
+    "page": 1,
+    "quote": "Assessment: degenerative joint disease, left knee."
+   },
+   "review": {
+    "status": "unreviewed"
+   }
+  },
+  {
+   "finding_id": "F6",
+   "type": "imaging",
+   "condition": "left knee",
+   "side": "left",
+   "encounter_date": "2024-11-12",
+   "attribution": "treating_provider",
+   "citation": {
+    "source_id": "S1",
+    "page": 1,
+    "quote": "X-ray, left knee, 3 views: shows medial joint space narrowing and osteophytes."
+   },
+   "review": {
+    "status": "unreviewed"
+   },
+   "action_status": "completed"
+  },
+  {
+   "finding_id": "F7",
+   "type": "imaging",
+   "condition": "left knee",
+   "side": "left",
+   "encounter_date": "2025-12-08",
+   "attribution": "treating_provider",
+   "citation": {
+    "source_id": "S1",
+    "page": 2,
+    "quote": "MRI of the left knee if no improvement in six weeks."
+   },
+   "review": {
+    "status": "unreviewed"
+   },
+   "action_status": "conditional"
+  },
+  {
+   "finding_id": "F8",
+   "type": "adverse_opinion",
+   "condition": "left knee",
+   "side": "left",
+   "encounter_date": "2025-09-16",
+   "attribution": "va_examiner",
+   "citation": {
+    "source_id": "S2",
+    "page": 1,
+    "quote": "The left knee condition is less likely than not incurred in or caused by service."
+   },
+   "review": {
+    "status": "unreviewed"
+   }
+  },
+  {
+   "finding_id": "F9",
+   "type": "diagnosis",
+   "condition": "tinnitus",
+   "side": "bilateral",
+   "encounter_date": "2025-09-16",
+   "attribution": "va_examiner",
+   "citation": {
+    "source_id": "S2",
+    "page": 1,
+    "quote": "Diagnosis: tinnitus."
+   },
+   "review": {
+    "status": "unreviewed"
+   }
+  },
+  {
+   "finding_id": "F10",
+   "type": "decision",
+   "condition": "left knee",
+   "side": "left",
+   "encounter_date": "2026-02-10",
+   "attribution": "va_adjudicator",
+   "citation": {
+    "source_id": "S3",
+    "page": 1,
+    "quote": "Service connection for left knee degenerative arthritis is granted with an evaluation of 10 percent."
+   },
+   "review": {
+    "status": "unreviewed"
+   }
+  },
+  {
+   "finding_id": "F11",
+   "type": "decision",
+   "condition": "tinnitus",
+   "side": "bilateral",
+   "encounter_date": "2026-02-10",
+   "attribution": "va_adjudicator",
+   "citation": {
+    "source_id": "S3",
+    "page": 1,
+    "quote": "Service connection for tinnitus is denied."
+   },
+   "review": {
+    "status": "unreviewed"
+   }
+  },
+  {
+   "finding_id": "F12",
+   "type": "favorable_finding",
+   "condition": "left knee",
+   "side": "left",
+   "encounter_date": "2026-02-10",
+   "attribution": "va_adjudicator",
+   "citation": {
+    "source_id": "S3",
+    "page": 1,
+    "quote": "We found that you have a current diagnosis of left knee degenerative arthritis."
+   },
+   "review": {
+    "status": "unreviewed"
+   }
+  },
+  {
+   "finding_id": "F13",
+   "type": "favorable_finding",
+   "condition": "tinnitus",
+   "side": "bilateral",
+   "encounter_date": "2026-02-10",
+   "attribution": "va_adjudicator",
+   "citation": {
+    "source_id": "S3",
+    "page": 1,
+    "quote": "We found that you have a current diagnosis of tinnitus."
+   },
+   "review": {
+    "status": "unreviewed"
+   }
+  }
+ ],
+ "required_items": [
+  "knee-rom-initial",
+  "knee-rom-repetitive",
+  "knee-flare",
+  "knee-imaging",
+  "knee-instability",
+  "tinnitus-diagnosis"
+ ],
+ "checklist": [
+  {
+   "item_id": "knee-rom-initial",
+   "condition": "left knee",
+   "status": "addressed",
+   "finding_ids": [
+    "F1"
+   ],
+   "requires": {
+    "type": "measurement",
+    "measure_name": "flexion",
+    "context": "initial"
+   }
+  },
+  {
+   "item_id": "knee-rom-repetitive",
+   "condition": "left knee",
+   "status": "addressed",
+   "finding_ids": [
+    "F3"
+   ],
+   "requires": {
+    "type": "measurement",
+    "measure_name": "flexion",
+    "context": "after_repetitions"
+   }
+  },
+  {
+   "item_id": "knee-flare",
+   "condition": "left knee",
+   "status": "addressed",
+   "finding_ids": [
+    "F4"
+   ],
+   "requires": {
+    "type": "measurement",
+    "context": "flare_estimate"
+   }
+  },
+  {
+   "item_id": "knee-imaging",
+   "condition": "left knee",
+   "status": "addressed",
+   "finding_ids": [
+    "F6"
+   ]
+  },
+  {
+   "item_id": "knee-instability",
+   "condition": "left knee",
+   "status": "not_applicable",
+   "basis": "No instability reported or found on any examination in the file (sample).",
+   "decision": {
+    "independent": true,
+    "reviewer": "Reviewer B (sample)",
+    "reviewed_at": "2026-11-03",
+    "reason": "Second reviewer confirmed no instability findings in S1 or S2."
+   }
+  },
+  {
+   "item_id": "tinnitus-diagnosis",
+   "condition": "tinnitus",
+   "status": "addressed",
+   "finding_ids": [
+    "F9"
+   ]
+  }
+ ],
+ "expected": {
+  "description": "Correct findings nobody has reviewed yet: no errors, but nothing is verified automatically.",
+  "finding_results": {
+   "F1": "pending_review",
+   "F2": "pending_review",
+   "F3": "pending_review",
+   "F4": "pending_review",
+   "F5": "pending_review",
+   "F6": "pending_review",
+   "F7": "pending_review",
+   "F8": "pending_review",
+   "F9": "pending_review",
+   "F10": "pending_review",
+   "F11": "pending_review",
+   "F12": "pending_review",
+   "F13": "pending_review"
+  },
+  "problem_codes": []
+ }
+}

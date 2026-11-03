@@ -1,0 +1,309 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "evidence_validation/input-1.0",
+ "title": "Evidence validation bundle, version 1.0",
+ "description": "A reader's extracted findings, the sources they cite, and the review checklist. Unknown keys are ignored.",
+ "type": "object",
+ "required": [
+  "schema_version",
+  "sources",
+  "findings"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": "1.0"
+  },
+  "bundle_id": {
+   "type": "string"
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "source_id",
+     "name",
+     "sha256",
+     "kind"
+    ],
+    "properties": {
+     "source_id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "path": {
+      "type": "string",
+      "description": "Path relative to the bundle file; defaults to name. UTF-8 text with pages separated by form feeds."
+     },
+     "sha256": {
+      "type": "string",
+      "description": "SHA-256 of the source bytes when the reader read it; a different current hash makes the source stale."
+     },
+     "kind": {
+      "enum": [
+       "service_treatment_record",
+       "private_treatment",
+       "va_treatment",
+       "va_exam",
+       "nexus_opinion",
+       "decision_letter",
+       "lay_statement",
+       "other"
+      ]
+     }
+    }
+   }
+  },
+  "findings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "finding_id",
+     "type",
+     "condition",
+     "side",
+     "encounter_date",
+     "attribution",
+     "citation",
+     "review"
+    ],
+    "properties": {
+     "finding_id": {
+      "type": "string"
+     },
+     "type": {
+      "enum": [
+       "measurement",
+       "diagnosis",
+       "symptom",
+       "imaging",
+       "procedure",
+       "event",
+       "favorable_finding",
+       "adverse_opinion",
+       "favorable_opinion",
+       "decision"
+      ]
+     },
+     "condition": {
+      "type": "string"
+     },
+     "side": {
+      "enum": [
+       "left",
+       "right",
+       "bilateral",
+       "not_applicable"
+      ]
+     },
+     "encounter_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     },
+     "attribution": {
+      "enum": [
+       "treating_provider",
+       "va_examiner",
+       "private_examiner",
+       "va_adjudicator",
+       "veteran",
+       "witness",
+       "service_department"
+      ],
+      "description": "Whose statement this is. Diagnoses, favorable findings, opinions, and decisions stay separately attributed."
+     },
+     "measure": {
+      "type": "object",
+      "required": [
+       "name",
+       "value",
+       "units",
+       "context"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "units": {
+        "type": "string"
+       },
+       "context": {
+        "enum": [
+         "initial",
+         "pain_onset",
+         "after_repetitions",
+         "repeated_use_over_time",
+         "flare_estimate"
+        ],
+        "description": "Initial motion, pain onset, observed repetitions, repeated use over time, and flare estimates are separate findings."
+       },
+       "repetitions": {
+        "type": "integer",
+        "description": "Required when context is after_repetitions."
+       }
+      }
+     },
+     "action_status": {
+      "enum": [
+       "completed",
+       "ordered",
+       "recommended",
+       "conditional"
+      ],
+      "description": "Required for imaging and procedures."
+     },
+     "citation": {
+      "type": "object",
+      "required": [
+       "source_id",
+       "page",
+       "quote"
+      ],
+      "properties": {
+       "source_id": {
+        "type": "string"
+       },
+       "page": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "quote": {
+        "type": "string"
+       },
+       "line_start": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "line_end": {
+        "type": "integer",
+        "minimum": 1
+       }
+      }
+     },
+     "review": {
+      "type": "object",
+      "required": [
+       "status"
+      ],
+      "properties": {
+       "status": {
+        "enum": [
+         "unreviewed",
+         "pending",
+         "verified",
+         "rejected"
+        ]
+       },
+       "reviewer": {
+        "type": "string"
+       },
+       "reviewed_at": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       },
+       "source_sha256": {
+        "type": "string",
+        "description": "Source version the reviewer saw."
+       }
+      }
+     }
+    }
+   }
+  },
+  "required_items": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "Checklist items the manual requires; each needs an entry."
+  },
+  "checklist": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "item_id",
+     "status"
+    ],
+    "properties": {
+     "item_id": {
+      "type": "string"
+     },
+     "condition": {
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "addressed",
+       "missing",
+       "conflicting",
+       "review_pending",
+       "not_applicable",
+       "omitted",
+       "merged"
+      ]
+     },
+     "finding_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "requires": {
+      "type": "object",
+      "properties": {
+       "type": {
+        "type": "string"
+       },
+       "measure_name": {
+        "type": "string"
+       },
+       "context": {
+        "type": "string"
+       }
+      }
+     },
+     "basis": {
+      "type": "string",
+      "description": "Regulatory or manual explanation; required for not_applicable, omitted, and merged."
+     },
+     "merged_into": {
+      "type": "string"
+     },
+     "decision": {
+      "type": "object",
+      "description": "Required for not_applicable, omitted, and merged.",
+      "required": [
+       "independent",
+       "reviewer",
+       "reviewed_at",
+       "reason"
+      ],
+      "properties": {
+       "independent": {
+        "const": true
+       },
+       "reviewer": {
+        "type": "string"
+       },
+       "reviewed_at": {
+        "type": "string"
+       },
+       "reason": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}
