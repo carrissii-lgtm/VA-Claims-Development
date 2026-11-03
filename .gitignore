@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+
+# Real veteran cases and their outputs never go into the repository
+private/
+*.private.*

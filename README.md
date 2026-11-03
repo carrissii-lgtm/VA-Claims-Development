@@ -1,2 +1,85 @@
 # VA-Claims-Development
-VA Claims Development Application
+
+Tools for developing VA disability claims, built directly on the text of 38 C.F.R. (Title 38) and on Board of
+Veterans' Appeals decisions annotated by the Hofstra Law, Logic & Technology Research Lab.
+
+**Not legal or medical advice.** The rubric weights are this project's heuristics, not law. Check every citation,
+especially case law, before relying on it in a filing.
+
+## What it does
+
+| Piece | Module | What you get |
+| --- | --- | --- |
+| Citation lookup | `vaclaims/cfr.py` | Exact regulation text for any Title 38 citation, down to the paragraph (`3.159(c)(4)(i)`), plus full-text search including rating tables |
+| Rating engine | `vaclaims/ratings.py` | Combined ratings under § 4.25 and the § 4.26 bilateral factor, with each step shown; tested against every cell of § 4.25 Table I |
+| Diagnostic codes | `vaclaims/schedule.py` | All Part 4 diagnostic codes with criteria and percentages, shared formulas (mental, spine, heart, eye, skin…), and "rate under" pointers |
+| Service connection | `vaclaims/service_connection.py` | Element checklists for direct, PTSD, secondary, presumptive (chronic, herbicide, Camp Lejeune, POW, Gulf War, burn pits), and aggravation, each element tied to its paragraph |
+| Evidence rubric | `vaclaims/evidence.py` | Probative-weight scoring (competence, factual accuracy, rationale, certainty, consistency, timing, plausibility) and element weighing under the benefit-of-the-doubt rule, § 3.102 |
+| Nexus letters | `vaclaims/nexus.py` | A printable checklist for the clinician, tailored to the theory (ready-made in `examples/nexus_checklists/`), and a review of a draft letter that flags hedging, a missing standard or rationale, unanswered causation/aggravation, and more |
+| Letter drafts | `vaclaims/letter.py` | A draft nexus letter built from the veteran's intake for the clinician to edit and sign only if they agree; medical judgment, findings, and literature are left as `[DOCTOR: ...]` items. Optional Claude polish (`--ai`) |
+| Statements | `vaclaims/statements.py` | Drafts a veteran's statement in support (21-4138) or a lay/witness statement (21-10210) from first-hand facts, as a certified memo (no form required for evidence; § 3.200(b) certification) or laid out for the form, with an authority block citing the regulations and court decisions on lay evidence; reviews statements and weighs them per claim element (competence, consistency with the record, timing) |
+| Review options and CUE | `vaclaims/review_options.py` | After a decision: ranks Supplemental Claim, Higher-Level Review, and the three Board dockets by what went wrong, with forms, deadlines, and effective-date effects; screens alleged clear and unmistakable error against § 3.105(a) and § 20.1403; quotes the law as it read on the decision date |
+| C&P exam prep | `vaclaims/cp_prep.py` | For any diagnostic code: what each rating level requires, what the examiner must record (range of motion, METs, PFTs, episode counts…), the Part 4 exam rules that apply, and a checklist for the veteran |
+| Decision letters | `vaclaims/decision_letter.py` | Reads a VA decision letter: issues decided, binding favorable findings (§ 3.104(c)), and reasons for denial, which feed the review-option chooser |
+| Special ratings | `vaclaims/special_ratings.py` | Screens for TDIU (§ 4.16), temporary 100% (§§ 4.29, 4.30), extraschedular referral (§ 3.321(b)), and special monthly compensation (§§ 3.350, 3.352) |
+| Deadlines | `vaclaims/deadlines.py` | Every dated deadline (Intent to File, one year from separation, review windows, Board evidence window) and an estimated effective date (§§ 3.155, 3.400), with a calendar file for Google Calendar |
+| Board examples | `vaclaims/bva.py` | 937 Board reasoning sentences from 75 decisions, searchable by rubric factor |
+| Whole claim | `vaclaims/claim.py` | Runs one claim file through every step: the nexus letter review feeds the evidence assessment, gaps become review-option problems, and the diagnostic code drives the C&P prep sheet and a what-if combined rating; writes a report with next steps and deadlines |
+| Change tracking | `vaclaims/changes.py` | Snapshot of every section; reports which sections changed in a new edition and which features depend on them |
+
+## Usage
+
+Python 3.10+ with no third-party packages. The optional `--ai` letter polish needs `pip install anthropic` and
+Anthropic API credentials (`ANTHROPIC_API_KEY`); it uses Claude Opus 5.5 and costs a small amount per letter.
+
+```bash
+python -m vaclaims claim examples/claim_sleep_apnea.json --out-dir report/   # everything at once for one claim
+python -m vaclaims cite "38 CFR 3.310(b)"          # quote a regulation
+python -m vaclaims search "tinnitus" --part 4       # search Title 38
+python -m vaclaims dc 9411                          # a diagnostic code and its criteria
+python -m vaclaims combine 60 20 10:left:leg 10:right:leg   # combined rating with bilateral factor
+python -m vaclaims theory secondary --quote         # elements of a theory, with regulation text
+python -m vaclaims presumptive "prostate cancer"    # is it on a presumptive list?
+python -m vaclaims assess examples/secondary_claim.json -v   # weigh a claim's evidence
+python -m vaclaims nexus checklist secondary --out checklist.md   # checklist to give the doctor
+python -m vaclaims nexus draft examples/nexus_intake_secondary.json --out draft.txt   # draft a letter for the doctor
+python -m vaclaims nexus draft examples/nexus_intake_secondary.json --ai   # same, polished by Claude
+python -m vaclaims nexus review examples/nexus_letter_draft.txt --theory secondary   # flag gaps in a draft
+python -m vaclaims statement draft examples/statement_intake_spouse.json --out memo.txt   # certified memo
+python -m vaclaims statement review memo.txt --element current_disability --onset 2015   # gaps and weight
+python -m vaclaims read-letter examples/decision_letter_sample.txt   # what VA decided and what to do next
+python -m vaclaims special 70 30 --unable-to-work   # TDIU, temporary 100%, extraschedular, SMC leads
+python -m vaclaims deadlines --intent-to-file 2026-02-01 --decision-notice 2026-03-01 --ics deadlines.ics
+python -m vaclaims prep 5260 --out prep.md          # C&P exam prep sheet for a diagnostic code
+python -m vaclaims options --notice-date 2026-03-01 --problem weak_medical_opinion   # best review option after a denial
+python -m vaclaims cue "rated under the wrong code" --final --outcome-changes --undebatable   # CUE screen
+python -m vaclaims cite 3.310 --as-of 2019-06-01    # the law as it read on a past date
+python -m vaclaims bva --factor rationale           # how the Board weighs reasoning
+python -m vaclaims fetch && python -m vaclaims changes data/govinfo/ECFR-title38.new.xml   # check for amendments
+python -m vaclaims build                            # regenerate data/derived after updating the XML
+python -m unittest discover -s tests                # run the tests
+```
+
+`examples/secondary_claim.json` shows the evidence format: each item has a `kind` (`medical_opinion`,
+`medical_record`, `lay_statement`, `official_record`), whether it is `favorable`, and `ratings` for the rubric
+factors (`strong`, `adequate`, `weak`, `absent`).
+
+## Data
+
+See [data/README.md](data/README.md) for sources and editions. `data/derived/` is generated by
+`python -m vaclaims build`.
+
+Planned next steps are in [ROADMAP.md](ROADMAP.md).
+
+## Known limits
+
+- Hearing-loss Tables VI, VIa and VII (§ 4.85, DC 6100) are published only as images, so DC 6100 explains the
+  method and points to the images rather than giving percentages.
+- 16 diagnostic codes have no criteria or rating instruction that could be read from the text; they are marked
+  `needs_review` in `data/derived/diagnostic_codes.json`.
+- The herbicide list in § 3.309(e) does not yet include hypertension and MGUS, which the PACT Act added to
+  38 U.S.C. § 1116. The statute is not in this data.
+- `data/forms/` holds the July 2024 VA Forms 21-4138 and 21-10210 as flattened PDFs (no fillable fields), so
+  statements are produced as a memo or as a worksheet showing what goes where on the form.
+- Paragraph narrowing follows the regulation's (a)(1)(i)(A) labels; a few deeply nested sections (for example
+  § 3.317(a)) are labeled inconsistently in the source, so quote the whole section when in doubt.

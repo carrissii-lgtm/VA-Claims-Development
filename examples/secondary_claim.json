@@ -1,0 +1,19 @@
+{
+  "theory": "secondary",
+  "evidence": {
+    "current_disability": [
+      {"description": "VA treatment record diagnosing obstructive sleep apnea (2025)", "kind": "medical_record", "favorable": true,
+       "ratings": {"competence": "strong", "factual_accuracy": "strong", "contemporaneity": "strong", "consistency": "strong"}}
+    ],
+    "service_connected": [
+      {"description": "Rating decision granting PTSD at 50%", "kind": "official_record", "favorable": true,
+       "ratings": {"competence": "strong", "factual_accuracy": "strong", "contemporaneity": "strong", "consistency": "strong"}}
+    ],
+    "causation_or_aggravation": [
+      {"description": "VA examiner: less likely than not caused by PTSD; did not address aggravation", "kind": "medical_opinion", "favorable": false,
+       "ratings": {"competence": "strong", "factual_accuracy": "adequate", "rationale": "weak", "certainty": "strong", "consistency": "adequate"}},
+      {"description": "Private sleep physician: at least as likely as not aggravated by PTSD, citing weight gain from medication", "kind": "medical_opinion", "favorable": true,
+       "ratings": {"competence": "strong", "factual_accuracy": "strong", "rationale": "strong", "certainty": "strong", "consistency": "adequate"}}
+    ]
+  }
+}

@@ -1,0 +1,556 @@
+"""Command line: python -m vaclaims <command> ...  (run with -h for the list of commands)."""
+
+import argparse
+import json
+import signal
+import sys
+import textwrap
+import urllib.request
+from pathlib import Path
+
+from . import bva, changes, nexus, schedule
+from .cfr import CFR, DATA_DIR, DEFAULT_XML, default_cfr, parse_citation
+from .evidence import FACTORS, Evidence
+from .ratings import Disability, combined_rating
+from .service_connection import THEORIES, assess, find_presumptions
+
+GOVINFO_URL = "https://www.govinfo.gov/bulkdata/ECFR/title-38/ECFR-title38.xml"
+
+
+def _wrap(text: str, indent: str = "", hanging: str | None = None) -> str:
+    return textwrap.fill(text, 100, initial_indent=indent, subsequent_indent=hanging if hanging is not None else indent)
+
+
+def cmd_cite(args):
+    if args.as_of:
+        from datetime import date
+
+        from .review_options import law_at
+
+        number, designators = parse_citation(args.citation)
+        section = law_at(number, date.fromisoformat(args.as_of))
+        print(f"{section.citation} {section.heading} (as of {args.as_of}, from the eCFR)\n")
+        for para in (section.paragraph(designators) if designators else section.paragraphs):
+            print(_wrap(para) + "\n")
+        return
+    cfr = default_cfr()
+    section = cfr.get(args.citation)
+    print(f"{section.citation} {section.heading}\n")
+    for para in cfr.quote(args.citation).split("\n"):
+        print(_wrap(para) + "\n")
+    _, designators = parse_citation(args.citation)
+    if not designators and section.table_rows:
+        print("Tables:")
+        for row in section.table_rows:
+            print(_wrap(row, "  ", "      "))
+
+
+def cmd_search(args):
+    for section, snippet in default_cfr().search(args.query, part=args.part, limit=args.limit):
+        print(f"§ {section.number}  {section.heading}\n{_wrap(snippet, '    ')}\n")
+
+
+def cmd_dc(args):
+    codes = schedule.load()
+    dc = codes.get(args.code)
+    if not dc:
+        sys.exit(f"No diagnostic code {args.code} in 38 C.F.R. Part 4")
+    print(f"DC {dc.code}  {dc.full_title}\n{dc.citation}" + (f"  ({dc.table})" if dc.table else ""))
+    for f in dc.formulas:
+        print(f"Rated under: {f}")
+    for line in dc.instructions:
+        print(_wrap(f"Instruction: {line}"))
+    if dc.refers_to:
+        print("See also: " + ", ".join(f"DC {c}" for c in dc.refers_to))
+    for c in dc.criteria:
+        rating = ", ".join(f"{k} {v}%" if k != "Rating" else f"{v}%" for k, v in c.ratings.items())
+        print(_wrap(" > ".join(c.context[1 if dc.formulas and c.context else 0:] + [c.text]) + f"  [{rating}]", "  - ", "    "))
+    for note in dc.notes:
+        print(_wrap(note, "  * ", "    "))
+    if dc.needs_review:
+        print("Needs review: no criteria or rating instruction was found for this code in the regulation text.")
+
+
+def _parse_disability(token: str) -> Disability:
+    parts = token.split(":")
+    rating = int(parts[0])
+    side = parts[1] if len(parts) > 1 else None
+    extremity = parts[2] if len(parts) > 2 else None
+    return Disability(rating, token, side, extremity)
+
+
+def cmd_combine(args):
+    result = combined_rating([_parse_disability(t) for t in args.ratings])
+    for step in result.steps:
+        print(_wrap(step))
+    print(f"\nCombined rating: {result.final_rating}%")
+
+
+def cmd_theory(args):
+    cfr = default_cfr()
+    if not args.key:
+        for t in THEORIES.values():
+            print(f"{t.key:20} {t.name} (38 C.F.R. § {t.citation})")
+        return
+    t = THEORIES[args.key]
+    print(f"{t.name} — 38 C.F.R. § {t.citation}\n")
+    for i, e in enumerate(t.elements, 1):
+        print(_wrap(f"{i}. [{e.key}] {e.requirement} (§ {e.citation})"))
+        if e.evidence:
+            print(_wrap("Evidence: " + "; ".join(e.evidence), "     "))
+        if args.quote:
+            print(_wrap(cfr.quote(e.citation)[:1200], "     > "))
+    for c in t.cautions:
+        print("\n" + _wrap("Caution: " + c))
+
+
+def cmd_presumptive(args):
+    hits = find_presumptions(args.condition)
+    if not hits:
+        print("Not found on a presumptive list in the regulation text. Check the statute and the exact wording of each list.")
+    for theory, item in hits:
+        print(f"{theory.name} ({theory.key}): {item}")
+        for c in theory.cautions:
+            print(_wrap("Caution: " + c, "    "))
+
+
+def cmd_assess(args):
+    data = json.loads(Path(args.file).read_text(encoding="utf-8"))
+    evidence = {k: [Evidence(**e) for e in v] for k, v in data["evidence"].items()}
+    result = assess(data["theory"], evidence)
+    print(f"{result.theory.name}: {'all elements established' if result.met else 'not yet established'}\n")
+    for s in result.elements:
+        print(f"[{s.status}] {s.element.key} (§ {s.element.citation})")
+        print(_wrap(s.detail, "    "))
+    if args.verbose:
+        from .evidence import weigh
+        print("\nWeights:")
+        for key, items in evidence.items():
+            for e in items:
+                w = weigh(e)
+                print(f"  {key}: {e.description} — {w.weight}/100 ({'favorable' if e.favorable else 'unfavorable'})")
+                for g in w.gaps:
+                    print(_wrap(g, "      fix: "))
+
+
+def cmd_nexus_checklist(args):
+    text = nexus.checklist_markdown(args.theory)
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+        print(f"Wrote {args.out}")
+    else:
+        print(text)
+
+
+def cmd_nexus_review(args):
+    from .evidence import weigh
+
+    result = nexus.review(Path(args.file).read_text(encoding="utf-8"), args.theory)
+    stance = {True: "favorable", False: "unfavorable", None: "no clear conclusion found"}[result.favorable]
+    print(f"Nexus letter review ({args.theory}): opinion is {stance}\n")
+    for f in result.findings:
+        print(_wrap(f"[{f.status}] {f.item.ask}", "", "       "))
+        if f.detail and f.status != "ok":
+            print(_wrap(f.detail, "       "))
+    if result.favorable is not None:
+        w = weigh(Evidence("nexus letter", "medical_opinion", result.favorable, result.suggested_ratings))
+        print(f"\nRubric weight if a reviewer confirms these ratings: {w.weight}/100 {result.suggested_ratings}")
+    print("\nThis is a text scan; a person must confirm each flag. It cannot judge medical accuracy.")
+
+
+def cmd_nexus_draft(args):
+    from .letter import DraftRefused, Intake, draft
+
+    intake = Intake.from_json(args.intake)
+    try:
+        result = draft(intake, use_ai=args.ai)
+    except ImportError:
+        sys.exit("The AI draft needs the anthropic package: pip install anthropic")
+    except DraftRefused as e:
+        sys.exit(str(e))
+    if args.out:
+        Path(args.out).write_text(result.text, encoding="utf-8")
+        print(f"Wrote draft to {args.out}\n")
+    else:
+        print(result.text)
+    print(f"The draft already covers {len(result.done)} checklist items.")
+    if result.not_yet_met:
+        print("Not yet met (the clinician must write these):")
+        for item in result.not_yet_met:
+            print(_wrap(item, "  - ", "    "))
+    print(f"\nOpen [DOCTOR: ...] items for the clinician: {len(result.doctor_todo)}")
+    for item in result.doctor_todo:
+        print(_wrap(item, "  * ", "    "))
+    print("\nThe clinician must sign only if the final letter reflects their own medical judgment.")
+
+
+def cmd_options(args):
+    from datetime import date
+
+    from .review_options import PROBLEMS, Situation, choose, court_note, cue_hint
+
+    if args.list_problems:
+        for key, text in PROBLEMS.items():
+            print(f"{key:22} {text}")
+        return
+    situation = Situation(args.decision, date.fromisoformat(args.notice_date), args.problem or [], args.pending)
+    print(f"{situation.days_since_notice} days since the decision notice "
+          f"({'within' if situation.within_one_year else 'past'} the one-year review period).\n")
+    for n, o in enumerate(choose(situation), 1):
+        status = "" if o.available else "  [not available]"
+        print(f"{n}. {o.name} ({o.form}, § {o.citation}){status}")
+        for r in o.reasons:
+            print(_wrap("fits: " + r, "     ", "       "))
+        print(_wrap(o.deadline, "     ", "       "))
+        print(_wrap(o.note, "     ", "       ") + "\n")
+    for extra in (cue_hint(situation), court_note(situation)):
+        if extra:
+            print(_wrap(extra) + "\n")
+
+
+def cmd_cue(args):
+    from .review_options import CUE_KINDS, CueAllegation, cue_screen
+
+    if args.list_kinds:
+        for key, text in CUE_KINDS.items():
+            print(f"{key:30} {text}")
+        return
+    result = cue_screen(args.decision, args.final, CueAllegation(
+        args.description, args.kind, args.outcome_changes, args.undebatable, not args.uses_later_evidence))
+    print(("Worth pursuing: " if result.viable else "Not CUE as described: ") + args.description + "\n")
+    for r in result.reasons:
+        print(_wrap(r, "  - ", "    "))
+    print("\n" + _wrap("How to file: " + result.filing))
+
+
+def cmd_prep(args):
+    from .cp_prep import markdown, prep_sheet
+
+    try:
+        text = markdown(prep_sheet(args.code))
+    except KeyError as e:
+        sys.exit(str(e).strip("'\""))
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+        print(f"Wrote {args.out}")
+    else:
+        print(text)
+
+
+def cmd_claim(args):
+    from .claim import Claim, markdown, run, write
+
+    report = run(Claim.from_json(args.file))
+    if args.out_dir:
+        for path in write(report, args.out_dir):
+            print(f"Wrote {path}")
+    else:
+        print(markdown(report))
+
+
+def cmd_statement_draft(args):
+    from .statements import StatementIntake, draft, form_worksheet, memo, review
+
+    intake = StatementIntake.from_json(args.intake)
+    text = draft(intake)
+    output = (memo(intake, text, authorities=not args.no_authorities) if args.format == "memo"
+              else form_worksheet(intake, text))
+    if args.out:
+        Path(args.out).write_text(output, encoding="utf-8")
+        print(f"Wrote {args.out}\n")
+    else:
+        print(output)
+    result = review(output, on_form=args.format == "form")
+    if result.problems:
+        print("Still needed:")
+        for f in result.problems:
+            print(_wrap(f"[{f.status}] {f.check.ask} {f.detail}", "  - ", "    "))
+    if result.open_prompts:
+        print(f"\nOpen [WRITER: ...] items: {len(result.open_prompts)}")
+        for p in result.open_prompts:
+            print(_wrap(p, "  * ", "    "))
+    from .statements import AUTHORITY_NOTE
+
+    print("\n" + _wrap(AUTHORITY_NOTE))
+    print(f"\n{intake.author_name} must read, correct, sign, and date it before it is submitted.")
+
+
+def cmd_statement_review(args):
+    from .statements import weigh_statement
+
+    text = Path(args.file).read_text(encoding="utf-8")
+    weighed = weigh_statement(text, args.element, args.on_form, args.onset)
+    result = weighed.review
+    print(f"Statement review: {len(result.problems)} issue(s)\n")
+    for f in result.findings:
+        print(_wrap(f"[{f.status}] {f.check.ask}", "", "       "))
+        if f.status != "ok" and f.detail:
+            print(_wrap(f.detail, "       "))
+    counted = f"{weighed.weight}/100" if weighed.evidence is not None else "not counted"
+    print(f"\nProbative weight on {args.element.replace('_', ' ')}: {counted}")
+    for r in weighed.reasons:
+        print(_wrap(r, "  - ", "    "))
+    print("\nHow the Board has weighed lay statements:")
+    for s in bva.search(r"\blay (?:statement|evidence|testimony)|competent to (?:report|describe|testify)", limit=2):
+        print(_wrap(f"{s.citation}: {s.text}", "  ", "    "))
+    print("\nThis is a text scan; a person must confirm each flag.")
+
+
+def cmd_read_letter(args):
+    from datetime import date
+
+    from .decision_letter import read
+    from .review_options import Situation, choose, cue_hint
+
+    reading = read(Path(args.file).read_text(encoding="utf-8"))
+    print(f"Decision date: {reading.decision_date or 'not found'}\n\nIssues decided:")
+    for i in reading.issues:
+        print(f"  - {i.text}: {i.outcome}" + (f" ({i.percent}%)" if i.percent is not None else ""))
+    print("\nFavorable findings (binding on later reviews unless clearly and unmistakably wrong, § 3.104(c)):")
+    for f in reading.favorable_findings or ["none found"]:
+        print(_wrap(f, "  - ", "    "))
+    print("\nProblems identified for review: " + (", ".join(reading.problems) or "none found"))
+    if reading.decision_date and any(i.outcome == "denied" for i in reading.issues):
+        from datetime import datetime
+
+        notice = datetime.strptime(reading.decision_date, "%B %d, %Y").date()
+        situation = Situation(args.decision, notice, reading.problems, today=date.today())
+        best = next((o for o in choose(situation) if o.available), None)
+        if best:
+            print(f"\nBest-fitting review option: {best.name} ({best.form}). {best.deadline}")
+        if cue_hint(situation):
+            print(_wrap(cue_hint(situation)))
+    print("\nPattern matching only: read the letter to confirm.")
+
+
+def cmd_special(args):
+    from .special_ratings import SMC_K_TRIGGERS, Facts, screen
+
+    if args.list_losses:
+        for k, v in SMC_K_TRIGGERS.items():
+            print(f"{k:24} {v}")
+        return
+    facts = Facts([_parse_disability(t) for t in args.ratings], args.unable_to_work, args.one_common_cause,
+                  args.hospitalized, args.convalescence_months, args.unusual, args.housebound, args.aid_attendance,
+                  args.loss or [])
+    for lead in screen(facts):
+        print(_wrap(f"[{lead.status}] {lead.name} (§ {lead.citation}): {lead.reason}", "", "    "))
+    print("\nLeads to develop, not determinations.")
+
+
+def cmd_deadlines(args):
+    from datetime import date
+
+    from .deadlines import deadlines, effective_date, ics
+
+    d = lambda v: date.fromisoformat(v) if v else None
+    items = deadlines(date.today(), d(args.separation), d(args.intent_to_file), d(args.decision_notice),
+                      args.decision, d(args.board_evidence_nod))
+    for item in items:
+        flag = " (passed)" if item.passed else ""
+        print(_wrap(f"{item.due:%B} {item.due.day}, {item.due.year}{flag}: {item.what} (§ {item.citation})", "", "    "))
+    if args.claim_received:
+        e = effective_date(d(args.claim_received), d(args.separation), d(args.intent_to_file), d(args.entitlement_arose),
+                           args.increase)
+        print(_wrap(f"\nEstimated effective date: {e.estimate:%B} {e.estimate.day}, {e.estimate.year}. {e.reason} "
+                    f"(§ {e.citation}) VA sets the actual date."))
+    if args.ics:
+        Path(args.ics).write_text(ics(items), encoding="utf-8")
+        print(f"\nWrote {args.ics} (import into Google Calendar or any calendar app)")
+
+
+def cmd_bva(args):
+    found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
+    if args.factor:
+        f = FACTORS[args.factor]
+        print(_wrap(f.question) + "\n" + "Authority: " + "; ".join(f.authority) + "\n")
+    for s in found:
+        print(_wrap(f"{s.citation}: {s.text}", "  ") + "\n")
+
+
+def cmd_build(args):
+    cfr = default_cfr()
+    codes = schedule.build(cfr)
+    print(f"Wrote {schedule.save(codes)} ({len(codes)} codes, {sum(c.needs_review for c in codes.values())} need review)")
+    print(f"Wrote {changes.save_snapshot(cfr)} ({len(cfr.sections)} sections)")
+
+
+def cmd_fetch(args):
+    target = Path(args.out)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with urllib.request.urlopen(GOVINFO_URL, timeout=60) as r:
+        target.write_bytes(r.read())
+    print(f"Downloaded {GOVINFO_URL} to {target}")
+
+
+def cmd_changes(args):
+    old = json.loads(Path(args.snapshot).read_text(encoding="utf-8"))
+    new = changes.snapshot(CFR.load(args.xml))
+    result = changes.diff(old, new)
+    if not result:
+        print("No changes to Title 38 since the snapshot.")
+        return
+    for label, items in (("Added", result.added), ("Removed", result.removed), ("Changed", result.changed)):
+        if items:
+            print(f"{label} ({len(items)}): " + ", ".join(f"§ {n}" for n in items))
+    hit = changes.affected(result, changes.watched_citations())
+    if hit:
+        print("\nAffects this app:")
+        for number, labels in hit.items():
+            print(_wrap(f"§ {number}: " + ", ".join(sorted(labels)), "  "))
+        print("\nRun `python -m vaclaims build` after replacing the XML to regenerate the derived data.")
+
+
+def main(argv=None):
+    if hasattr(signal, "SIGPIPE"):
+        signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    p = argparse.ArgumentParser(prog="vaclaims", description="VA claim development tools built on 38 C.F.R. Not legal advice.")
+    sub = p.add_subparsers(dest="command", required=True)
+
+    s = sub.add_parser("cite", help="quote a regulation, e.g. 3.310(b)")
+    s.add_argument("citation")
+    s.add_argument("--as-of", help="the text as it read on a past date, YYYY-MM-DD (2017 onward; needs network)")
+    s.set_defaults(func=cmd_cite)
+
+    s = sub.add_parser("search", help="full-text search of Title 38")
+    s.add_argument("query")
+    s.add_argument("--part")
+    s.add_argument("--limit", type=int, default=10)
+    s.set_defaults(func=cmd_search)
+
+    s = sub.add_parser("dc", help="show a Part 4 diagnostic code and its rating criteria")
+    s.add_argument("code")
+    s.set_defaults(func=cmd_dc)
+
+    s = sub.add_parser("combine", help="combined rating, e.g. 50 30 10:left:leg 10:right:leg")
+    s.add_argument("ratings", nargs="+")
+    s.set_defaults(func=cmd_combine)
+
+    s = sub.add_parser("theory", help="list theories of service connection, or show one's elements")
+    s.add_argument("key", nargs="?", choices=sorted(THEORIES))
+    s.add_argument("--quote", action="store_true", help="include the regulation text for each element")
+    s.set_defaults(func=cmd_theory)
+
+    s = sub.add_parser("presumptive", help="check whether a condition is on a presumptive list")
+    s.add_argument("condition")
+    s.set_defaults(func=cmd_presumptive)
+
+    s = sub.add_parser("assess", help="weigh a claim's evidence against a theory (JSON file; see examples/)")
+    s.add_argument("file")
+    s.add_argument("-v", "--verbose", action="store_true")
+    s.set_defaults(func=cmd_assess)
+
+    s = sub.add_parser("nexus", help="nexus letter checklist for a clinician, or review of a draft letter")
+    nsub = s.add_subparsers(dest="action", required=True)
+    n = nsub.add_parser("checklist", help="printable checklist for the clinician (presumptive theories usually need no nexus letter)")
+    n.add_argument("theory", choices=nexus.ALL)
+    n.add_argument("--out", help="write Markdown to this file")
+    n.set_defaults(func=cmd_nexus_checklist)
+    n = nsub.add_parser("draft", help="draft a letter for the clinician from an intake JSON file (see examples/)")
+    n.add_argument("intake")
+    n.add_argument("--ai", action="store_true", help="polish the draft with Claude (needs anthropic package and API key)")
+    n.add_argument("--out", help="write the draft to this file")
+    n.set_defaults(func=cmd_nexus_draft)
+    n = nsub.add_parser("review", help="flag gaps in a draft letter (plain text file)")
+    n.add_argument("file")
+    n.add_argument("--theory", choices=nexus.ALL, required=True)
+    n.set_defaults(func=cmd_nexus_review)
+
+    s = sub.add_parser("claim", help="run a claim file through every step and write one report (see examples/)")
+    s.add_argument("file")
+    s.add_argument("--out-dir", help="write report.md, cp_prep.md, and any nexus draft to this folder")
+    s.set_defaults(func=cmd_claim)
+
+    s = sub.add_parser("read-letter", help="read a VA decision letter (text) and suggest the review option")
+    s.add_argument("file")
+    s.add_argument("--decision", default="initial", choices=["initial", "supplemental", "higher_level_review", "board"])
+    s.set_defaults(func=cmd_read_letter)
+
+    s = sub.add_parser("special", help="screen for TDIU, temporary 100%, extraschedular, and SMC")
+    s.add_argument("ratings", nargs="*", help="service-connected ratings, e.g. 70 30")
+    s.add_argument("--unable-to-work", action="store_true")
+    s.add_argument("--one-common-cause", action="store_true", help="disabilities share one cause (§ 4.16(a))")
+    s.add_argument("--hospitalized", action="store_true", help="hospitalized over 21 days for a service-connected disability")
+    s.add_argument("--convalescence-months", type=int, default=0)
+    s.add_argument("--unusual", action="store_true", help="the schedule does not capture the disability")
+    s.add_argument("--housebound", action="store_true")
+    s.add_argument("--aid-attendance", action="store_true")
+    s.add_argument("--loss", action="append", help="see --list-losses")
+    s.add_argument("--list-losses", action="store_true")
+    s.set_defaults(func=cmd_special)
+
+    s = sub.add_parser("deadlines", help="dated deadlines and an estimated effective date")
+    for flag in ("separation", "intent-to-file", "decision-notice", "board-evidence-nod", "claim-received",
+                 "entitlement-arose"):
+        s.add_argument(f"--{flag}", help="YYYY-MM-DD")
+    s.add_argument("--decision", default="initial", choices=["initial", "supplemental", "higher_level_review", "board"])
+    s.add_argument("--increase", action="store_true", help="the claim is for an increased rating")
+    s.add_argument("--ics", help="also write the deadlines to this calendar file")
+    s.set_defaults(func=cmd_deadlines)
+
+    s = sub.add_parser("prep", help="C&P exam prep sheet for a diagnostic code")
+    s.add_argument("code")
+    s.add_argument("--out", help="write Markdown to this file")
+    s.set_defaults(func=cmd_prep)
+
+    s = sub.add_parser("options", help="after a decision: which review option fits what went wrong")
+    s.add_argument("--decision", choices=["initial", "supplemental", "higher_level_review", "board", "court"], default="initial")
+    s.add_argument("--notice-date", default="2000-01-01", help="date on the decision notice, YYYY-MM-DD")
+    s.add_argument("--problem", action="append", help="what went wrong (repeatable; see --list-problems)")
+    s.add_argument("--pending", action="store_true", help="a review is already pending on this issue")
+    s.add_argument("--list-problems", action="store_true")
+    s.set_defaults(func=cmd_options)
+
+    s = sub.add_parser("cue", help="screen an alleged clear and unmistakable error in a final decision")
+    s.add_argument("description", nargs="?", default="")
+    s.add_argument("--decision", choices=["initial", "supplemental", "higher_level_review", "board"], default="initial")
+    s.add_argument("--kind", default="law_misapplied", help="see --list-kinds")
+    s.add_argument("--final", action="store_true", help="the decision is final")
+    s.add_argument("--outcome-changes", action="store_true", help="correcting it would manifestly change the outcome")
+    s.add_argument("--undebatable", action="store_true", help="reasonable minds could not differ")
+    s.add_argument("--uses-later-evidence", action="store_true", help="relies on evidence or law from after the decision")
+    s.add_argument("--list-kinds", action="store_true")
+    s.set_defaults(func=cmd_cue)
+
+    s = sub.add_parser("statement", help="statements in support (21-4138) and lay/witness statements (21-10210)")
+    ssub = s.add_subparsers(dest="action", required=True)
+    n = ssub.add_parser("draft", help="draft a statement from an intake JSON file (see examples/)")
+    n.add_argument("intake")
+    n.add_argument("--format", choices=["memo", "form"], default="memo",
+                   help="memo: a certified memorandum (§ 3.200(b)); form: where each part goes on the VA form")
+    n.add_argument("--no-authorities", action="store_true", help="leave out the legal authority block")
+    n.add_argument("--out")
+    n.set_defaults(func=cmd_statement_draft)
+    n = ssub.add_parser("review", help="flag what weakens a written statement (plain text file)")
+    n.add_argument("file")
+    n.add_argument("--on-form", action="store_true", help="the text will go on the VA form, which has its own certification")
+    n.add_argument("--element", default="current_disability",
+                   help="the claim element it supports, e.g. in_service, current_disability, nexus")
+    n.add_argument("--onset", default="", help="symptom onset in the record, e.g. 2015, to check consistency")
+    n.set_defaults(func=cmd_statement_review)
+
+    s = sub.add_parser("bva", help="Board reasoning sentences by rubric factor or pattern")
+    g = s.add_mutually_exclusive_group(required=True)
+    g.add_argument("--factor", choices=sorted(FACTORS))
+    g.add_argument("--pattern")
+    s.add_argument("--limit", type=int, default=5)
+    s.set_defaults(func=cmd_bva)
+
+    s = sub.add_parser("build", help="regenerate data/derived from the Title 38 XML")
+    s.set_defaults(func=cmd_build)
+
+    s = sub.add_parser("fetch", help="download the latest Title 38 XML from govinfo")
+    s.add_argument("--out", default=str(DATA_DIR / "govinfo" / "ECFR-title38.new.xml"))
+    s.set_defaults(func=cmd_fetch)
+
+    s = sub.add_parser("changes", help="compare a Title 38 XML edition against the saved snapshot")
+    s.add_argument("xml", nargs="?", default=str(DEFAULT_XML))
+    s.add_argument("--snapshot", default=str(changes.DEFAULT_SNAPSHOT))
+    s.set_defaults(func=cmd_changes)
+
+    args = p.parse_args(argv)
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

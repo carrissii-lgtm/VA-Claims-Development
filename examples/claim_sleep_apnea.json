@@ -1,0 +1,89 @@
+{
+ "theory": "secondary",
+ "intake": {
+  "veteran_name": "John Doe (sample)",
+  "condition": "obstructive sleep apnea",
+  "diagnosis": "moderate obstructive sleep apnea (AHI 24) by polysomnography in June 2024",
+  "service": "the Army from 2004 to 2012, including a 2008 deployment to Iraq",
+  "service_connected_condition": "PTSD, rated 50 percent since 2013",
+  "symptom_onset": "in 2015, after he gained about 45 pounds while taking mirtazapine for PTSD",
+  "course": "Snoring and witnessed apneas have continued nightly since then",
+  "records": [
+   "Service treatment records (2004-2012)",
+   "VA treatment records (2012-2025), including the PTSD rating decision",
+   "Polysomnogram, June 2024",
+   "VA examination, August 2024"
+  ],
+  "lay_statements": [
+   "The veteran's spouse reports loud snoring and pauses in breathing beginning in 2015."
+  ],
+  "contrary_evidence": [
+   "the August 2024 VA examiner concluded the sleep apnea was less likely than not caused by PTSD, without addressing medication-related weight gain or aggravation"
+  ],
+  "other_possible_causes": [
+   "age",
+   "alcohol use"
+  ]
+ },
+ "diagnostic_code": "6847",
+ "nexus_letter": "nexus_letter_draft.txt",
+ "current_ratings": [
+  {
+   "rating": 50,
+   "name": "PTSD"
+  }
+ ],
+ "evidence": {
+  "current_disability": [
+   {
+    "description": "Polysomnogram, June 2024: moderate OSA",
+    "kind": "medical_record",
+    "favorable": true,
+    "ratings": {
+     "competence": "strong",
+     "factual_accuracy": "strong",
+     "contemporaneity": "strong",
+     "consistency": "strong"
+    }
+   }
+  ],
+  "service_connected": [
+   {
+    "description": "Rating decision: PTSD 50%",
+    "kind": "official_record",
+    "favorable": true,
+    "ratings": {
+     "competence": "strong",
+     "factual_accuracy": "strong",
+     "contemporaneity": "strong",
+     "consistency": "strong"
+    }
+   }
+  ],
+  "causation_or_aggravation": [
+   {
+    "description": "VA exam, August 2024: less likely than not; no rationale on weight gain; aggravation not addressed",
+    "kind": "medical_opinion",
+    "favorable": false,
+    "ratings": {
+     "competence": "strong",
+     "factual_accuracy": "adequate",
+     "rationale": "weak",
+     "certainty": "strong",
+     "consistency": "adequate"
+    }
+   }
+  ]
+ },
+ "decision": {
+  "type": "initial",
+  "notice_date": "2026-03-01",
+  "problems": []
+ },
+ "statements": [
+  {
+   "file": "statement_spouse_memo.txt",
+   "element": "current_disability"
+  }
+ ]
+}

@@ -1,0 +1,520 @@
+import re
+import unittest
+from datetime import date
+
+from pathlib import Path
+
+from vaclaims import bva, changes, claim, cp_prep, letter, nexus, review_options, schedule, statements
+from vaclaims.cfr import clean, default_cfr, paragraph_paths, parse_citation
+from vaclaims.evidence import Evidence, weigh, weigh_element
+from vaclaims.ratings import Disability, combine, combine_pair, combined_rating
+from vaclaims.service_connection import THEORIES, assess, find_presumptions, listed_conditions
+
+
+class CitationTests(unittest.TestCase):
+    def setUp(self):
+        self.cfr = default_cfr()
+
+    def test_parse_citation_forms(self):
+        for text in ("3.310(b)", "§ 3.310(b)", "38 CFR 3.310(b)", "38 C.F.R. § 3.310(b)"):
+            self.assertEqual(parse_citation(text), ("3.310", ["b"]))
+
+    def test_quote_narrows_to_nested_paragraph(self):
+        text = self.cfr.quote("3.159(c)(4)(i)")
+        self.assertTrue(text.startswith("(4) Providing medical examinations"))
+        self.assertIn("(C) Indicates that the claimed disability", text)
+        self.assertNotIn("(ii) Paragraph (4)(i)(C)", text)
+
+    def test_authority_notes_do_not_hide_paragraph_labels(self):
+        paths = paragraph_paths(self.cfr.get("3.310").paragraphs)
+        self.assertIn(["c"], paths)
+
+    def test_missing_section_raises(self):
+        with self.assertRaises(KeyError):
+            self.cfr.get("3.99999")
+
+    def test_search_reaches_rating_tables(self):
+        self.assertIn("4.87", [s.number for s, _ in self.cfr.search("tinnitus", part=4)])
+
+
+class CombinedRatingTests(unittest.TestCase):
+    def test_formula_matches_every_cell_of_table_one(self):
+        table = re.findall(r"<TABLE.*?</TABLE>", default_cfr().get("4.25").raw, re.S)[0]
+        rows = [[clean(c) for c in re.findall(r"<T[DH][^>]*>(.*?)</T[DH]>", r, re.S)] for r in re.findall(r"<TR>(.*?)</TR>", table, re.S)]
+        columns = [int(c) for c in rows[0][1:]]
+        checked = 0
+        for row in rows[1:]:
+            if not row or not row[0].isdigit():
+                continue
+            for column, value in zip(columns, row[1:]):
+                if value.isdigit():
+                    self.assertEqual(combine_pair(int(row[0]), column), int(value), (row[0], column))
+                    checked += 1
+        self.assertGreater(checked, 600)
+
+    def test_regulation_examples(self):
+        self.assertEqual(combine([50, 30]), 70)  # § 4.25(a)
+        self.assertEqual(combine([40, 20]), 50)  # § 4.25(a)
+        self.assertEqual(combine([60, 30]), 70)  # 72 → 70
+
+    def test_bilateral_factor_example(self):
+        result = combined_rating([Disability(60), Disability(20), Disability(10, side="left", extremity="leg"),
+                                  Disability(10, side="right", extremity="leg")])
+        self.assertEqual(result.order_of_severity, [60, 21, 20])  # § 4.26 worked example
+        self.assertEqual(result.combined_value, 74)
+        self.assertEqual(result.final_rating, 70)
+
+    def test_bilateral_requires_both_sides_compensable(self):
+        result = combined_rating([Disability(10, side="left", extremity="arm"), Disability(0, side="right", extremity="arm")])
+        self.assertIsNone(result.bilateral_value)
+
+    def test_rejects_non_schedular_values(self):
+        with self.assertRaises(ValueError):
+            Disability(15)
+
+
+class ScheduleTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.codes = schedule.build()
+
+    def test_known_codes(self):
+        knee = self.codes["5260"]
+        self.assertEqual(knee.possible_ratings, [30, 20, 10, 0])
+        self.assertEqual(self.codes["6260"].possible_ratings, [10])
+        self.assertEqual(self.codes["5201"].criteria[0].ratings, {"Major": 40, "Minor": 30})
+
+    def test_shared_formulas(self):
+        self.assertIn("General Rating Formula for Mental Disorders", self.codes["9411"].formulas)
+        self.assertEqual(self.codes["9411"].possible_ratings, [100, 70, 50, 30, 10, 0])
+        self.assertTrue(self.codes["5237"].formulas[0].startswith("General Rating Formula for Diseases and Injuries of the Spine"))
+        self.assertEqual(len(self.codes["5243"].formulas), 2)
+        self.assertTrue(self.codes["6000"].formulas[0].startswith("General Rating Formula for Diseases of the Eye"))
+        self.assertTrue(self.codes["7005"].formulas[0].upper().startswith("GENERAL RATING FORMULA FOR DISEASES OF THE HEART"))
+
+    def test_nerve_codes_point_to_paralysis_scale(self):
+        self.assertEqual(self.codes["8520"].full_title, "Sciatic nerve, paralysis of")
+        self.assertEqual(self.codes["8620"].refers_to, ["8520"])
+        self.assertEqual(self.codes["8720"].refers_to, ["8520"])
+
+    def test_lists_of_alternatives_are_not_ranges(self):
+        self.assertEqual(self.codes["5257"].instructions, [])
+
+    def test_hearing_loss_is_flagged_as_image_only(self):
+        self.assertIn("images", " ".join(self.codes["6100"].notes))
+
+    def test_saved_json_round_trips(self):
+        loaded = schedule.load()
+        self.assertEqual(set(loaded), set(self.codes))
+        self.assertEqual(loaded["5260"].possible_ratings, self.codes["5260"].possible_ratings)
+
+
+class ServiceConnectionTests(unittest.TestCase):
+    def test_every_citation_exists(self):
+        cfr = default_cfr()
+        for theory in THEORIES.values():
+            for citation in (theory.citation, *theory.list_citations, *(e.citation for e in theory.elements)):
+                self.assertTrue(cfr.exists(citation), f"{theory.key}: {citation}")
+
+    def test_presumptive_lists(self):
+        self.assertIn("Prostate cancer", listed_conditions("3.309(e)"))
+        self.assertEqual(len(listed_conditions("3.309(f)")), 8)
+        self.assertEqual([t.key for t, _ in find_presumptions("asthma")], ["particulate_matter"])
+
+    def test_assess_reports_gaps(self):
+        result = assess("direct", {})
+        self.assertFalse(result.met)
+        self.assertEqual({s.status for s in result.elements}, {"no evidence"})
+
+    def test_assess_rejects_unknown_elements(self):
+        with self.assertRaises(KeyError):
+            assess("direct", {"stressor": []})
+
+
+class EvidenceTests(unittest.TestCase):
+    strong = {"competence": "strong", "factual_accuracy": "strong", "rationale": "strong", "certainty": "strong", "consistency": "strong"}
+
+    def test_incompetent_evidence_has_no_weight(self):
+        self.assertEqual(weigh(Evidence("lay diagnosis", "lay_statement", True, {"competence": "absent"})).weight, 0)
+
+    def test_inaccurate_premise_has_no_weight(self):
+        self.assertEqual(weigh(Evidence("opinion", "medical_opinion", True, {"factual_accuracy": "absent"})).weight, 0)
+
+    def test_approximate_balance_favors_veteran(self):
+        result = weigh_element([Evidence("pos", "medical_opinion", True, self.strong), Evidence("neg", "medical_opinion", False, self.strong)])
+        self.assertEqual(result.outcome, "established")
+        self.assertIn("3.102", result.explanation)
+
+    def test_persuasive_unfavorable_evidence_defeats_element(self):
+        weak = {**self.strong, "rationale": "weak", "certainty": "weak"}
+        result = weigh_element([Evidence("pos", "medical_opinion", True, weak), Evidence("neg", "medical_opinion", False, self.strong)])
+        self.assertEqual(result.outcome, "not established")
+
+    def test_unrated_factors_are_reported(self):
+        self.assertTrue(weigh(Evidence("opinion", "medical_opinion", True)).gaps)
+
+
+class CorpusTests(unittest.TestCase):
+    def test_both_corpus_formats_load(self):
+        self.assertEqual(len(bva.load()), 75)
+        self.assertGreater(len(bva.sentences("ReasoningSentence")), 900)
+
+    def test_factor_examples(self):
+        for factor in bva.FACTOR_PATTERNS:
+            self.assertTrue(bva.factor_examples(factor, 1), factor)
+
+
+class ChangeTrackingTests(unittest.TestCase):
+    def test_detects_amended_section_and_affected_features(self):
+        old = changes.snapshot(default_cfr())
+        new = {"sections": dict(old["sections"])}
+        new["sections"]["3.310"] = {**new["sections"]["3.310"], "sha256": "different"}
+        del new["sections"]["4.26"]
+        result = changes.diff(old, new)
+        self.assertEqual(result.changed, ["3.310"])
+        self.assertEqual(result.removed, ["4.26"])
+        hit = changes.affected(result, changes.watched_citations())
+        self.assertIn("secondary.causation_or_aggravation", hit["3.310"])
+        self.assertIn("ratings.bilateral", hit["4.26"])
+
+
+EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
+
+
+class NexusTests(unittest.TestCase):
+    def test_checklist_items_cite_existing_regulations(self):
+        cfr = default_cfr()
+        for theory in nexus.ALL:
+            for item in nexus.checklist(theory):
+                for source in item.authority:
+                    if source.startswith("38 C.F.R."):
+                        self.assertTrue(cfr.exists(source.split("§ ")[1]), source)
+
+    def test_theory_specific_items(self):
+        keys = {i.key for i in nexus.checklist("secondary")}
+        self.assertTrue({"causation_and_aggravation", "baseline"} <= keys)
+        self.assertNotIn("dsm5", keys)
+        self.assertIn("dsm5", {i.key for i in nexus.checklist("ptsd")})
+        with self.assertRaises(KeyError):
+            nexus.checklist("herbicide")
+
+    def test_weak_draft_is_flagged(self):
+        result = nexus.review((EXAMPLES / "nexus_letter_draft.txt").read_text(), "secondary")
+        problems = {f.item.key: f.status for f in result.problems}
+        self.assertEqual(problems["standard"], "missing")
+        self.assertEqual(problems["no_speculation"], "weak")
+        self.assertEqual(problems["causation_and_aggravation"], "missing")
+        self.assertIsNone(result.favorable)
+
+    def test_strong_letter_passes_and_quoted_negative_opinion_is_ignored(self):
+        result = nexus.review((EXAMPLES / "nexus_letter_strong.txt").read_text(), "secondary")
+        self.assertTrue(result.favorable)
+        self.assertEqual([f.item.key for f in result.problems], ["baseline"])
+        self.assertEqual(set(result.suggested_ratings.values()), {"strong"})
+
+    def test_own_negative_conclusion_is_unfavorable(self):
+        result = nexus.review("It is less likely than not that the condition was caused by service.", "direct")
+        self.assertFalse(result.favorable)
+
+    def test_credentials_are_case_sensitive(self):
+        result = nexus.review("I do not agree.", "direct")
+        self.assertEqual(result.findings[0].status, "missing")
+
+
+class _FakeBlock:
+    def __init__(self, text):
+        self.type, self.text = "text", text
+
+
+class _FakeResponse:
+    def __init__(self, text, stop_reason="end_turn"):
+        self.content, self.stop_reason = [_FakeBlock(text)], stop_reason
+
+
+class _FakeClient:
+    def __init__(self, text, stop_reason="end_turn"):
+        self.calls = []
+        response = _FakeResponse(text, stop_reason)
+        client = self
+
+        class _Messages:
+            def create(self, **kwargs):
+                client.calls.append(kwargs)
+                return response
+
+        self.beta = type("Beta", (), {"messages": _Messages()})()
+
+
+class LetterTests(unittest.TestCase):
+    def setUp(self):
+        self.intake = letter.Intake.from_json(EXAMPLES / "nexus_intake_secondary.json")
+
+    def test_template_leaves_medical_judgment_to_the_clinician(self):
+        result = letter.draft(self.intake)
+        self.assertTrue(result.text.startswith(letter.BANNER))
+        open_items = " ".join(result.not_yet_met)
+        for needed in ("credentials", "medical reasoning", "literature", "evidence against", "baseline"):
+            self.assertIn(needed, open_items)
+        self.assertNotIn("et al", nexus.PLACEHOLDER.sub("", result.text))
+
+    def test_template_uses_only_intake_facts(self):
+        text = letter.template_draft(self.intake)
+        self.assertIn("AHI 24", text)
+        self.assertIn("[DOCTOR: full name and credentials]", text)
+
+    def test_missing_theory_fact_is_rejected(self):
+        with self.assertRaises(ValueError):
+            letter.Intake(theory="secondary", veteran_name="x", condition="y")
+
+    def test_every_theory_drafts(self):
+        facts = {"in_service_event": "a 2008 knee injury", "service_connected_condition": "PTSD",
+                 "stressor": "a 2008 IED blast", "preexisting_condition": "asthma"}
+        for theory in nexus.ALL:
+            text = letter.template_draft(letter.Intake(theory=theory, veteran_name="x", condition="y", **facts))
+            self.assertIsNotNone(nexus.review(text, theory))
+
+    def test_ai_request_shape_and_banner(self):
+        client = _FakeClient("Re: polished letter without the banner")
+        text = letter.ai_draft(self.intake, client=client)
+        call = client.calls[0]
+        self.assertEqual(call["model"], "claude-opus-5-5")
+        self.assertEqual(call["fallbacks"], "default")
+        self.assertIn("server-side-fallback-2026-07-01", call["betas"])
+        self.assertIn("Template draft to rewrite", call["messages"][0]["content"])
+        self.assertTrue(text.startswith(letter.BANNER))
+
+    def test_ai_invented_citation_is_flagged(self):
+        text = letter.ai_draft(self.intake, client=_FakeClient(letter.BANNER + " Smith et al. (2019) showed this."))
+        self.assertIn("Verify or delete every citation", text)
+
+    def test_ai_refusal_raises(self):
+        with self.assertRaises(letter.DraftRefused):
+            letter.ai_draft(self.intake, client=_FakeClient("", stop_reason="refusal"))
+
+
+class ReviewOptionTests(unittest.TestCase):
+    def test_weak_evidence_points_to_supplemental_claim(self):
+        situation = review_options.Situation("initial", date(2026, 3, 1), ["weak_medical_opinion"], today=date(2026, 11, 3))
+        best = review_options.choose(situation)[0]
+        self.assertEqual(best.key, "supplemental")
+        self.assertEqual(best.form, "VA Form 20-0995")
+
+    def test_record_error_points_to_higher_level_review(self):
+        situation = review_options.Situation("initial", date(2026, 3, 1), ["law_misapplied"], today=date(2026, 11, 3))
+        self.assertEqual(review_options.choose(situation)[0].key, "higher_level_review")
+
+    def test_no_second_higher_level_review(self):
+        situation = review_options.Situation("higher_level_review", date(2026, 3, 1), today=date(2026, 11, 3))
+        self.assertNotIn("higher_level_review", [o.key for o in review_options.choose(situation)])
+
+    def test_after_one_year_only_supplemental_remains_and_cue_is_suggested(self):
+        situation = review_options.Situation("initial", date(2024, 1, 1), ["law_misapplied"], today=date(2026, 11, 3))
+        available = [o.key for o in review_options.choose(situation) if o.available]
+        self.assertEqual(available, ["supplemental"])
+        self.assertIn("clear and unmistakable error", review_options.cue_hint(situation))
+
+    def test_all_option_citations_exist(self):
+        cfr = default_cfr()
+        for lane in review_options.LANES.values():
+            self.assertTrue(cfr.exists(lane["citation"]), lane["citation"])
+        for cite in (*review_options.ONE_YEAR.values(), *review_options.CUE_EXCLUDED.values()):
+            self.assertTrue(cfr.exists(cite), cite)
+
+    def test_cue_screen(self):
+        good = review_options.CueAllegation("wrong DC", "law_misapplied", True, True, True)
+        self.assertTrue(review_options.cue_screen("initial", True, good).viable)
+        self.assertFalse(review_options.cue_screen("initial", False, good).viable)
+        weighing = review_options.CueAllegation("weighed wrong", "weighing", True, True, True)
+        result = review_options.cue_screen("board", True, weighing)
+        self.assertFalse(result.viable)
+        self.assertIn("20.1403(d)(3)", " ".join(result.reasons))
+
+    def test_point_in_time_law_starts_in_2017(self):
+        with self.assertRaises(ValueError):
+            review_options.law_at("3.310", date(2010, 1, 1))
+
+
+class PrepTests(unittest.TestCase):
+    def test_rule_sections_exist(self):
+        cfr = default_cfr()
+        for numbers in (*cp_prep.RULES_BY_SECTION.values(), cp_prep.GENERAL_RULES):
+            for number in numbers:
+                self.assertTrue(cfr.exists(number), number)
+
+    def test_knee_sheet(self):
+        sheet = cp_prep.prep_sheet("5260")
+        self.assertEqual([r for r, _ in sheet.tiers], [30, 20, 10, 0])
+        self.assertIn("Flexion, measured in degrees with a goniometer", sheet.measures)
+        self.assertIn("4.59", [n for n, _, _ in sheet.rules])
+        self.assertIn("flare-ups", " ".join(sheet.prep))
+
+    def test_mental_and_skin_sheets(self):
+        self.assertIn("4.126", [n for n, _, _ in cp_prep.prep_sheet("9411").rules])
+        self.assertIn("Percent of the entire body and of exposed areas affected", cp_prep.prep_sheet("7806").measures)
+
+    def test_code_without_criteria_explains_how_it_is_rated(self):
+        text = cp_prep.markdown(cp_prep.prep_sheet("8620"))
+        self.assertIn("How it is rated", text)
+        self.assertIn("DC 8520", text)
+
+    def test_unknown_code(self):
+        with self.assertRaises(KeyError):
+            cp_prep.prep_sheet("0000")
+
+
+class ClaimPipelineTests(unittest.TestCase):
+    def setUp(self):
+        self.report = claim.run(claim.Claim.from_json(EXAMPLES / "claim_sleep_apnea.json"), today=date(2026, 11, 3))
+
+    def test_weak_letter_feeds_the_assessment(self):
+        statuses = {s.element.key: s.status for s in self.report.assessment.elements}
+        self.assertEqual(statuses["causation_or_aggravation"], "not established")
+        self.assertEqual(statuses["current_disability"], "established")
+
+    def test_findings_become_review_problems(self):
+        self.assertEqual(self.report.problems, ["missing_evidence", "weak_medical_opinion", "inadequate_exam"])
+        self.assertEqual(self.report.options[0].key, "supplemental")
+
+    def test_weak_letter_triggers_new_draft_and_next_steps(self):
+        self.assertIsNotNone(self.report.letter_draft)
+        steps = " ".join(self.report.next_steps)
+        self.assertIn("nexus_draft.txt", steps)
+        self.assertIn("by March 1, 2027", steps)
+
+    def test_rating_outlook(self):
+        self.assertEqual(self.report.current_combined, 50)
+        self.assertIn((50, 80), self.report.outlook)
+
+    def test_strong_letter_needs_no_new_draft(self):
+        c = claim.Claim.from_json(EXAMPLES / "claim_sleep_apnea.json")
+        c.nexus_letter = "nexus_letter_strong.txt"
+        report = claim.run(c, today=date(2026, 11, 3))
+        self.assertIsNone(report.letter_draft)
+        self.assertNotIn("weak_medical_opinion", report.problems)
+
+    def test_write_outputs(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            names = {p.name for p in claim.write(self.report, tmp)}
+        self.assertEqual(names, {"report.md", "nexus_draft.txt", "nexus_checklist.md", "cp_prep.md"})
+
+
+class StatementTests(unittest.TestCase):
+    def setUp(self):
+        self.intake = statements.StatementIntake.from_json(EXAMPLES / "statement_intake_spouse.json")
+        self.text = statements.draft(self.intake)
+        self.memo = statements.memo(self.intake, self.text)
+
+    def test_regulation_quotes_match_the_text(self):
+        cfr = default_cfr()
+        for cite, text in statements.REGULATION_AUTHORITIES:
+            for quoted in re.findall(r'"([^"]+)"', text):
+                self.assertIn(quoted.rstrip(".,"), " ".join(cfr.quote(cite).split()), cite)
+
+    def test_memo_has_authority_certification_and_no_identifiers(self):
+        self.assertIn("Authority for considering this statement", self.memo)
+        self.assertIn(statements.CERTIFICATION, self.memo)
+        self.assertNotRegex(self.memo, r"\d{3}-\d{2}-\d{4}")
+        self.assertEqual(statements.review(self.memo).problems, [])
+
+    def test_uncertified_statement_is_not_counted(self):
+        weighed = statements.weigh_statement(self.text, "current_disability")
+        self.assertIsNone(weighed.evidence)
+        self.assertIn("3.200(b)", weighed.reasons[0])
+        self.assertIsNotNone(statements.weigh_statement(self.text, "current_disability", on_form=True).evidence)
+
+    def test_competence_depends_on_the_element(self):
+        lay = statements.weigh_statement(self.memo, "current_disability", record_onset="2015").weight
+        medical = statements.weigh_statement(self.memo, "causation_or_aggravation", record_onset="2015").weight
+        self.assertGreater(lay, medical)
+
+    def test_date_mismatch_lowers_weight(self):
+        match = statements.weigh_statement(self.memo, "current_disability", record_onset="2015")
+        mismatch = statements.weigh_statement(self.memo, "current_disability", record_onset="2019")
+        self.assertGreater(match.weight, mismatch.weight)
+        self.assertEqual(mismatch.evidence.ratings["factual_accuracy"], "weak")
+
+    def test_authority_years_do_not_count_as_observation_dates(self):
+        bare = statements.memo(self.intake, "Claimed issue: x\n\nI saw him snore.\n")
+        self.assertEqual(statements.weigh_statement(bare, "current_disability").evidence.ratings["contemporaneity"], "weak")
+
+    def test_weak_statement_is_flagged(self):
+        problems = {f.check.key for f in statements.review("He has PTSD caused by his service. He told me so.").problems}
+        self.assertTrue({"no_medical_conclusions", "hearsay", "firsthand", "specifics", "certification"} <= problems)
+
+    def test_veteran_form_rejects_witness(self):
+        with self.assertRaises(ValueError):
+            statements.StatementIntake(form="21-4138", author_name="a", veteran_name="b", claimed_issue="c",
+                                       relationship="family_friend")
+
+
+class PrivacyTests(unittest.TestCase):
+    def test_no_identifiers_in_code_or_examples(self):
+        root = Path(__file__).resolve().parent.parent
+        ssn = re.compile(r"\b(?!999-99-9999)\d{3}-\d{2}-\d{4}\b")
+        for folder in ("vaclaims", "examples", "tests"):
+            for path in (root / folder).rglob("*"):
+                if path.suffix in {".py", ".json", ".md", ".txt"}:
+                    self.assertIsNone(ssn.search(path.read_text(encoding="utf-8")), path)
+
+    def test_example_people_are_marked_as_samples(self):
+        root = Path(__file__).resolve().parent.parent / "examples"
+        for path in root.glob("*.json"):
+            text = path.read_text(encoding="utf-8")
+            for key in ("veteran_name", "author_name"):
+                for name in re.findall(rf'"{key}":\s*"([^"]+)"', text):
+                    self.assertIn("(sample)", name, path)
+
+
+class LetterAndSpecialTests(unittest.TestCase):
+    def test_reads_sample_letter(self):
+        from vaclaims.decision_letter import read
+
+        r = read((EXAMPLES / "decision_letter_sample.txt").read_text())
+        self.assertEqual(r.decision_date, "March 1, 2026")
+        self.assertEqual([(i.outcome, i.percent) for i in r.issues], [("denied", None), ("continued", 50)])
+        self.assertEqual(len(r.favorable_findings), 2)
+        self.assertEqual(set(r.problems), {"missing_evidence", "inadequate_exam"})
+
+    def test_special_rating_screen(self):
+        from vaclaims.ratings import Disability
+        from vaclaims.special_ratings import Facts, screen
+
+        names = lambda f: {(l.name.split(":")[0], l.status) for l in screen(f)}
+        self.assertIn(("TDIU", "likely"), names(Facts([Disability(70), Disability(30)], unable_to_work=True)))
+        self.assertIn(("TDIU (extraschedular)", "possible"), names(Facts([Disability(50)], unable_to_work=True)))
+        self.assertIn(("SMC-K", "likely"), names(Facts([Disability(20)], losses=["loss_of_creative_organ"])))
+        self.assertIn(("SMC-S", "possible"), names(Facts([Disability(100), Disability(60)])))
+
+    def test_special_citations_exist(self):
+        cfr = default_cfr()
+        for cite in ("4.16(a)", "4.16(b)", "4.29", "4.30(a)", "3.321(b)(1)", "3.350(a)", "3.352(a)", "3.104(c)"):
+            self.assertTrue(cfr.exists(cite), cite)
+
+
+class DeadlineTests(unittest.TestCase):
+    def test_effective_dates(self):
+        from vaclaims.deadlines import effective_date
+
+        within = effective_date(date(2025, 6, 1), separation=date(2025, 1, 15))
+        self.assertEqual(within.estimate, date(2025, 1, 16))
+        itf = effective_date(date(2026, 5, 1), separation=date(2020, 1, 1), intent_to_file=date(2025, 8, 1))
+        self.assertEqual(itf.estimate, date(2025, 8, 1))
+        late = effective_date(date(2026, 5, 1), separation=date(2020, 1, 1))
+        self.assertEqual(late.estimate, date(2026, 5, 1))
+        increase = effective_date(date(2026, 5, 1), entitlement_arose=date(2025, 9, 1), increase=True)
+        self.assertEqual(increase.estimate, date(2025, 9, 1))
+
+    def test_deadline_list_and_calendar(self):
+        from vaclaims.deadlines import deadlines, ics
+
+        items = deadlines(date(2026, 11, 3), intent_to_file=date(2026, 2, 1), decision_notice=date(2026, 3, 1),
+                          board_evidence_nod=date(2026, 10, 1))
+        self.assertEqual(items[0].due, date(2026, 12, 30))
+        self.assertTrue(all(default_cfr().exists(i.citation) for i in items))
+        self.assertEqual(ics(items).count("BEGIN:VEVENT"), len(items))
+
+
+if __name__ == "__main__":
+    unittest.main()

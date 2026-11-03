@@ -1,0 +1,33 @@
+SAMPLE FOR TESTING AND ILLUSTRATION ONLY - fictional veteran and clinician. Not medical advice.
+
+Re: John Doe, secondary service connection for obstructive sleep apnea
+
+I am Jane Roe, M.D., board-certified in sleep medicine with 15 years of practice treating sleep-related breathing
+disorders. I have treated Mr. Doe since March 2023.
+
+Records reviewed: his service treatment records (2004-2012), VA treatment records (2012-2025) including the PTSD
+rating decision, my own clinic records, the June 2024 polysomnogram, the August 2024 VA examination, and written
+statements from Mr. Doe and his spouse.
+
+History: Mr. Doe served in the Army from 2004 to 2012, including a 2008 deployment to Iraq. He has been service
+connected for PTSD since 2013 and has taken mirtazapine since 2014. His spouse reports that his snoring and witnessed
+apneas began in 2015, after he gained 45 pounds on that medication. He was diagnosed with moderate obstructive sleep
+apnea (AHI 24) by polysomnography in June 2024.
+
+Opinion: It is at least as likely as not (50 percent or greater probability) that Mr. Doe's obstructive sleep apnea
+was caused by his service-connected PTSD, through weight gain from the medication used to treat it. It is also at
+least as likely as not that his sleep apnea has been aggravated, meaning permanently worsened beyond its natural
+progress, by PTSD-related sleep fragmentation. Because his apnea was first documented in 2024, there is no medical
+evidence of a baseline before that date; my aggravation opinion therefore rests on the causation finding above.
+
+Rationale: Mirtazapine commonly causes weight gain, and weight gain is a well-established risk factor for
+obstructive sleep apnea (Peppard et al., JAMA 2000, found a 10 percent weight gain predicted a sixfold increase in
+the odds of developing moderate-to-severe sleep apnea). His weight gain and the onset of symptoms reported by his
+spouse follow the start of the medication, which is consistent with this mechanism. The August 2024 VA examiner
+concluded the apnea was less likely than not caused by PTSD, but did not address the medication-related weight
+gain or aggravation. I considered other causes, including age and alcohol use; his age at onset was 33 and he
+reports no alcohol use, so neither explains the timing as well as the medication history does.
+
+Sincerely,
+Jane Roe, M.D.
+March 3, 2026
