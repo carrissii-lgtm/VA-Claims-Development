@@ -440,6 +440,18 @@ def cmd_intake(args):
     print("\nKeyword classification and heuristic weights; confirm each. Keep real documents in private/.")
 
 
+def cmd_inventory(args):
+    from .inventory import from_files, markdown
+
+    rows = from_files(args.theory, args.files, args.onset, args.personal_assault)
+    text = markdown(args.theory, rows)
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+        print(f"Wrote {args.out}")
+    else:
+        print(text)
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -597,6 +609,14 @@ def main(argv=None):
     s.add_argument("--onset", default="", help="symptom onset in the record, e.g. 2015, to check statement dates")
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=cmd_intake)
+
+    s = sub.add_parser("inventory", help="per-element evidence inventory and records to request")
+    s.add_argument("files", nargs="*")
+    s.add_argument("--theory", default="direct", choices=sorted(THEORIES))
+    s.add_argument("--onset", default="")
+    s.add_argument("--personal-assault", action="store_true", help="PTSD stressor is an in-service personal assault")
+    s.add_argument("--out")
+    s.set_defaults(func=cmd_inventory)
 
     s = sub.add_parser("prep", help="C&P exam prep sheet for a diagnostic code")
     s.add_argument("code")

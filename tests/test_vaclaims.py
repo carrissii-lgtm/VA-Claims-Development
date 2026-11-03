@@ -640,5 +640,26 @@ class IntakeTests(unittest.TestCase):
                 self.assertTrue(cfr.exists(cite), cite)
 
 
+class InventoryTests(unittest.TestCase):
+    def test_inventory_from_samples(self):
+        from vaclaims.inventory import from_files
+
+        files = [EXAMPLES / n for n in ("exam_report_sample.txt", "nexus_letter_strong.txt", "statement_spouse_memo.txt")]
+        rows = {r.key: r for r in from_files("secondary", files, "2015")}
+        self.assertEqual(rows["causation_or_aggravation"].status, "established")
+        self.assertEqual(rows["service_connected"].status, "no evidence")
+        self.assertTrue(rows["service_connected"].requests)
+        self.assertFalse(rows["causation_or_aggravation"].requests)
+
+    def test_personal_assault_sources_and_citations(self):
+        from vaclaims.inventory import SOURCES, from_files
+
+        rows = {r.key: r for r in from_files("ptsd", [], personal_assault=True)}
+        self.assertTrue(any("3.304(f)(5)" == c for _, _, c in rows["stressor"].requests))
+        self.assertIn("pregnancy tests", default_cfr().quote("3.304(f)(5)").lower())
+        for _, _, cite in SOURCES.values():
+            self.assertTrue(default_cfr().exists(cite), cite)
+
+
 if __name__ == "__main__":
     unittest.main()

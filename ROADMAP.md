@@ -14,7 +14,7 @@ CourtListener connector) before they ship.
 3. ~~**Document intake and weighing** (stage A below).~~ Done for text documents: `vaclaims/intake.py`. Still to
    do: PDF and scanned-image input (text extraction, OCR, or the optional Claude reader) and page-level source tracing.
 4. ~~**Condition discovery from service history** (B1).~~ Done: `vaclaims/discovery.py`.
-5. **Evidence inventory and records requests** (C1, C2).
+5. ~~**Evidence inventory and records requests** (C1, C2, C3).~~ Done: `vaclaims/inventory.py`.
 6. **Filing package builder** (D1-D3).
 7. **Separate ratings without pyramiding** (F2) and **rating protection** (G2).
 8. **Failure-to-report warning** (E1).
