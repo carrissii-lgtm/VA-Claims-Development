@@ -594,6 +594,14 @@ def cmd_audit(args):
     print(to_json(result) if args.json else markdown(result))
 
 
+def cmd_chat_tools(args):
+    import json as _json
+
+    from .chat_tools import all_tools, openai_tools
+
+    print(_json.dumps(openai_tools() if args.format == "openai" else all_tools(), indent=1))
+
+
 def cmd_deid(args):
     from .deid import Key, deidentify, leftovers, reidentify
 
@@ -850,6 +858,10 @@ def main(argv=None):
     s.add_argument("--context", help="JSON with what was claimed and submitted, dates, ratings, work status")
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=cmd_audit)
+
+    s = sub.add_parser("chat-tools", help="tool definitions for ChatGPT or Claude: audit, strength, rebuttal session")
+    s.add_argument("--format", choices=["anthropic", "openai"], default="openai")
+    s.set_defaults(func=cmd_chat_tools)
 
     s = sub.add_parser("deid", help="remove identifiers before sending a document to an AI, and restore them after")
     s.add_argument("action", choices=["redact", "restore"])

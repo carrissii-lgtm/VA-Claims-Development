@@ -992,6 +992,32 @@ class DecisionAuditTests(unittest.TestCase):
             self.assertTrue(cfr.exists(cite), cite)
 
 
+class ChatToolsTests(unittest.TestCase):
+    def test_tools_run_and_convert(self):
+        import json
+
+        from vaclaims.chat_tools import call_tool, openai_tools
+
+        names = [t["function"]["name"] for t in openai_tools()]
+        self.assertIn("audit_decision", names)
+        self.assertIn("render_memo", names)  # rebuttal-session tools are included
+        letter = (EXAMPLES / "decision_letter_sample.txt").read_text(encoding="utf-8")
+        out = call_tool("audit_decision", {"letter_text": letter, "claimed": ["tinnitus"]}, date(2026, 11, 3))
+        self.assertIn("Claimed but not decided: tinnitus", out)
+        data = json.loads((EXAMPLES / "tdiu_sample.json").read_text(encoding="utf-8"))
+        self.assertIn("Claim strength (tdiu)", call_tool("measure_strength", data, date(2026, 11, 3)))
+        self.assertIn("error", call_tool("measure_strength", {"claim_type": "other"}))
+        self.assertIn("error", call_tool("audit_decision", {}))
+
+    def test_audit_links_to_review_options(self):
+        from vaclaims.decision_audit import from_files
+
+        a = from_files(EXAMPLES / "decision_letter_sample.txt", EXAMPLES / "audit_context_sample.json",
+                       date(2026, 11, 3))
+        self.assertIn("law_misapplied", a.review_problems)
+        self.assertTrue(a.best_review.startswith("Higher-Level Review"))
+
+
 class DeidTests(unittest.TestCase):
     def test_redact_and_restore(self):
         from vaclaims.deid import deidentify, leftovers, reidentify

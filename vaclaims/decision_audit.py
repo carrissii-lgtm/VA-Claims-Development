@@ -13,7 +13,8 @@ Context (JSON, all optional):
    "severity_changed": "2025-09",                # evidence shows the condition changed during the period
    "claim_date": "2025-01-15", "intent_to_file_date": "2024-11-01",
    "ratings": [50, 30, 10],                      # every service-connected rating after the decision
-   "unable_to_work": true}
+   "unable_to_work": true,
+   "decision_type": "initial"}                   # initial, supplemental, higher_level_review, board, court
 """
 
 import json
@@ -34,6 +35,14 @@ PATHS = {
     "evidence": ("Supplemental Claim", "3.2501", "Submit new and relevant evidence that fills the gap."),
     "undecided": ("Ask VA to decide the issue", "3.103(f)", "An issue that was claimed but not decided is still "
                   "pending; write to VA and identify it. It is not a review of this decision."),
+}
+# Audit checks, mapped to the review-option chooser's problem categories (review_options.PROBLEMS).
+REVIEW_PROBLEMS = {
+    "evidence_considered": "evidence_overlooked", "lay_evidence": "evidence_overlooked",
+    "duty_to_assist": "duty_to_assist", "benefit_of_doubt": "law_misapplied", "higher_of_two": "law_misapplied",
+    "staged_ratings": "law_misapplied", "functional_loss": "law_misapplied", "effective_date": "law_misapplied",
+    "combined_math": "law_misapplied", "pyramiding": "law_misapplied", "notice": "law_misapplied",
+    "favorable_findings": "law_misapplied", "tdiu": "law_misapplied",
 }
 CUE_PATH = ("Clear and unmistakable error screen", "3.105(a)(1)", "More than a year has passed, so the decision is "
             "final; only an undebatable error of fact or law that changed the outcome reopens it "
@@ -57,6 +66,8 @@ class Audit:
     checks: list[Check]
     next_steps: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    review_problems: list[str] = field(default_factory=list)
+    best_review: str = ""
 
 
 def _has(text: str, pattern: str) -> bool:
@@ -301,9 +312,22 @@ def audit(text: str, context: dict | None = None, today: date | None = None,
     if flagged and any(c.key in ("evidence_considered", "duty_to_assist") for c in flagged) and not final:
         steps.append("If new evidence would close the gap instead, a Supplemental Claim (38 C.F.R. § 3.2501) lets you "
                      "add it.")
+    review_problems = sorted({REVIEW_PROBLEMS[c.key] for c in flagged if c.key in REVIEW_PROBLEMS}
+                             | {p for p in r.problems if p in ("inadequate_exam", "duty_to_assist", "credibility")})
+    best_review = ""
+    if decided and review_problems:
+        from .review_options import Situation, choose
+
+        options = choose(Situation(ctx.get("decision_type", "initial"), decided, review_problems, today=today))
+        best = next((o for o in options if o.available), None)
+        if best:
+            best_review = f"{best.name} ({best.form}, 38 C.F.R. § {best.citation}). {best.deadline}"
+            steps.insert(0, f"Best fit from the review-option chooser: {best_review}")
+    if any(c.status == "problem" for c in checks):
+        steps.append("Turn the problems into a signed rebuttal memo: `python -m vaclaims rebuttal-session start --input <rebuttal input JSON>` (format: examples/rebuttal_input_sample.json).")
     notes = ["Pattern matching on the letter; confirm each lead by reading the letter, its enclosures, and the file.",
              "This is a checklist for review, not legal advice; an accredited representative can confirm the path."]
-    return Audit(r.decision_date, final, checks, steps, notes)
+    return Audit(r.decision_date, final, checks, steps, notes, review_problems, best_review)
 
 
 def markdown(a: Audit) -> str:
@@ -320,6 +344,9 @@ def markdown(a: Audit) -> str:
         lines.append(f"| {c.question} | {auth} | {c.status} | {c.detail} |")
     if a.next_steps:
         lines += ["", "## Next steps", ""] + [f"- {s}" for s in a.next_steps]
+    if a.review_problems:
+        lines += ["", "Compare every review option: `python -m vaclaims options --notice-date <YYYY-MM-DD> "
+                  + " ".join(f"--problem {p}" for p in a.review_problems) + "`"]
     lines += [""] + [f"_{n}_" for n in a.notes]
     return "\n".join(lines) + "\n"
 

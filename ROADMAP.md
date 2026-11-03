@@ -25,6 +25,13 @@ CourtListener connector) before they ship.
 12. ~~**Interactive rebuttal session**~~ Done: `vaclaims/rebuttal_session.py` (chat-ready tools; points confirmed with
     the user before they enter the memo).
 11. ~~**Citation list**~~ Done: `vaclaims/citations.py` (`python -m vaclaims citations`).
+13. ~~**Decision audit**~~ Done: `vaclaims/decision_audit.py` (`python -m vaclaims audit`); feeds the review-option
+    chooser and points to the rebuttal session.
+14. ~~**Chat tools for the new features**~~ Done: `vaclaims/chat_tools.py` (`python -m vaclaims chat-tools`) and
+    `prompts/decision_audit.md`.
+
+Next session: pick from "Remaining: needs an outside input" below; the first to unblock is likely PDF and OCR input
+(choose and approve a library), then the hosted service so ChatGPT can call the tools live.
 
 ## Planned, not built
 
