@@ -1129,7 +1129,7 @@ class EvaluateTests(unittest.TestCase):
         from vaclaims.evaluate import report, run, run_case
 
         results = run(EXAMPLES / "eval")
-        self.assertEqual(len(results), 5)
+        self.assertEqual(len(results), 6)
         self.assertTrue(all(r.passed for r in results), report(results))
         with tempfile.TemporaryDirectory() as tmp:
             case = Path(tmp) / "wrong.json"

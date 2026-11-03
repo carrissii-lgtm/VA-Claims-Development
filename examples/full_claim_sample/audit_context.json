@@ -1,0 +1,13 @@
+{
+ "_note": "Fictional sample: what Alex Sample (sample) claimed and submitted, for the decision audit.",
+ "claimed": ["left knee", "tinnitus", "right hip"],
+ "evidence_submitted": ["service treatment records", "private medical opinion", "buddy statement", "orthopedic clinic records"],
+ "lay_statements": true,
+ "musculoskeletal": true,
+ "severity_changed": "2025-12",
+ "intent_to_file_date": "2025-01-15",
+ "claim_date": "2025-04-01",
+ "ratings": [10],
+ "unable_to_work": false,
+ "decision_type": "initial"
+}
