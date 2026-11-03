@@ -384,6 +384,18 @@ def cmd_discover(args):
     print("Leads to discuss with a clinician, not diagnoses.")
 
 
+def cmd_citations(args):
+    from .citations import collect, markdown, to_json
+
+    items = collect(include_text=args.text)
+    output = to_json(items) if args.format == "json" else markdown(items)
+    if args.out:
+        Path(args.out).write_text(output, encoding="utf-8")
+        print(f"Wrote {args.out}")
+    else:
+        print(output)
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -517,6 +529,12 @@ def main(argv=None):
     s.add_argument("--service", action="append", required=True,
                    help="LOCATION:START:END[:dmz][:c123][:pow], e.g. 'Republic of Vietnam:1968-01-01:1968-12-31'")
     s.set_defaults(func=cmd_discover)
+
+    s = sub.add_parser("citations", help="every regulation and court case the toolkit cites, with status")
+    s.add_argument("--text", action="store_true", help="include the full text of each regulation paragraph")
+    s.add_argument("--format", choices=["md", "json"], default="md")
+    s.add_argument("--out")
+    s.set_defaults(func=cmd_citations)
 
     s = sub.add_parser("prep", help="C&P exam prep sheet for a diagnostic code")
     s.add_argument("code")

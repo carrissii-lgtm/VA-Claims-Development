@@ -555,5 +555,23 @@ class CaseLawTests(unittest.TestCase):
                 self.assertIn(case, listed, f"{case} in {path.name}")
 
 
+class CitationListTests(unittest.TestCase):
+    def test_lists_regulations_and_cases(self):
+        import json
+
+        from vaclaims.citations import collect, to_json
+
+        items = collect()
+        regs = {c.cite: c for c in items if c.kind == "regulation"}
+        self.assertGreater(len(regs), 100)
+        self.assertTrue(all(c.status == "resolves" for c in regs.values()))
+        self.assertNotIn("1.1", regs)
+        self.assertIn("ratings", regs["4.26"].modules)
+        cases = {c.cite.split(",")[0]: c for c in items if c.kind == "case"}
+        self.assertEqual(cases["Bloom v. West"].status, "not verified")
+        self.assertEqual(cases["Buchanan v. Nicholson"].status, "verified")
+        self.assertEqual(len(json.loads(to_json(items))["citations"]), len(items))
+
+
 if __name__ == "__main__":
     unittest.main()
