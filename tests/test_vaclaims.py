@@ -4,7 +4,7 @@ from datetime import date
 
 from pathlib import Path
 
-from vaclaims import bva, changes, cp_prep, letter, nexus, review_options, schedule
+from vaclaims import bva, changes, claim, cp_prep, letter, nexus, review_options, schedule
 from vaclaims.cfr import clean, default_cfr, paragraph_paths, parse_citation
 from vaclaims.evidence import Evidence, weigh, weigh_element
 from vaclaims.ratings import Disability, combine, combine_pair, combined_rating
@@ -360,6 +360,44 @@ class PrepTests(unittest.TestCase):
     def test_unknown_code(self):
         with self.assertRaises(KeyError):
             cp_prep.prep_sheet("0000")
+
+
+class ClaimPipelineTests(unittest.TestCase):
+    def setUp(self):
+        self.report = claim.run(claim.Claim.from_json(EXAMPLES / "claim_sleep_apnea.json"), today=date(2026, 11, 3))
+
+    def test_weak_letter_feeds_the_assessment(self):
+        statuses = {s.element.key: s.status for s in self.report.assessment.elements}
+        self.assertEqual(statuses["causation_or_aggravation"], "not established")
+        self.assertEqual(statuses["current_disability"], "established")
+
+    def test_findings_become_review_problems(self):
+        self.assertEqual(self.report.problems, ["missing_evidence", "weak_medical_opinion", "inadequate_exam"])
+        self.assertEqual(self.report.options[0].key, "supplemental")
+
+    def test_weak_letter_triggers_new_draft_and_next_steps(self):
+        self.assertIsNotNone(self.report.letter_draft)
+        steps = " ".join(self.report.next_steps)
+        self.assertIn("nexus_draft.txt", steps)
+        self.assertIn("by March 1, 2027", steps)
+
+    def test_rating_outlook(self):
+        self.assertEqual(self.report.current_combined, 50)
+        self.assertIn((50, 80), self.report.outlook)
+
+    def test_strong_letter_needs_no_new_draft(self):
+        c = claim.Claim.from_json(EXAMPLES / "claim_sleep_apnea.json")
+        c.nexus_letter = "nexus_letter_strong.txt"
+        report = claim.run(c, today=date(2026, 11, 3))
+        self.assertIsNone(report.letter_draft)
+        self.assertNotIn("weak_medical_opinion", report.problems)
+
+    def test_write_outputs(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            names = {p.name for p in claim.write(self.report, tmp)}
+        self.assertEqual(names, {"report.md", "nexus_draft.txt", "nexus_checklist.md", "cp_prep.md"})
 
 
 if __name__ == "__main__":

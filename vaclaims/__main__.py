@@ -237,6 +237,17 @@ def cmd_prep(args):
         print(text)
 
 
+def cmd_claim(args):
+    from .claim import Claim, markdown, run, write
+
+    report = run(Claim.from_json(args.file))
+    if args.out_dir:
+        for path in write(report, args.out_dir):
+            print(f"Wrote {path}")
+    else:
+        print(markdown(report))
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -333,6 +344,11 @@ def main(argv=None):
     n.add_argument("file")
     n.add_argument("--theory", choices=nexus.ALL, required=True)
     n.set_defaults(func=cmd_nexus_review)
+
+    s = sub.add_parser("claim", help="run a claim file through every step and write one report (see examples/)")
+    s.add_argument("file")
+    s.add_argument("--out-dir", help="write report.md, cp_prep.md, and any nexus draft to this folder")
+    s.set_defaults(func=cmd_claim)
 
     s = sub.add_parser("prep", help="C&P exam prep sheet for a diagnostic code")
     s.add_argument("code")

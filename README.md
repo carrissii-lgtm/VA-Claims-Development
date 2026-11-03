@@ -20,6 +20,7 @@ especially case law, before relying on it in a filing.
 | Review options and CUE | `vaclaims/review_options.py` | After a decision: ranks Supplemental Claim, Higher-Level Review, and the three Board dockets by what went wrong, with forms, deadlines, and effective-date effects; screens alleged clear and unmistakable error against § 3.105(a) and § 20.1403; quotes the law as it read on the decision date |
 | C&P exam prep | `vaclaims/cp_prep.py` | For any diagnostic code: what each rating level requires, what the examiner must record (range of motion, METs, PFTs, episode counts…), the Part 4 exam rules that apply, and a checklist for the veteran |
 | Board examples | `vaclaims/bva.py` | 937 Board reasoning sentences from 75 decisions, searchable by rubric factor |
+| Whole claim | `vaclaims/claim.py` | Runs one claim file through every step: the nexus letter review feeds the evidence assessment, gaps become review-option problems, and the diagnostic code drives the C&P prep sheet and a what-if combined rating; writes a report with next steps and deadlines |
 | Change tracking | `vaclaims/changes.py` | Snapshot of every section; reports which sections changed in a new edition and which features depend on them |
 
 ## Usage
@@ -28,6 +29,7 @@ Python 3.10+ with no third-party packages. The optional `--ai` letter polish nee
 Anthropic API credentials (`ANTHROPIC_API_KEY`); it uses Claude Opus 5.5 and costs a small amount per letter.
 
 ```bash
+python -m vaclaims claim examples/claim_sleep_apnea.json --out-dir report/   # everything at once for one claim
 python -m vaclaims cite "38 CFR 3.310(b)"          # quote a regulation
 python -m vaclaims search "tinnitus" --part 4       # search Title 38
 python -m vaclaims dc 9411                          # a diagnostic code and its criteria
