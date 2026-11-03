@@ -126,19 +126,12 @@
    "formulas": [],
    "instructions": [],
    "refers_to": [
-    "5003",
-    "5004",
-    "5005",
-    "5006",
-    "5007",
-    "5008",
-    "5009"
+    "5003"
    ],
    "notes": [
     "Note (1): Examples of conditions rated using this diagnostic code include, but are not limited to, rheumatoid arthritis, psoriatic arthritis, and spondyloarthropathies.",
     "Note (2): For chronic residuals, rate under diagnostic code 5003.",
-    "Note (3): The ratings for the active process will not be combined with the residual ratings for limitation of motion, ankylosis, or diagnostic code 5003. Instead, assign the higher evaluation.",
-    "Note (2): With the types of arthritis, diagnostic codes 5004 through 5009, rate the acute phase under diagnostic code 5002; rate any chronic residuals under diagnostic code 5003."
+    "Note (3): The ratings for the active process will not be combined with the residual ratings for limitation of motion, ankylosis, or diagnostic code 5003. Instead, assign the higher evaluation."
    ],
    "needs_review": false
   },
@@ -173,13 +166,6 @@
    "formulas": [],
    "instructions": [],
    "refers_to": [
-    "5002",
-    "5004",
-    "5005",
-    "5006",
-    "5007",
-    "5008",
-    "5009",
     "5013",
     "5014",
     "5015",
@@ -195,8 +181,7 @@
    ],
    "notes": [
     "Note (1): The 20 pct and 10 pct ratings based on X-ray findings, above, will not be combined with ratings based on limitation of motion.",
-    "Note (2): The 20 pct and 10 pct ratings based on X-ray findings, above, will not be utilized in rating conditions listed under diagnostic codes 5013 to 5024, inclusive.",
-    "Note (2): With the types of arthritis, diagnostic codes 5004 through 5009, rate the acute phase under diagnostic code 5002; rate any chronic residuals under diagnostic code 5003."
+    "Note (2): The 20 pct and 10 pct ratings based on X-ray findings, above, will not be utilized in rating conditions listed under diagnostic codes 5013 to 5024, inclusive."
    ],
    "needs_review": false
   },
@@ -825,11 +810,6 @@
    "formulas": [],
    "instructions": [],
    "refers_to": [
-    "5051",
-    "5052",
-    "5053",
-    "5055",
-    "5056",
     "5250",
     "5251",
     "5252",
@@ -840,9 +820,7 @@
    "notes": [
     "Note: At the conclusion of the 100 percent evaluation period, evaluate resurfacing under diagnostic codes 5250 through 5255; there is no minimum evaluation for resurfacing.",
     "Note (1): When an evaluation is assigned for joint resurfacing or the prosthetic replacement of a joint under diagnostic codes 5051-5056, an additional rating under § 4.71a may not also be assigned for that joint, unless otherwise directed.",
-    "Note (2): Only evaluate a revision procedure in the same manner as the original procedure under diagnostic codes 5051-5056 if all the original components are replaced.",
-    "Note (3): The term “prosthetic replacement” in diagnostic codes 5051-5053 and 5055-5056 means a total replacement of the named joint. However, in DC 5054, “prosthetic replacement” means a total replacement of the head of the femur or of the acetabulum.",
-    "Note (5): The 100 percent rating for 4 months following implantation of prosthesis or resurfacing under DCs 5054 and 5055 will commence after initial grant of the 1-month total rating assigned under § 4.30 following hospital discharge."
+    "Note (2): Only evaluate a revision procedure in the same manner as the original procedure under diagnostic codes 5051-5056 if all the original components are replaced."
    ],
    "needs_review": false
   },
@@ -901,8 +879,7 @@
     "Note: At the conclusion of the 100 percent evaluation period, evaluate resurfacing under diagnostic codes 5256 through 5262; there is no minimum evaluation for resurfacing.",
     "Note (1): When an evaluation is assigned for joint resurfacing or the prosthetic replacement of a joint under diagnostic codes 5051-5056, an additional rating under § 4.71a may not also be assigned for that joint, unless otherwise directed.",
     "Note (2): Only evaluate a revision procedure in the same manner as the original procedure under diagnostic codes 5051-5056 if all the original components are replaced.",
-    "Note (3): The term “prosthetic replacement” in diagnostic codes 5051-5053 and 5055-5056 means a total replacement of the named joint. However, in DC 5054, “prosthetic replacement” means a total replacement of the head of the femur or of the acetabulum.",
-    "Note (5): The 100 percent rating for 4 months following implantation of prosthesis or resurfacing under DCs 5054 and 5055 will commence after initial grant of the 1-month total rating assigned under § 4.30 following hospital discharge."
+    "Note (3): The term “prosthetic replacement” in diagnostic codes 5051-5053 and 5055-5056 means a total replacement of the named joint. However, in DC 5054, “prosthetic replacement” means a total replacement of the head of the femur or of the acetabulum."
    ],
    "needs_review": false
   },
@@ -1086,12 +1063,8 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Quadriplegia: Rate separately under diagnostic codes 5109 and 5110 and combine evaluations in accordance with § 4.25."
-   ],
-   "refers_to": [
-    "5110"
-   ],
+   "instructions": [],
+   "refers_to": [],
    "notes": [],
    "needs_review": false
   },
@@ -1112,12 +1085,8 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Quadriplegia: Rate separately under diagnostic codes 5109 and 5110 and combine evaluations in accordance with § 4.25."
-   ],
-   "refers_to": [
-    "5109"
-   ],
+   "instructions": [],
+   "refers_to": [],
    "notes": [],
    "needs_review": false
   },
@@ -4696,14 +4665,8 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Evaluate under diagnostic codes 5256, 5257, 5260, or 5261 for the knee, or 5250-5254 for the hip, whichever results in the highest evaluation.",
-    "Evaluate under diagnostic codes 5256, 5257, 5260, or 5261 for the knee, or 5270 or 5271 for the ankle, whichever results in the highest evaluation."
-   ],
-   "refers_to": [
-    "5257",
-    "5260"
-   ],
+   "instructions": [],
+   "refers_to": [],
    "notes": [
     "Note: At the conclusion of the 100 percent evaluation period, evaluate resurfacing under diagnostic codes 5256 through 5262; there is no minimum evaluation for resurfacing."
    ],
@@ -4779,14 +4742,8 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Evaluate under diagnostic codes 5256, 5257, 5260, or 5261 for the knee, or 5250-5254 for the hip, whichever results in the highest evaluation.",
-    "Evaluate under diagnostic codes 5256, 5257, 5260, or 5261 for the knee, or 5270 or 5271 for the ankle, whichever results in the highest evaluation."
-   ],
-   "refers_to": [
-    "5256",
-    "5260"
-   ],
+   "instructions": [],
+   "refers_to": [],
    "notes": [
     "Note (1): For patellar instability, the patellofemoral complex consists of the quadriceps tendon, the patella, and the patellar tendon.",
     "Note (2): A surgical procedure that does not involve repair of one or more patellofemoral components that contribute to the underlying instability shall not qualify as surgical repair for patellar instability (including, but not limited to, arthroscopy to remove loose bodies and joint aspiration).",
@@ -4883,14 +4840,8 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Evaluate under diagnostic codes 5256, 5257, 5260, or 5261 for the knee, or 5250-5254 for the hip, whichever results in the highest evaluation.",
-    "Evaluate under diagnostic codes 5256, 5257, 5260, or 5261 for the knee, or 5270 or 5271 for the ankle, whichever results in the highest evaluation."
-   ],
-   "refers_to": [
-    "5256",
-    "5257"
-   ],
+   "instructions": [],
+   "refers_to": [],
    "notes": [
     "Note: At the conclusion of the 100 percent evaluation period, evaluate resurfacing under diagnostic codes 5256 through 5262; there is no minimum evaluation for resurfacing."
    ],
@@ -7675,12 +7626,8 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Evaluate under the General Rating Formula for Diseases of the Eye, disfigurement (diagnostic code 7800), conjunctivitis (diagnostic code 6018), etc., depending on the particular findings, and combine in accordance with § 4.25"
-   ],
-   "refers_to": [
-    "7800"
-   ],
+   "instructions": [],
+   "refers_to": [],
    "notes": [],
    "needs_review": false
   },
@@ -8965,6 +8912,26 @@
    ],
    "needs_review": false
   },
+  "6100": {
+   "code": "6100",
+   "title": "Hearing impairment",
+   "section": "4.85",
+   "table": "Numeric tables VI, VIa, and VII",
+   "group": "",
+   "criteria": [],
+   "formulas": [],
+   "instructions": [
+    "(b) Table VI, “Numeric Designation of Hearing Impairment Based on Puretone Threshold Average and Speech Discrimination,” is used to determine a Roman numeral designation (I through XI) for hearing impairment based on a combination of the percent of speech discrimination (horizontal rows) and the puretone threshold average (vertical columns). The Roman numeral designation is located at the point where the percentage of speech discrimination and puretone threshold average intersect.",
+    "(e) Table VII, “Percentage Evaluations for Hearing Impairment,” is used to determine the percentage evaluation by combining the Roman numeral designations for hearing impairment of each ear. The horizontal rows represent the ear having the better hearing and the vertical columns the ear having the poorer hearing. The percentage evaluation is located at the point where the row and column intersect.",
+    "(f) If impaired hearing is service-connected in only one ear, in order to determine the percentage evaluation from Table VII, the non-service-connected ear will be assigned a Roman Numeral designation for hearing impairment of I, subject to the provisions of § 3.383 of this chapter.",
+    "See also § 4.86 (exceptional patterns of hearing impairment)."
+   ],
+   "refers_to": [],
+   "notes": [
+    "Hearing impairment Tables VI, VIa and VII (DC 6100) are published only as images; ratings cannot be read from the text. The images are in data/govinfo/ECFR-title38-graphics.zip."
+   ],
+   "needs_review": false
+  },
   "6200": {
    "code": "6200",
    "title": "Chronic suppurative otitis media, mastoiditis, or cholesteatoma (or any combination)",
@@ -8983,13 +8950,9 @@
    ],
    "formulas": [],
    "instructions": [],
-   "refers_to": [
-    "6100",
-    "6204"
-   ],
+   "refers_to": [],
    "notes": [
-    "Note: Evaluate hearing impairment, and complications such as labyrinthitis, tinnitus, facial nerve paralysis, or bone loss of skull, separately.",
-    "Note (1): A separate evaluation for tinnitus may be combined with an evaluation under diagnostic codes 6100, 6200, 6204, or other diagnostic code, except when tinnitus supports an evaluation under one of those diagnostic codes."
+    "Note: Evaluate hearing impairment, and complications such as labyrinthitis, tinnitus, facial nerve paralysis, or bone loss of skull, separately."
    ],
    "needs_review": false
   },
@@ -9049,13 +9012,9 @@
    ],
    "formulas": [],
    "instructions": [],
-   "refers_to": [
-    "6100",
-    "6200"
-   ],
+   "refers_to": [],
    "notes": [
-    "Note: Objective findings supporting the diagnosis of vestibular disequilibrium are required before a compensable evaluation can be assigned under this code. Hearing impairment or suppuration shall be separately rated and combined.",
-    "Note (1): A separate evaluation for tinnitus may be combined with an evaluation under diagnostic codes 6100, 6200, 6204, or other diagnostic code, except when tinnitus supports an evaluation under one of those diagnostic codes."
+    "Note: Objective findings supporting the diagnosis of vestibular disequilibrium are required before a compensable evaluation can be assigned under this code. Hearing impairment or suppuration shall be separately rated and combined."
    ],
    "needs_review": false
   },
@@ -10742,13 +10701,8 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Rate the residuals of partial laryngectomy as laryngitis (DC 6516), aphonia (DC 6519), or stenosis of larynx (DC 6520)."
-   ],
-   "refers_to": [
-    "6519",
-    "6520"
-   ],
+   "instructions": [],
+   "refers_to": [],
    "notes": [],
    "needs_review": false
   },
@@ -10805,12 +10759,9 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Rate the residuals of partial laryngectomy as laryngitis (DC 6516), aphonia (DC 6519), or stenosis of larynx (DC 6520)."
-   ],
+   "instructions": [],
    "refers_to": [
-    "6516",
-    "6520"
+    "6516"
    ],
    "notes": [
     "Note: Evaluate incomplete aphonia as laryngitis, chronic (DC 6516)."
@@ -10858,11 +10809,8 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Rate the residuals of partial laryngectomy as laryngitis (DC 6516), aphonia (DC 6519), or stenosis of larynx (DC 6520)."
-   ],
+   "instructions": [],
    "refers_to": [
-    "6516",
     "6519"
    ],
    "notes": [
@@ -11024,12 +10972,8 @@
    ],
    "formulas": [],
    "instructions": [],
-   "refers_to": [
-    "6844"
-   ],
-   "notes": [
-    "Note: Evaluate other residuals following pulmonary embolism under the most appropriate diagnostic code, such as chronic bronchitis (DC 6600) or chronic pleural effusion or fibrosis (DC 6844), but do not combine that evaluation with any of the above evaluations."
-   ],
+   "refers_to": [],
+   "notes": [],
    "needs_review": false
   },
   "6601": {
@@ -12766,12 +12710,8 @@
     "General Rating Formula for Restrictive Lung Disease (diagnostic codes 6840 through 6845)"
    ],
    "instructions": [],
-   "refers_to": [
-    "6600"
-   ],
-   "notes": [
-    "Note: Evaluate other residuals following pulmonary embolism under the most appropriate diagnostic code, such as chronic bronchitis (DC 6600) or chronic pleural effusion or fibrosis (DC 6844), but do not combine that evaluation with any of the above evaluations."
-   ],
+   "refers_to": [],
+   "notes": [],
    "needs_review": false
   },
   "6845": {
@@ -13457,13 +13397,8 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Evaluate as supraventricular tachycardia (DC 7010), ventricular arrhythmias (DC 7011), or atrioventricular block (DC 7015)."
-   ],
-   "refers_to": [
-    "7011",
-    "7015"
-   ],
+   "instructions": [],
+   "refers_to": [],
    "notes": [
     "Note (1): Examples of supraventricular tachycardia include, but are not limited to: Atrial fibrillation, atrial flutter, sinus tachycardia, sinoatrial nodal reentrant tachycardia, atrioventricular nodal reentrant tachycardia, atrioventricular reentrant tachycardia, atrial tachycardia, junctional tachycardia, and multifocal atrial tachycardia.",
     "Note (2): For the purposes of this diagnostic code, a treatment intervention occurs whenever a symptomatic patient requires intravenous pharmacologic adjustment, cardioversion, and/or ablation for symptom relief."
@@ -13487,13 +13422,8 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Evaluate as supraventricular tachycardia (DC 7010), ventricular arrhythmias (DC 7011), or atrioventricular block (DC 7015)."
-   ],
-   "refers_to": [
-    "7010",
-    "7015"
-   ],
+   "instructions": [],
+   "refers_to": [],
    "notes": [
     "Note: When inpatient hospitalization for sustained ventricular arrhythmia or ventricular aneurysmectomy is required, a 100-percent evaluation begins on the date of hospital admission with a mandatory VA examination six months following hospital discharge. Evaluate post-surgical residuals under the General Rating Formula. Apply the provisions of § 3.105(e) of this chapter to any change in evaluation based upon that or any subsequent examination."
    ],
@@ -13552,12 +13482,9 @@
    ],
    "instructions": [
     "Evaluate under the General Rating Formula.",
-    "Evaluate under DC 7018 (implantable cardiac pacemakers).",
-    "Evaluate as supraventricular tachycardia (DC 7010), ventricular arrhythmias (DC 7011), or atrioventricular block (DC 7015)."
+    "Evaluate under DC 7018 (implantable cardiac pacemakers)."
    ],
    "refers_to": [
-    "7010",
-    "7011",
     "7018"
    ],
    "notes": [],
@@ -14767,13 +14694,8 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Rate as adhesions of the peritoneum due to surgery, trauma, disease, or infection (DC 7301); or chronic gallbladder and biliary tract disease (DC 7314), or cholecystectomy (gallbladder removal), complications of (such as strictures and biliary leaks) (DC 7318), depending on the predominant disability."
-   ],
-   "refers_to": [
-    "7314",
-    "7318"
-   ],
+   "instructions": [],
+   "refers_to": [],
    "notes": [],
    "needs_review": false
   },
@@ -14826,21 +14748,17 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Rate as chronic complications of upper gastrointestinal surgery (DC 7303) or peptic ulcer disease (DC 7304), depending on the predominant disability."
-   ],
+   "instructions": [],
    "refers_to": [
     "6001",
     "6313",
-    "7304",
     "7328",
     "7705"
    ],
    "notes": [
     "Note (1): For resection of small intestine, use DC 7328.",
     "Note (2): If pancreatic surgery results in a vitamin or mineral deficiency (e.g., B12, iron, calcium, or fat-soluble vitamins), evaluate under the appropriate vitamin/mineral deficiency code and assign the higher rating. For example, evaluate Vitamin A, B, C or D deficiencies under DC 6313; ocular manifestations of vitamin deficiencies, such as night blindness, under DC 6313; keratitis or keratomalacia due to Vitamin A deficiency under DC 6001; Vitamin E deficiency under neuropathy; and Vitamin K deficiency under prolonged clotting (e.g., DC 7705).",
-    "Note (3): This diagnostic code includes operations performed on the esophagus, stomach, pancreas, and small intestine, including bariatric surgery.",
-    "Note: Rate recurrent ulcer following complete vagotomy under DC 7304 (Peptic ulcer disease), with a minimum rating of 20%; and rate post-operative residuals not addressed by this diagnostic code under DC 7303 (Chronic complications of upper gastrointestinal surgery)."
+    "Note (3): This diagnostic code includes operations performed on the esophagus, stomach, pancreas, and small intestine, including bariatric surgery."
    ],
    "needs_review": false
   },
@@ -14893,15 +14811,10 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Rate as chronic complications of upper gastrointestinal surgery (DC 7303) or peptic ulcer disease (DC 7304), depending on the predominant disability."
-   ],
-   "refers_to": [
-    "7303"
-   ],
+   "instructions": [],
+   "refers_to": [],
    "notes": [
-    "Note: After three months at the 100% evaluation, rate on residuals as determined by mandatory VA medical examination. Apply the provisions of § 3.105(e) of this chapter to any change in evaluation based upon that or any subsequent examination.",
-    "Note: Rate recurrent ulcer following complete vagotomy under DC 7304 (Peptic ulcer disease), with a minimum rating of 20%; and rate post-operative residuals not addressed by this diagnostic code under DC 7303 (Chronic complications of upper gastrointestinal surgery)."
+    "Note: After three months at the 100% evaluation, rate on residuals as determined by mandatory VA medical examination. Apply the provisions of § 3.105(e) of this chapter to any change in evaluation based upon that or any subsequent examination."
    ],
    "needs_review": false
   },
@@ -15084,12 +14997,8 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Rate as adhesions of the peritoneum due to surgery, trauma, disease, or infection (DC 7301); or chronic gallbladder and biliary tract disease (DC 7314), or cholecystectomy (gallbladder removal), complications of (such as strictures and biliary leaks) (DC 7318), depending on the predominant disability."
-   ],
+   "instructions": [],
    "refers_to": [
-    "7301",
-    "7318",
     "7345"
    ],
    "notes": [
@@ -15168,13 +15077,8 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Rate as adhesions of the peritoneum due to surgery, trauma, disease, or infection (DC 7301); or chronic gallbladder and biliary tract disease (DC 7314), or cholecystectomy (gallbladder removal), complications of (such as strictures and biliary leaks) (DC 7318), depending on the predominant disability."
-   ],
-   "refers_to": [
-    "7301",
-    "7314"
-   ],
+   "instructions": [],
+   "refers_to": [],
    "notes": [],
    "needs_review": false
   },
@@ -15211,11 +15115,8 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Rate as Irritable Bowel Syndrome (DC 7319) or Crohn's disease or undifferentiated form of inflammatory bowel disease (DC 7326), depending on the predominant disability."
-   ],
+   "instructions": [],
    "refers_to": [
-    "7326",
     "7356"
    ],
    "notes": [
@@ -15299,11 +15200,8 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Rate as Irritable Bowel Syndrome (DC 7319) or Crohn's disease or undifferentiated form of inflammatory bowel disease (DC 7326), depending on the predominant disability."
-   ],
+   "instructions": [],
    "refers_to": [
-    "7319",
     "7329"
    ],
    "notes": [
@@ -15406,12 +15304,10 @@
    "formulas": [],
    "instructions": [],
    "refers_to": [
-    "7329",
-    "7355"
+    "7329"
    ],
    "notes": [
-    "Note: This diagnostic code includes short bowel syndrome, mesenteric ischemic thrombosis, and post-bariatric surgery complications. Where short bowel syndrome results in high-output syndrome, to include high-output stoma, consider assigning a higher evaluation under DC 7329 (Intestine, large, resection of).",
-    "Note (2): For evaluation of celiac disease with the predominant disability of malabsorption, use the greater evaluation between DC 7328 or celiac disease under DC 7355."
+    "Note: This diagnostic code includes short bowel syndrome, mesenteric ischemic thrombosis, and post-bariatric surgery complications. Where short bowel syndrome results in high-output syndrome, to include high-output stoma, consider assigning a higher evaluation under DC 7329 (Intestine, large, resection of)."
    ],
    "needs_review": false
   },
@@ -15465,14 +15361,8 @@
    ],
    "formulas": [],
    "instructions": [],
-   "refers_to": [
-    "7326",
-    "7327"
-   ],
-   "notes": [
-    "Note (1): Following colectomy/colostomy with persistent or recurrent symptoms, rate either under DC 7326 or DC 7329 (Intestine, large, resection of), whichever provides the highest rating.",
-    "Note: For colectomy or colostomy, use DC 7327 or DC 7329 (Intestine, large, resection of), whichever results in a higher evaluation."
-   ],
+   "refers_to": [],
+   "notes": [],
    "needs_review": false
   },
   "7330": {
@@ -15906,12 +15796,9 @@
    ],
    "formulas": [],
    "instructions": [],
-   "refers_to": [
-    "7312"
-   ],
+   "refers_to": [],
    "notes": [
-    "Note: A rating of 100 percent shall continue beyond the cessation of any surgical, X-ray, antineoplastic chemotherapy or other therapeutic procedure. Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no local recurrence or metastasis, rate on residuals.",
-    "Note (1): Rate hepatocellular carcinoma occurring with cirrhosis under DC 7343 (Malignant neoplasms of the digestive system, exclusive of skin growths) in lieu of DC 7312."
+    "Note: A rating of 100 percent shall continue beyond the cessation of any surgical, X-ray, antineoplastic chemotherapy or other therapeutic procedure. Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no local recurrence or metastasis, rate on residuals."
    ],
    "needs_review": false
   },
@@ -17984,15 +17871,12 @@
    "formulas": [],
    "instructions": [],
    "refers_to": [
-    "7703",
-    "7718",
-    "7719"
+    "7703"
    ],
    "notes": [
     "Note (1): Rate complications such as hypertension, gout, stroke, or thrombotic disease separately",
     "Note (2): If the condition undergoes leukemic transformation, evaluate as leukemia under diagnostic code 7703",
-    "Note (3): A 100 percent evaluation shall be assigned as of the date of hospital admission for peripheral blood or bone marrow stem cell transplant; or during the period of treatment with chemotherapy (including myelosuppressants). Six months following hospital discharge or, in the case of chemotherapy treatment, six months after completion of treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter",
-    "Note (3): Evaluate residuals of leukemia or leukemia therapy under the appropriate diagnostic code(s). Myeloproliferative Disorders: (Diagnostic Codes 7704, 7718, 7719)"
+    "Note (3): A 100 percent evaluation shall be assigned as of the date of hospital admission for peripheral blood or bone marrow stem cell transplant; or during the period of treatment with chemotherapy (including myelosuppressants). Six months following hospital discharge or, in the case of chemotherapy treatment, six months after completion of treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter"
    ],
    "needs_review": false
   },
@@ -18073,13 +17957,10 @@
    ],
    "formulas": [],
    "instructions": [],
-   "refers_to": [
-    "7723"
-   ],
+   "refers_to": [],
    "notes": [
     "Note: Separately rate complications such as systemic infections with encapsulated bacteria",
-    "Note: Separately rate complications such as systemic infections with encapsulated bacteria",
-    "Note (2): Separately evaluate splenectomy under diagnostic code 7706 and combine with an evaluation under diagnostic code 7723"
+    "Note: Separately rate complications such as systemic infections with encapsulated bacteria"
    ],
    "needs_review": false
   },
@@ -18348,14 +18229,11 @@
    "formulas": [],
    "instructions": [],
    "refers_to": [
-    "7703",
-    "7704",
-    "7719"
+    "7703"
    ],
    "notes": [
     "Note (1): If the condition undergoes leukemic transformation, evaluate as leukemia under diagnostic code 7703.",
-    "Note (2): A 100 percent evaluation shall be assigned as of the date of hospital admission for peripheral blood or bone marrow stem cell transplant; or during the period of treatment with chemotherapy (including myelosuppressants) or interferon treatment. Six months following hospital discharge or, in the case of chemotherapy treatment, six months after completion of treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter.",
-    "Note (3): Evaluate residuals of leukemia or leukemia therapy under the appropriate diagnostic code(s). Myeloproliferative Disorders: (Diagnostic Codes 7704, 7718, 7719)"
+    "Note (2): A 100 percent evaluation shall be assigned as of the date of hospital admission for peripheral blood or bone marrow stem cell transplant; or during the period of treatment with chemotherapy (including myelosuppressants) or interferon treatment. Six months following hospital discharge or, in the case of chemotherapy treatment, six months after completion of treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter."
    ],
    "needs_review": false
   },
@@ -18394,14 +18272,11 @@
    "formulas": [],
    "instructions": [],
    "refers_to": [
-    "7703",
-    "7704",
-    "7718"
+    "7703"
    ],
    "notes": [
     "Note (1): If the condition undergoes leukemic transformation, evaluate as leukemia under diagnostic code 7703",
-    "Note (2): A 100 percent evaluation shall be assigned as of the date of hospital admission for peripheral blood or bone marrow stem cell transplant; or during the period of treatment with chemotherapy (including myelosuppressants). Six months following hospital discharge or, in the case of chemotherapy treatment, six months after completion of treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105 of this chapter",
-    "Note (3): Evaluate residuals of leukemia or leukemia therapy under the appropriate diagnostic code(s). Myeloproliferative Disorders: (Diagnostic Codes 7704, 7718, 7719)"
+    "Note (2): A 100 percent evaluation shall be assigned as of the date of hospital admission for peripheral blood or bone marrow stem cell transplant; or during the period of treatment with chemotherapy (including myelosuppressants). Six months following hospital discharge or, in the case of chemotherapy treatment, six months after completion of treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105 of this chapter"
    ],
    "needs_review": false
   },
@@ -18676,29 +18551,18 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Rate as disfigurement of the head, face, or neck (DC 7800), scars (DC's 7801, 7802, 7803, 7804, or 7805), or dermatitis (DC 7806), depending upon the predominant disability",
-    "Rate as disfigurement of the head, face, or neck (DC 7800), scars (DC's, 7801, 7802, 7803, 7804, or 7805), or dermatitis (DC 7806), depending upon the predominant disabililty",
-    "Rate as disfigurement of the head, face, or neck (DC 7800), scars (DC's 7801, 7802, 7803, 7804, or 7805), or impairment of function",
-    "Rate as scars (DC's 7801, 7802, 7803, 7804, or 7805), disfigurement of the head, face, or neck (DC 7800), or impairment of function (under the appropriate body system)"
-   ],
+   "instructions": [],
    "refers_to": [
     "6061",
     "6063",
-    "6207",
-    "7801",
-    "7802",
-    "7803",
-    "7804",
-    "7806"
+    "6207"
    ],
    "notes": [
     "Note (1): The 8 characteristics of disfigurement, for purposes of evaluation under § 4.118, are:",
     "Note (2): Rate tissue loss of the auricle under DC 6207 (loss of auricle) and anatomical loss of the eye under DC 6061 (anatomical loss of both eyes) or DC 6063 (anatomical loss of one eye), as appropriate.",
     "Note (3): Take into consideration unretouched color photographs when evaluating under these criteria.",
     "Note (4): Separately evaluate disabling effects other than disfigurement that are associated with individual scar(s) of the head, face, or neck, such as pain, instability, and residuals of associated muscle or nerve injury, under the appropriate diagnostic code(s) and apply § 4.25 to combine the evaluation(s) with the evaluation assigned under this diagnostic code.",
-    "Note (5): The characteristic(s) of disfigurement may be caused by one scar or by multiple scars; the characteristic(s) required to assign a particular evaluation need not be caused by a single scar in order to assign that evaluation.",
-    "Note (3): Scars evaluated under diagnostic codes 7800, 7801, 7802, or 7805 may also receive an evaluation under this diagnostic code, when applicable"
+    "Note (5): The characteristic(s) of disfigurement may be caused by one scar or by multiple scars; the characteristic(s) required to assign a particular evaluation need not be caused by a single scar in order to assign that evaluation."
    ],
    "needs_review": false
   },
@@ -18743,22 +18607,13 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Rate as disfigurement of the head, face, or neck (DC 7800), scars (DC's 7801, 7802, 7803, 7804, or 7805), or dermatitis (DC 7806), depending upon the predominant disability",
-    "Rate as disfigurement of the head, face, or neck (DC 7800), scars (DC's 7801, 7802, 7803, 7804, or 7805), or impairment of function",
-    "Rate as scars (DC's 7801, 7802, 7803, 7804, or 7805), disfigurement of the head, face, or neck (DC 7800), or impairment of function (under the appropriate body system)"
-   ],
+   "instructions": [],
    "refers_to": [
-    "7800",
-    "7802",
-    "7803",
-    "7804",
-    "7806"
+    "7802"
    ],
    "notes": [
     "Note (1): For the purposes of DCs 7801 and 7802, the six (6) zones of the body are defined as each extremity, anterior trunk, and posterior trunk. The midaxillary line divides the anterior trunk from the posterior trunk",
-    "Note (2): A separate evaluation may be assigned for each affected zone of the body under this diagnostic code if there are multiple scars, or a single scar, affecting multiple zones of the body. Combine the separate evaluations under § 4.25. Alternatively, if a higher evaluation would result from adding the areas affected from multiple zones of the body, a single evaluation may also be assigned under this diagnostic code",
-    "Note (3): Scars evaluated under diagnostic codes 7800, 7801, 7802, or 7805 may also receive an evaluation under this diagnostic code, when applicable"
+    "Note (2): A separate evaluation may be assigned for each affected zone of the body under this diagnostic code if there are multiple scars, or a single scar, affecting multiple zones of the body. Combine the separate evaluations under § 4.25. Alternatively, if a higher evaluation would result from adding the areas affected from multiple zones of the body, a single evaluation may also be assigned under this diagnostic code"
    ],
    "needs_review": false
   },
@@ -18779,22 +18634,13 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Rate as disfigurement of the head, face, or neck (DC 7800), scars (DC's 7801, 7802, 7803, 7804, or 7805), or dermatitis (DC 7806), depending upon the predominant disability",
-    "Rate as disfigurement of the head, face, or neck (DC 7800), scars (DC's 7801, 7802, 7803, 7804, or 7805), or impairment of function",
-    "Rate as scars (DC's 7801, 7802, 7803, 7804, or 7805), disfigurement of the head, face, or neck (DC 7800), or impairment of function (under the appropriate body system)"
-   ],
+   "instructions": [],
    "refers_to": [
-    "7800",
-    "7801",
-    "7803",
-    "7804",
-    "7806"
+    "7801"
    ],
    "notes": [
     "Note (1): For the purposes of DCs 7801 and 7802, the six (6) zones of the body are defined as each extremity, anterior trunk, and posterior trunk. The midaxillary line divides the anterior trunk from the posterior trunk",
-    "Note (2): A separate evaluation may be assigned for each affected zone of the body under this diagnostic code if there are multiple scars, or a single scar, affecting multiple zones of the body. Combine the separate evaluations under § 4.25. Alternatively, if a higher evaluation would result from adding the areas affected from multiple zones of the body, a single evaluation may also be assigned under this diagnostic code",
-    "Note (3): Scars evaluated under diagnostic codes 7800, 7801, 7802, or 7805 may also receive an evaluation under this diagnostic code, when applicable"
+    "Note (2): A separate evaluation may be assigned for each affected zone of the body under this diagnostic code if there are multiple scars, or a single scar, affecting multiple zones of the body. Combine the separate evaluations under § 4.25. Alternatively, if a higher evaluation would result from adding the areas affected from multiple zones of the body, a single evaluation may also be assigned under this diagnostic code"
    ],
    "needs_review": false
   },
@@ -18831,17 +18677,11 @@
     }
    ],
    "formulas": [],
-   "instructions": [
-    "Rate as disfigurement of the head, face, or neck (DC 7800), scars (DC's 7801, 7802, 7803, 7804, or 7805), or dermatitis (DC 7806), depending upon the predominant disability",
-    "Rate as disfigurement of the head, face, or neck (DC 7800), scars (DC's 7801, 7802, 7803, 7804, or 7805), or impairment of function",
-    "Rate as scars (DC's 7801, 7802, 7803, 7804, or 7805), disfigurement of the head, face, or neck (DC 7800), or impairment of function (under the appropriate body system)"
-   ],
+   "instructions": [],
    "refers_to": [
     "7800",
     "7801",
-    "7802",
-    "7803",
-    "7806"
+    "7802"
    ],
    "notes": [
     "Note (1): An unstable scar is one where, for any reason, there is frequent loss of covering of skin over the scar.",
@@ -18931,17 +18771,9 @@
     "General Rating Formula For The Skin For DCs 7806, 7809, 7813-7816, 7820-7822, and 7824"
    ],
    "instructions": [
-    "Evaluate under the General Rating Formula for the Skin",
-    "Rate as disfigurement of the head, face, or neck (DC 7800), scars (DC's 7801, 7802, 7803, 7804, or 7805), or dermatitis (DC 7806), depending upon the predominant disability",
-    "Rate as disfigurement of the head, face, or neck (DC 7800), scars (DC's, 7801, 7802, 7803, 7804, or 7805), or dermatitis (DC 7806), depending upon the predominant disabililty"
+    "Evaluate under the General Rating Formula for the Skin"
    ],
-   "refers_to": [
-    "7800",
-    "7801",
-    "7802",
-    "7803",
-    "7804"
-   ],
+   "refers_to": [],
    "notes": [],
    "needs_review": false
   },
@@ -20067,13 +19899,11 @@
     "6065",
     "6066",
     "6090",
-    "7008",
-    "7903"
+    "7008"
    ],
    "notes": [
     "Note (1): If hyperthyroid cardiovascular or cardiac disease is present, separately evaluate under DC 7008 (hyperthyroid heart disease).",
-    "Note (2): Separately evaluate eye involvement occurring as a manifestation of Graves' Disease as diplopia (DC 6090); impairment of central visual acuity (DCs 6061-6066); or under the most appropriate DCs in § 4.79.",
-    "Note: Manifesting as hyperthyroidism, evaluate as hyperthyroidism, including, but not limited to, Graves' disease (DC 7900); manifesting as hypothyroidism, evaluate as hypothyroidism (DC 7903)."
+    "Note (2): Separately evaluate eye involvement occurring as a manifestation of Graves' Disease as diplopia (DC 6090); impairment of central visual acuity (DCs 6061-6066); or under the most appropriate DCs in § 4.79."
    ],
    "needs_review": false
   },
@@ -20147,14 +19977,12 @@
     "6064",
     "6065",
     "6066",
-    "6090",
-    "7900"
+    "6090"
    ],
    "notes": [
     "Note (1): This evaluation shall continue for six months beyond the date that an examining physician has determined crisis stabilization. Thereafter, the residual effects of hypothyroidism shall be rated under the appropriate diagnostic code(s) within the appropriate body system(s) (e.g., eye, digestive, and mental disorders).",
     "Note (2): This evaluation shall continue for six months after initial diagnosis. Thereafter, rate residuals of disease or medical treatment under the most appropriate diagnostic code(s) under the appropriate body system (e.g., eye, digestive, mental disorders).",
-    "Note (3): If eye involvement, such as exophthalmos, corneal ulcer, blurred vision, or diplopia, is also present due to thyroid disease, also separately evaluate under the appropriate diagnostic code(s) in § 4.79, Schedule of Ratings—Eye (such as diplopia (DC 6090) or impairment of central visual acuity (DCs 6061-6066)).",
-    "Note: Manifesting as hyperthyroidism, evaluate as hyperthyroidism, including, but not limited to, Graves' disease (DC 7900); manifesting as hypothyroidism, evaluate as hypothyroidism (DC 7903)."
+    "Note (3): If eye involvement, such as exophthalmos, corneal ulcer, blurred vision, or diplopia, is also present due to thyroid disease, also separately evaluate under the appropriate diagnostic code(s) in § 4.79, Schedule of Ratings—Eye (such as diplopia (DC 6090) or impairment of central visual acuity (DCs 6061-6066))."
    ],
    "needs_review": false
   },

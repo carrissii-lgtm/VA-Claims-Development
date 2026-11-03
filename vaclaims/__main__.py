@@ -1,0 +1,229 @@
+"""Command line: python -m vaclaims <command> ...  (run with -h for the list of commands)."""
+
+import argparse
+import json
+import signal
+import sys
+import textwrap
+import urllib.request
+from pathlib import Path
+
+from . import bva, changes, schedule
+from .cfr import CFR, DATA_DIR, DEFAULT_XML, default_cfr, parse_citation
+from .evidence import FACTORS, Evidence
+from .ratings import Disability, combined_rating
+from .service_connection import THEORIES, assess, find_presumptions
+
+GOVINFO_URL = "https://www.govinfo.gov/bulkdata/ECFR/title-38/ECFR-title38.xml"
+
+
+def _wrap(text: str, indent: str = "", hanging: str | None = None) -> str:
+    return textwrap.fill(text, 100, initial_indent=indent, subsequent_indent=hanging if hanging is not None else indent)
+
+
+def cmd_cite(args):
+    cfr = default_cfr()
+    section = cfr.get(args.citation)
+    print(f"{section.citation} {section.heading}\n")
+    for para in cfr.quote(args.citation).split("\n"):
+        print(_wrap(para) + "\n")
+    _, designators = parse_citation(args.citation)
+    if not designators and section.table_rows:
+        print("Tables:")
+        for row in section.table_rows:
+            print(_wrap(row, "  ", "      "))
+
+
+def cmd_search(args):
+    for section, snippet in default_cfr().search(args.query, part=args.part, limit=args.limit):
+        print(f"§ {section.number}  {section.heading}\n{_wrap(snippet, '    ')}\n")
+
+
+def cmd_dc(args):
+    codes = schedule.load()
+    dc = codes.get(args.code)
+    if not dc:
+        sys.exit(f"No diagnostic code {args.code} in 38 C.F.R. Part 4")
+    print(f"DC {dc.code}  {dc.full_title}\n{dc.citation}" + (f"  ({dc.table})" if dc.table else ""))
+    for f in dc.formulas:
+        print(f"Rated under: {f}")
+    for line in dc.instructions:
+        print(_wrap(f"Instruction: {line}"))
+    if dc.refers_to:
+        print("See also: " + ", ".join(f"DC {c}" for c in dc.refers_to))
+    for c in dc.criteria:
+        rating = ", ".join(f"{k} {v}%" if k != "Rating" else f"{v}%" for k, v in c.ratings.items())
+        print(_wrap(" > ".join(c.context[1 if dc.formulas and c.context else 0:] + [c.text]) + f"  [{rating}]", "  - ", "    "))
+    for note in dc.notes:
+        print(_wrap(note, "  * ", "    "))
+    if dc.needs_review:
+        print("Needs review: no criteria or rating instruction was found for this code in the regulation text.")
+
+
+def _parse_disability(token: str) -> Disability:
+    parts = token.split(":")
+    rating = int(parts[0])
+    side = parts[1] if len(parts) > 1 else None
+    extremity = parts[2] if len(parts) > 2 else None
+    return Disability(rating, token, side, extremity)
+
+
+def cmd_combine(args):
+    result = combined_rating([_parse_disability(t) for t in args.ratings])
+    for step in result.steps:
+        print(_wrap(step))
+    print(f"\nCombined rating: {result.final_rating}%")
+
+
+def cmd_theory(args):
+    cfr = default_cfr()
+    if not args.key:
+        for t in THEORIES.values():
+            print(f"{t.key:20} {t.name} (38 C.F.R. § {t.citation})")
+        return
+    t = THEORIES[args.key]
+    print(f"{t.name} — 38 C.F.R. § {t.citation}\n")
+    for i, e in enumerate(t.elements, 1):
+        print(_wrap(f"{i}. [{e.key}] {e.requirement} (§ {e.citation})"))
+        if e.evidence:
+            print(_wrap("Evidence: " + "; ".join(e.evidence), "     "))
+        if args.quote:
+            print(_wrap(cfr.quote(e.citation)[:1200], "     > "))
+    for c in t.cautions:
+        print("\n" + _wrap("Caution: " + c))
+
+
+def cmd_presumptive(args):
+    hits = find_presumptions(args.condition)
+    if not hits:
+        print("Not found on a presumptive list in the regulation text. Check the statute and the exact wording of each list.")
+    for theory, item in hits:
+        print(f"{theory.name} ({theory.key}): {item}")
+        for c in theory.cautions:
+            print(_wrap("Caution: " + c, "    "))
+
+
+def cmd_assess(args):
+    data = json.loads(Path(args.file).read_text(encoding="utf-8"))
+    evidence = {k: [Evidence(**e) for e in v] for k, v in data["evidence"].items()}
+    result = assess(data["theory"], evidence)
+    print(f"{result.theory.name}: {'all elements established' if result.met else 'not yet established'}\n")
+    for s in result.elements:
+        print(f"[{s.status}] {s.element.key} (§ {s.element.citation})")
+        print(_wrap(s.detail, "    "))
+    if args.verbose:
+        from .evidence import weigh
+        print("\nWeights:")
+        for key, items in evidence.items():
+            for e in items:
+                w = weigh(e)
+                print(f"  {key}: {e.description} — {w.weight}/100 ({'favorable' if e.favorable else 'unfavorable'})")
+                for g in w.gaps:
+                    print(_wrap(g, "      fix: "))
+
+
+def cmd_bva(args):
+    found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
+    if args.factor:
+        f = FACTORS[args.factor]
+        print(_wrap(f.question) + "\n" + "Authority: " + "; ".join(f.authority) + "\n")
+    for s in found:
+        print(_wrap(f"{s.citation}: {s.text}", "  ") + "\n")
+
+
+def cmd_build(args):
+    cfr = default_cfr()
+    codes = schedule.build(cfr)
+    print(f"Wrote {schedule.save(codes)} ({len(codes)} codes, {sum(c.needs_review for c in codes.values())} need review)")
+    print(f"Wrote {changes.save_snapshot(cfr)} ({len(cfr.sections)} sections)")
+
+
+def cmd_fetch(args):
+    target = Path(args.out)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with urllib.request.urlopen(GOVINFO_URL, timeout=60) as r:
+        target.write_bytes(r.read())
+    print(f"Downloaded {GOVINFO_URL} to {target}")
+
+
+def cmd_changes(args):
+    old = json.loads(Path(args.snapshot).read_text(encoding="utf-8"))
+    new = changes.snapshot(CFR.load(args.xml))
+    result = changes.diff(old, new)
+    if not result:
+        print("No changes to Title 38 since the snapshot.")
+        return
+    for label, items in (("Added", result.added), ("Removed", result.removed), ("Changed", result.changed)):
+        if items:
+            print(f"{label} ({len(items)}): " + ", ".join(f"§ {n}" for n in items))
+    hit = changes.affected(result, changes.watched_citations())
+    if hit:
+        print("\nAffects this app:")
+        for number, labels in hit.items():
+            print(_wrap(f"§ {number}: " + ", ".join(sorted(labels)), "  "))
+        print("\nRun `python -m vaclaims build` after replacing the XML to regenerate the derived data.")
+
+
+def main(argv=None):
+    if hasattr(signal, "SIGPIPE"):
+        signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    p = argparse.ArgumentParser(prog="vaclaims", description="VA claim development tools built on 38 C.F.R. Not legal advice.")
+    sub = p.add_subparsers(dest="command", required=True)
+
+    s = sub.add_parser("cite", help="quote a regulation, e.g. 3.310(b)")
+    s.add_argument("citation")
+    s.set_defaults(func=cmd_cite)
+
+    s = sub.add_parser("search", help="full-text search of Title 38")
+    s.add_argument("query")
+    s.add_argument("--part")
+    s.add_argument("--limit", type=int, default=10)
+    s.set_defaults(func=cmd_search)
+
+    s = sub.add_parser("dc", help="show a Part 4 diagnostic code and its rating criteria")
+    s.add_argument("code")
+    s.set_defaults(func=cmd_dc)
+
+    s = sub.add_parser("combine", help="combined rating, e.g. 50 30 10:left:leg 10:right:leg")
+    s.add_argument("ratings", nargs="+")
+    s.set_defaults(func=cmd_combine)
+
+    s = sub.add_parser("theory", help="list theories of service connection, or show one's elements")
+    s.add_argument("key", nargs="?", choices=sorted(THEORIES))
+    s.add_argument("--quote", action="store_true", help="include the regulation text for each element")
+    s.set_defaults(func=cmd_theory)
+
+    s = sub.add_parser("presumptive", help="check whether a condition is on a presumptive list")
+    s.add_argument("condition")
+    s.set_defaults(func=cmd_presumptive)
+
+    s = sub.add_parser("assess", help="weigh a claim's evidence against a theory (JSON file; see examples/)")
+    s.add_argument("file")
+    s.add_argument("-v", "--verbose", action="store_true")
+    s.set_defaults(func=cmd_assess)
+
+    s = sub.add_parser("bva", help="Board reasoning sentences by rubric factor or pattern")
+    g = s.add_mutually_exclusive_group(required=True)
+    g.add_argument("--factor", choices=sorted(FACTORS))
+    g.add_argument("--pattern")
+    s.add_argument("--limit", type=int, default=5)
+    s.set_defaults(func=cmd_bva)
+
+    s = sub.add_parser("build", help="regenerate data/derived from the Title 38 XML")
+    s.set_defaults(func=cmd_build)
+
+    s = sub.add_parser("fetch", help="download the latest Title 38 XML from govinfo")
+    s.add_argument("--out", default=str(DATA_DIR / "govinfo" / "ECFR-title38.new.xml"))
+    s.set_defaults(func=cmd_fetch)
+
+    s = sub.add_parser("changes", help="compare a Title 38 XML edition against the saved snapshot")
+    s.add_argument("xml", nargs="?", default=str(DEFAULT_XML))
+    s.add_argument("--snapshot", default=str(changes.DEFAULT_SNAPSHOT))
+    s.set_defaults(func=cmd_changes)
+
+    args = p.parse_args(argv)
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

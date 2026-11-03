@@ -1,0 +1,179 @@
+import re
+import unittest
+
+from vaclaims import bva, changes, schedule
+from vaclaims.cfr import clean, default_cfr, paragraph_paths, parse_citation
+from vaclaims.evidence import Evidence, weigh, weigh_element
+from vaclaims.ratings import Disability, combine, combine_pair, combined_rating
+from vaclaims.service_connection import THEORIES, assess, find_presumptions, listed_conditions
+
+
+class CitationTests(unittest.TestCase):
+    def setUp(self):
+        self.cfr = default_cfr()
+
+    def test_parse_citation_forms(self):
+        for text in ("3.310(b)", "§ 3.310(b)", "38 CFR 3.310(b)", "38 C.F.R. § 3.310(b)"):
+            self.assertEqual(parse_citation(text), ("3.310", ["b"]))
+
+    def test_quote_narrows_to_nested_paragraph(self):
+        text = self.cfr.quote("3.159(c)(4)(i)")
+        self.assertTrue(text.startswith("(4) Providing medical examinations"))
+        self.assertIn("(C) Indicates that the claimed disability", text)
+        self.assertNotIn("(ii) Paragraph (4)(i)(C)", text)
+
+    def test_authority_notes_do_not_hide_paragraph_labels(self):
+        paths = paragraph_paths(self.cfr.get("3.310").paragraphs)
+        self.assertIn(["c"], paths)
+
+    def test_missing_section_raises(self):
+        with self.assertRaises(KeyError):
+            self.cfr.get("3.99999")
+
+    def test_search_reaches_rating_tables(self):
+        self.assertIn("4.87", [s.number for s, _ in self.cfr.search("tinnitus", part=4)])
+
+
+class CombinedRatingTests(unittest.TestCase):
+    def test_formula_matches_every_cell_of_table_one(self):
+        table = re.findall(r"<TABLE.*?</TABLE>", default_cfr().get("4.25").raw, re.S)[0]
+        rows = [[clean(c) for c in re.findall(r"<T[DH][^>]*>(.*?)</T[DH]>", r, re.S)] for r in re.findall(r"<TR>(.*?)</TR>", table, re.S)]
+        columns = [int(c) for c in rows[0][1:]]
+        checked = 0
+        for row in rows[1:]:
+            if not row or not row[0].isdigit():
+                continue
+            for column, value in zip(columns, row[1:]):
+                if value.isdigit():
+                    self.assertEqual(combine_pair(int(row[0]), column), int(value), (row[0], column))
+                    checked += 1
+        self.assertGreater(checked, 600)
+
+    def test_regulation_examples(self):
+        self.assertEqual(combine([50, 30]), 70)  # § 4.25(a)
+        self.assertEqual(combine([40, 20]), 50)  # § 4.25(a)
+        self.assertEqual(combine([60, 30]), 70)  # 72 → 70
+
+    def test_bilateral_factor_example(self):
+        result = combined_rating([Disability(60), Disability(20), Disability(10, side="left", extremity="leg"),
+                                  Disability(10, side="right", extremity="leg")])
+        self.assertEqual(result.order_of_severity, [60, 21, 20])  # § 4.26 worked example
+        self.assertEqual(result.combined_value, 74)
+        self.assertEqual(result.final_rating, 70)
+
+    def test_bilateral_requires_both_sides_compensable(self):
+        result = combined_rating([Disability(10, side="left", extremity="arm"), Disability(0, side="right", extremity="arm")])
+        self.assertIsNone(result.bilateral_value)
+
+    def test_rejects_non_schedular_values(self):
+        with self.assertRaises(ValueError):
+            Disability(15)
+
+
+class ScheduleTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.codes = schedule.build()
+
+    def test_known_codes(self):
+        knee = self.codes["5260"]
+        self.assertEqual(knee.possible_ratings, [30, 20, 10, 0])
+        self.assertEqual(self.codes["6260"].possible_ratings, [10])
+        self.assertEqual(self.codes["5201"].criteria[0].ratings, {"Major": 40, "Minor": 30})
+
+    def test_shared_formulas(self):
+        self.assertIn("General Rating Formula for Mental Disorders", self.codes["9411"].formulas)
+        self.assertEqual(self.codes["9411"].possible_ratings, [100, 70, 50, 30, 10, 0])
+        self.assertTrue(self.codes["5237"].formulas[0].startswith("General Rating Formula for Diseases and Injuries of the Spine"))
+        self.assertEqual(len(self.codes["5243"].formulas), 2)
+        self.assertTrue(self.codes["6000"].formulas[0].startswith("General Rating Formula for Diseases of the Eye"))
+        self.assertTrue(self.codes["7005"].formulas[0].upper().startswith("GENERAL RATING FORMULA FOR DISEASES OF THE HEART"))
+
+    def test_nerve_codes_point_to_paralysis_scale(self):
+        self.assertEqual(self.codes["8520"].full_title, "Sciatic nerve, paralysis of")
+        self.assertEqual(self.codes["8620"].refers_to, ["8520"])
+        self.assertEqual(self.codes["8720"].refers_to, ["8520"])
+
+    def test_lists_of_alternatives_are_not_ranges(self):
+        self.assertEqual(self.codes["5257"].instructions, [])
+
+    def test_hearing_loss_is_flagged_as_image_only(self):
+        self.assertIn("images", " ".join(self.codes["6100"].notes))
+
+    def test_saved_json_round_trips(self):
+        loaded = schedule.load()
+        self.assertEqual(set(loaded), set(self.codes))
+        self.assertEqual(loaded["5260"].possible_ratings, self.codes["5260"].possible_ratings)
+
+
+class ServiceConnectionTests(unittest.TestCase):
+    def test_every_citation_exists(self):
+        cfr = default_cfr()
+        for theory in THEORIES.values():
+            for citation in (theory.citation, *theory.list_citations, *(e.citation for e in theory.elements)):
+                self.assertTrue(cfr.exists(citation), f"{theory.key}: {citation}")
+
+    def test_presumptive_lists(self):
+        self.assertIn("Prostate cancer", listed_conditions("3.309(e)"))
+        self.assertEqual(len(listed_conditions("3.309(f)")), 8)
+        self.assertEqual([t.key for t, _ in find_presumptions("asthma")], ["particulate_matter"])
+
+    def test_assess_reports_gaps(self):
+        result = assess("direct", {})
+        self.assertFalse(result.met)
+        self.assertEqual({s.status for s in result.elements}, {"no evidence"})
+
+    def test_assess_rejects_unknown_elements(self):
+        with self.assertRaises(KeyError):
+            assess("direct", {"stressor": []})
+
+
+class EvidenceTests(unittest.TestCase):
+    strong = {"competence": "strong", "factual_accuracy": "strong", "rationale": "strong", "certainty": "strong", "consistency": "strong"}
+
+    def test_incompetent_evidence_has_no_weight(self):
+        self.assertEqual(weigh(Evidence("lay diagnosis", "lay_statement", True, {"competence": "absent"})).weight, 0)
+
+    def test_inaccurate_premise_has_no_weight(self):
+        self.assertEqual(weigh(Evidence("opinion", "medical_opinion", True, {"factual_accuracy": "absent"})).weight, 0)
+
+    def test_approximate_balance_favors_veteran(self):
+        result = weigh_element([Evidence("pos", "medical_opinion", True, self.strong), Evidence("neg", "medical_opinion", False, self.strong)])
+        self.assertEqual(result.outcome, "established")
+        self.assertIn("3.102", result.explanation)
+
+    def test_persuasive_unfavorable_evidence_defeats_element(self):
+        weak = {**self.strong, "rationale": "weak", "certainty": "weak"}
+        result = weigh_element([Evidence("pos", "medical_opinion", True, weak), Evidence("neg", "medical_opinion", False, self.strong)])
+        self.assertEqual(result.outcome, "not established")
+
+    def test_unrated_factors_are_reported(self):
+        self.assertTrue(weigh(Evidence("opinion", "medical_opinion", True)).gaps)
+
+
+class CorpusTests(unittest.TestCase):
+    def test_both_corpus_formats_load(self):
+        self.assertEqual(len(bva.load()), 75)
+        self.assertGreater(len(bva.sentences("ReasoningSentence")), 900)
+
+    def test_factor_examples(self):
+        for factor in bva.FACTOR_PATTERNS:
+            self.assertTrue(bva.factor_examples(factor, 1), factor)
+
+
+class ChangeTrackingTests(unittest.TestCase):
+    def test_detects_amended_section_and_affected_features(self):
+        old = changes.snapshot(default_cfr())
+        new = {"sections": dict(old["sections"])}
+        new["sections"]["3.310"] = {**new["sections"]["3.310"], "sha256": "different"}
+        del new["sections"]["4.26"]
+        result = changes.diff(old, new)
+        self.assertEqual(result.changed, ["3.310"])
+        self.assertEqual(result.removed, ["4.26"])
+        hit = changes.affected(result, changes.watched_citations())
+        self.assertIn("secondary.causation_or_aggravation", hit["3.310"])
+        self.assertIn("ratings.bilateral", hit["4.26"])
+
+
+if __name__ == "__main__":
+    unittest.main()

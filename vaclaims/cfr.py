@@ -19,7 +19,8 @@ _CITATION_RE = re.compile(
     r"^\s*(?:38\s*C\.?\s*F\.?\s*R\.?\s*)?(?:§+\s*)?(\d+\.\d+[a-z]?)\s*((?:\([a-zA-Z0-9]+\))*)\s*$", re.I
 )
 _ROMAN = {"i": 1, "ii": 2, "iii": 3, "iv": 4, "v": 5, "vi": 6, "vii": 7, "viii": 8, "ix": 9, "x": 10,
-          "xi": 11, "xii": 12, "xiii": 13, "xiv": 14, "xv": 15, "xvi": 16, "xvii": 17, "xviii": 18, "xix": 19, "xx": 20}
+          "xi": 11, "xii": 12, "xiii": 13, "xiv": 14, "xv": 15, "xvi": 16, "xvii": 17, "xviii": 18, "xix": 19, "xx": 20,
+          "xxi": 21, "xxii": 22, "xxiii": 23, "xxiv": 24, "xxv": 25, "xxvi": 26, "xxvii": 27, "xxviii": 28, "xxix": 29, "xxx": 30}
 _LEAD_RE = re.compile(r"^\(([a-zA-Z0-9]+)\)")
 _CHAIN_RE = re.compile(r"^[^()]{0,160}?(?:—|[.:]\s)\s*\(([a-zA-Z0-9]+)\)")
 _AUTHORITY_RE = re.compile(r"^(\((?:Authority|Approved)[^()]*(?:\([^()]*\)[^()]*)*\))\s*(.*)$", re.S)
@@ -51,6 +52,17 @@ class Section:
     def text(self) -> str:
         return "\n".join(self.paragraphs)
 
+    @property
+    def table_rows(self) -> list[str]:
+        """Each table row as one line, cells separated by " | " (rating schedules, Table I, etc.)."""
+        rows = []
+        for row in re.findall(r"<TR>(.*?)</TR>", self.raw, re.S):
+            cells = [clean(re.sub(r"<sup>.*?</sup>", "", c, flags=re.S)) for c in re.findall(r"<T[DH][^>]*>(.*?)</T[DH]>", row, re.S)]
+            cells = [c for c in cells if c]
+            if cells:
+                rows.append(" | ".join(cells))
+        return rows
+
     def paragraph(self, designators: list[str]) -> list[str]:
         """Paragraphs under a designator path such as ['a', '1'], including their subparagraphs."""
         paths = paragraph_paths(self.paragraphs)
@@ -74,12 +86,14 @@ def _kind(label: str, path: list[tuple[str, str]]) -> str:
     if label.isupper():
         return "upper"
     kinds = {k: v for v, k in path}
+    if label in _ROMAN and len(label) > 1:
+        return "roman"
     if label in _ROMAN:
         if "roman" in kinds and _ROMAN.get(kinds["roman"], 0) + 1 == _ROMAN[label]:
             return "roman"
         if label == "i" and path and path[-1][1] in ("num", "upper"):
             return "roman"
-    if "letter" in kinds and len(label) == 1 and ord(label) == ord(kinds["letter"]) + 1:
+    if "letter" in kinds and len(label) == 1 and len(kinds["letter"]) == 1 and ord(label) == ord(kinds["letter"]) + 1:
         return "letter"
     if label in _ROMAN and path and path[-1][1] != "letter" and "roman" in kinds:
         return "roman"
@@ -147,12 +161,13 @@ class CFR:
         for s in self.sections.values():
             if part is not None and s.part != str(part):
                 continue
-            haystack = (s.heading + " " + s.text).lower()
+            body = s.text + "\n" + "\n".join(s.table_rows)
+            haystack = (s.heading + " " + body).lower()
             if all(t in haystack for t in terms):
                 score = sum(haystack.count(t) for t in terms) + 20 * sum(t in s.heading.lower() for t in terms)
-                hits.append((score, s))
+                hits.append((score, s, body))
         hits.sort(key=lambda h: (-h[0], section_sort_key(h[1].number)))
-        return [(s, _snippet(s.text, terms[0])) for _, s in hits[:limit]]
+        return [(s, _snippet(body, terms[0])) for _, s, body in hits[:limit]]
 
 
 def _parse_section(number: str, body: str) -> Section:

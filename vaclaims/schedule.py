@@ -67,7 +67,9 @@ class DiagnosticCode:
 
     @property
     def full_title(self) -> str:
-        return f"{self.group}, {self.title[0].lower()}{self.title[1:]}" if self.group else self.title
+        """Prefix the group heading only where the title is a fragment of it, e.g. "Sciatic nerve, paralysis of"."""
+        fragment = self.title.startswith(("Paralysis", "Neuritis", "Neuralgia", "Malignant", "Benign")) or self.title.endswith(" of")
+        return f"{self.group}, {self.title[0].lower()}{self.title[1:]}" if self.group and fragment else self.title
 
     @property
     def possible_ratings(self) -> list[int]:
@@ -113,6 +115,15 @@ _INSTRUCTION_ANYWHERE_RE = re.compile(r"\b(?:Evaluate|Rate|Rated)\b")
 _TITLE_INSTRUCTION_RE = re.compile(r"^(.*?)[:.]\s+((?:Evaluate|Rate|Rated|Assign)\b.*)$", re.S)
 _FORMULA_HEAD_RE = re.compile(r"^(?:General\s+)?(?:Rating\s+)?Formula\b", re.I)
 _INSTRUCTION_RE = re.compile(r"^(?:Evaluate|Rate|Rated|Assign|Separately evaluate|Alternatively)\b", re.I)
+
+
+def codes_in_ranges(text: str) -> set[str]:
+    """Only the codes inside explicit spans like "5013 through 5024", not lists of alternatives like "5256, 5257"."""
+    out: set[str] = set()
+    for m in _CODE_LIST_RE.finditer(text):
+        for a, b in re.findall(r"(\d{4})\s*(?:-|–|through|to)\s*(\d{4})", m.group(1)):
+            out.update(str(c) for c in range(int(a), int(b) + 1))
+    return out
 
 
 def codes_in(text: str) -> set[str]:
@@ -186,14 +197,14 @@ def parse_section(section) -> tuple[list[DiagnosticCode], list[_Formula]]:
             if text.lower().startswith("note"):
                 if isinstance(current, DiagnosticCode) and not text.lower().startswith("note to"):
                     current.notes.append(text)
-                if len(codes_in(text)) > 1:
+                if codes_in_ranges(text):
                     range_notes.append(text)
                 continue
             if isinstance(current, DiagnosticCode) and not has_value and (
                 _INSTRUCTION_RE.match(text) or (not current.criteria and _INSTRUCTION_ANYWHERE_RE.search(text[:60]))
             ):
                 current.instructions.append(text)
-                if len(codes_in(text)) > 1:
+                if codes_in_ranges(text):
                     range_instructions.append(text)
                 if "General Rating Formula" in text:
                     current.formulas.append(_formula_named(text, formulas))
@@ -217,9 +228,9 @@ def parse_section(section) -> tuple[list[DiagnosticCode], list[_Formula]]:
     for code in codes:
         # A criterion such as "Rate the vascular conditions under Codes 8007 through 8009" covers its whole range.
         for crit in code.criteria:
-            for other in codes_in(crit.text) - {code.code}:
+            for other in codes_in_ranges(crit.text) - {code.code}:
                 target = by_code.get(other)
-                if target and not target.criteria and code.code in codes_in(crit.text):
+                if target and not target.criteria and code.code in codes_in_ranges(crit.text):
                     target.criteria = list(code.criteria)
                     target.instructions.append(f"Rated with DC {code.code}: {crit.text}")
     for code in codes:
@@ -227,8 +238,8 @@ def parse_section(section) -> tuple[list[DiagnosticCode], list[_Formula]]:
             if code.code in f.codes and f.name not in code.formulas:
                 code.formulas.append(f.name)
         code.formulas = [f for f in dict.fromkeys(code.formulas) if f]
-        code.notes.extend(n for n in range_notes if code.code in codes_in(n) and n not in code.notes)
-        code.instructions.extend(t for t in range_instructions if code.code in codes_in(t) and t not in code.instructions)
+        code.notes.extend(n for n in range_notes if code.code in codes_in_ranges(n) and n not in code.notes)
+        code.instructions.extend(t for t in range_instructions if code.code in codes_in_ranges(t) and t not in code.instructions)
         default = SECTION_DEFAULT_FORMULA.get(section.number)
         if default and int(code.code) in default[1] and not code.criteria and not code.instructions and not code.formulas:
             code.formulas.append(next(f.name for f in formulas if f.name.upper().startswith(default[0])))
@@ -302,6 +313,12 @@ def build(cfr: CFR | None = None) -> dict[str, DiagnosticCode]:
                 dc.notes.append(IMAGE_ONLY[section.number])
             codes.setdefault(dc.code, dc)
     _link_nerve_codes(codes)
+    if "6100" not in codes:
+        codes["6100"] = DiagnosticCode(
+            "6100", "Hearing impairment", "4.85", "Numeric tables VI, VIa, and VII",
+            instructions=[cfr.quote("4.85(b)"), cfr.quote("4.85(e)"), cfr.quote("4.85(f)"), "See also § 4.86 (exceptional patterns of hearing impairment)."],
+            notes=[IMAGE_ONLY["4.85"] + " The images are in data/govinfo/ECFR-title38-graphics.zip."],
+        )
     for dc in codes.values():
         pointers = dc.refers_to or dc.instructions or any(re.search(r"\b(?:Evaluate|Rate|rate|evaluate)\b", n) for n in dc.notes)
         dc.needs_review = not dc.criteria and not pointers and "[Removed]" not in dc.title
