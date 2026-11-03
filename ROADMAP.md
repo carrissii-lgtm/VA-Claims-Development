@@ -1,20 +1,107 @@
 # Roadmap
 
-Built so far: see the module table in README.md. Remaining items from the end-to-end claim review, most beneficial
-first. Each must cite the Title 38 paragraph it applies, with a test that the citation resolves.
+Built so far: see the module table in README.md. Below is the end-to-end review of a claim, from the first
+document upload to submission and beyond, with what is still missing. Every item must cite the Title 38 paragraph
+it applies (all paragraphs named here resolve in `data/govinfo/ECFR-title38.xml`), with a test that it does.
+Case law is not in the data; items that rely on it say "case law, verify" and must be checked (for example with a
+CourtListener connector) before they ship.
 
-1. ~~**Deadlines and effective dates.**~~ Done: `vaclaims/deadlines.py`. Intent to File holds the effective date for one year (§ 3.155(b)); a claim
-   filed within a year of discharge dates to the day after separation (§ 3.400(b)(2)); one-year review windows,
-   90-day Board evidence window, and the court deadline (statute). Optional export to Google Calendar.
-2. **Condition discovery from service history.** From where and when the veteran served, list the presumptive
+## Priority order for the next sessions
+
+1. ~~**Deadlines and effective dates.**~~ Done: `vaclaims/deadlines.py`.
+2. **Document intake and weighing** (stage A below). Every other step depends on knowing what evidence exists.
+3. **Condition discovery from service history** (B1).
+4. **Evidence inventory and records requests** (C1, C2).
+5. **Filing package builder** (D1-D3).
+6. **Separate ratings without pyramiding** (F2) and **rating protection** (G2).
+7. **C&P exam adequacy review** (E2) and **failure-to-report warning** (E1).
+8. **Decision-letter AI mode** (F1).
+9. **Fill-ins** (section H), as data becomes available.
+
+## A. Upload and intake: classify each document and weigh it
+
+When a veteran uploads a document, identify its type, extract what it shows, attach it to the claim elements it
+bears on, and give it starting rubric ratings, with the reason for each.
+
+| Document | What it establishes | How to weigh it | Authority |
+| --- | --- | --- | --- |
+| DD-214 / service records | Service dates, character of discharge, locations, decorations (combat) | Official record; high on service and dates; combat decorations trigger the relaxed in-service standard | § 3.203; § 3.304(d) |
+| Service treatment records | In-service injury, disease, complaints | Made at the time, so strong on timing; silence is not proof nothing happened | § 3.303(a); absence of records: case law, verify |
+| Personnel records | Duties, locations, behavior changes | Strong for exposure and stressors; in personal-assault PTSD, markers such as transfer requests or performance changes count | § 3.304(f)(5) |
+| VA and private treatment records | Current diagnosis, symptoms, course | Strong on diagnosis and severity; weight depends on detail and timing | § 3.159(c)(1)-(2); § 4.2 |
+| VA examination (C&P) | Diagnosis, severity, VA's nexus opinion | Run the nexus review in reverse: rationale, accurate history, lay evidence considered, flare-ups and joint testing | § 4.2; § 4.40; § 4.45; § 4.59; adequacy: case law, verify |
+| Private medical opinion (nexus letter) | Link to service | Existing `nexus review` | § 3.159(a)(1) |
+| Disability Benefits Questionnaire filled out by a private provider | Severity on VA's own criteria | Compare its findings against the diagnostic code's criteria (`vaclaims/schedule.py`) to show which rating level it supports | Part 4 diagnostic code |
+| Lay and buddy statements | Events, symptoms, onset, changes | Existing `statement review` and `weigh_statement` | § 3.159(a)(2); § 3.200(b) |
+| Medical literature | General causal link | Weak alone; stronger when a clinician applies it to the veteran's facts | case law, verify |
+| VA decision letter / rating code sheet | What was decided, favorable findings, current ratings | Existing `read-letter`; also check VA's combined rating and effective date against `ratings.py` and `deadlines.py` | § 3.103(f); § 3.104(c) |
+| VA notice letters (duty to notify, records not obtained) | What VA still needs; records VA could not get | Turn into to-do items with response dates | § 3.159(b)(1); § 3.159(e)(1) |
+
+Build notes:
+- Inputs are PDFs and images. Text PDFs can be read with a PDF library; scanned records need OCR or the optional
+  Claude reader (vision and document input), which would also handle classification. Keep a no-AI path for text
+  documents.
+- Uploaded documents are real veterans' records: they belong in `private/` and must never be committed.
+- Record where each fact came from (document and page), so every finding can be traced back for the reviewer.
+
+## B. Before filing
+
+1. **Condition discovery from service history.** From where and when the veteran served, list the presumptive
    conditions that apply: herbicide locations (§ 3.307(a)(6)), Camp Lejeune (§ 3.307(a)(7)), burn-pit locations
-   (§ 3.320(a)(5)), Southwest Asia (§ 3.317(e)), radiation (§ 3.309(d)).
-3. **Evidence inventory and records requests.** Per claim element, what is in hand and what is missing, and which
-   records VA must help obtain (§ 3.159(c)).
-4. **Separate ratings without pyramiding.** Flag symptoms that can be rated separately (§ 4.14) and the amputation
-   rule (§ 4.68).
-5. **Rating protection.** Proposed reductions (§ 3.105(e)), and the 10-year (§ 3.957) and 20-year (§ 3.951)
+   (§ 3.320(a)(5)), Southwest Asia (§ 3.317(e)), radiation (§ 3.309(d)). Also suggest secondary conditions only
+   where the Board corpus or a clinician supports them; never as medical advice.
+2. **Intent to File reminder.** Already in `deadlines`; add a prompt to file one first when evidence is not ready
+   (§ 3.155(b)).
+
+## C. Evidence development
+
+1. **Evidence inventory.** For each element of each claimed condition, show what is in hand (from stage A), its
+   weight, and what is missing, using `service_connection.assess`.
+2. **Records requests.** List the records VA must help obtain (§ 3.159(c)(1)-(3)) and the authorization the
+   veteran signs for private records, with follow-up dates; flag VA's notice that records could not be obtained
+   (§ 3.159(e)(1)).
+3. **PTSD personal-assault markers.** A checklist of the alternative evidence § 3.304(f)(5) accepts.
+
+## D. Filing package
+
+1. **Package builder.** One folder per claim: the claim form worksheet (conditions, theory, diagnostic code for
+   each), evidence index with page references, nexus letters, statements, and a cover memo, in a sensible order.
+2. **Form selection.** Which VA forms the claim needs (claim, Intent to File, records authorization, TDIU,
+   aid and attendance, PTSD stressor statement); form numbers and versions to be confirmed on va.gov and added to
+   `data/forms/` as fillable PDFs.
+3. **Pre-submission check.** Before filing: every element has evidence, every statement is certified (§ 3.200(b)),
+   every nexus letter passes review, no `[DOCTOR: ...]`/`[WRITER: ...]` items remain, and deadlines are met.
+
+## E. The C&P exam
+
+1. **Failure to report.** Warn that missing an exam without good cause can lead to denial or reduction (§ 3.655),
+   and how to reschedule.
+2. **Exam adequacy review.** Apply the nexus-letter checks to the VA examiner's report, plus Part 4 requirements:
+   pain on motion and repeated use (§§ 4.40, 4.45, 4.59), flare-ups (case law, verify), and whether the exam
+   considered lay statements. Feeds the `inadequate_exam` problem in the review chooser.
+
+## F. After the decision
+
+1. **Decision-letter AI mode.** Optional Claude reader for letters the pattern matcher misses.
+2. **Separate ratings without pyramiding.** Flag symptoms that can be rated separately (§ 4.14), the amputation
+   rule (§ 4.68), and when the higher of two ratings applies (§ 4.7).
+3. **Rating check.** Recompute VA's combined rating and effective date from the code sheet and flag differences.
+
+## G. After a grant
+
+1. **Increased ratings.** Watch for worsening; effective dates for increases (§ 3.400(o)(2)).
+2. **Rating protection.** Proposed reductions (§ 3.105(e)), and the 10-year (§ 3.957) and 20-year (§ 3.951)
    protections.
-6. **Decision-letter reader, AI mode.** An optional Claude-based reader (like `nexus draft --ai`) for letters the
-   pattern matcher misses.
-7. **Back pay in dollars.** Needs VA's yearly compensation-rate tables, which are not in Title 38.
+
+## H. Fill-ins: data the toolkit still lacks
+
+| Gap | What is needed | Source |
+| --- | --- | --- |
+| Hearing-loss tables (DC 6100) | Tables VI, VIa, VII as data, then compute ratings from audiograms | Transcribe from `data/govinfo/ECFR-title38-graphics.zip` and test against the published images |
+| 16 diagnostic codes marked `needs_review` | Read each code's text and add its rating rule | `data/derived/diagnostic_codes.json` |
+| Fillable VA forms | The original fillable PDFs (the uploaded ones are flattened) | va.gov forms pages |
+| Compensation rate tables | Yearly dollar rates, for back pay estimates | VA's published rates, updated each December |
+| Statute text | 38 U.S.C. (for example §§ 1116, 1154, 5103A, 7266) so statute citations can be verified like regulations | govinfo U.S. Code bulk data |
+| Case law verification | Check every case citation in `evidence.py`, `nexus.py`, `statements.py`, and `cp_prep.py` | CourtListener or another legal database |
+| M21-1 manual | VA's internal procedures manual, which raters follow day to day | VA Knowledge Management portal (not binding law; label as guidance) |
+| Larger Board corpus | More decisions, including grants and denials across conditions, to tune the rubric weights | Board decision search |
