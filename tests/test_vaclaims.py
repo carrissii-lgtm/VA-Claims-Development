@@ -4,7 +4,7 @@ from datetime import date
 
 from pathlib import Path
 
-from vaclaims import bva, changes, letter, nexus, review_options, schedule
+from vaclaims import bva, changes, cp_prep, letter, nexus, review_options, schedule
 from vaclaims.cfr import clean, default_cfr, paragraph_paths, parse_citation
 from vaclaims.evidence import Evidence, weigh, weigh_element
 from vaclaims.ratings import Disability, combine, combine_pair, combined_rating
@@ -332,6 +332,34 @@ class ReviewOptionTests(unittest.TestCase):
     def test_point_in_time_law_starts_in_2017(self):
         with self.assertRaises(ValueError):
             review_options.law_at("3.310", date(2010, 1, 1))
+
+
+class PrepTests(unittest.TestCase):
+    def test_rule_sections_exist(self):
+        cfr = default_cfr()
+        for numbers in (*cp_prep.RULES_BY_SECTION.values(), cp_prep.GENERAL_RULES):
+            for number in numbers:
+                self.assertTrue(cfr.exists(number), number)
+
+    def test_knee_sheet(self):
+        sheet = cp_prep.prep_sheet("5260")
+        self.assertEqual([r for r, _ in sheet.tiers], [30, 20, 10, 0])
+        self.assertIn("Flexion, measured in degrees with a goniometer", sheet.measures)
+        self.assertIn("4.59", [n for n, _, _ in sheet.rules])
+        self.assertIn("flare-ups", " ".join(sheet.prep))
+
+    def test_mental_and_skin_sheets(self):
+        self.assertIn("4.126", [n for n, _, _ in cp_prep.prep_sheet("9411").rules])
+        self.assertIn("Percent of the entire body and of exposed areas affected", cp_prep.prep_sheet("7806").measures)
+
+    def test_code_without_criteria_explains_how_it_is_rated(self):
+        text = cp_prep.markdown(cp_prep.prep_sheet("8620"))
+        self.assertIn("How it is rated", text)
+        self.assertIn("DC 8520", text)
+
+    def test_unknown_code(self):
+        with self.assertRaises(KeyError):
+            cp_prep.prep_sheet("0000")
 
 
 if __name__ == "__main__":

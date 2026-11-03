@@ -18,6 +18,7 @@ especially case law, before relying on it in a filing.
 | Nexus letters | `vaclaims/nexus.py` | A printable checklist for the clinician, tailored to the theory (ready-made in `examples/nexus_checklists/`), and a review of a draft letter that flags hedging, a missing standard or rationale, unanswered causation/aggravation, and more |
 | Letter drafts | `vaclaims/letter.py` | A draft nexus letter built from the veteran's intake for the clinician to edit and sign only if they agree; medical judgment, findings, and literature are left as `[DOCTOR: ...]` items. Optional Claude polish (`--ai`) |
 | Review options and CUE | `vaclaims/review_options.py` | After a decision: ranks Supplemental Claim, Higher-Level Review, and the three Board dockets by what went wrong, with forms, deadlines, and effective-date effects; screens alleged clear and unmistakable error against § 3.105(a) and § 20.1403; quotes the law as it read on the decision date |
+| C&P exam prep | `vaclaims/cp_prep.py` | For any diagnostic code: what each rating level requires, what the examiner must record (range of motion, METs, PFTs, episode counts…), the Part 4 exam rules that apply, and a checklist for the veteran |
 | Board examples | `vaclaims/bva.py` | 937 Board reasoning sentences from 75 decisions, searchable by rubric factor |
 | Change tracking | `vaclaims/changes.py` | Snapshot of every section; reports which sections changed in a new edition and which features depend on them |
 
@@ -38,6 +39,7 @@ python -m vaclaims nexus checklist secondary --out checklist.md   # checklist to
 python -m vaclaims nexus draft examples/nexus_intake_secondary.json --out draft.txt   # draft a letter for the doctor
 python -m vaclaims nexus draft examples/nexus_intake_secondary.json --ai   # same, polished by Claude
 python -m vaclaims nexus review examples/nexus_letter_draft.txt --theory secondary   # flag gaps in a draft
+python -m vaclaims prep 5260 --out prep.md          # C&P exam prep sheet for a diagnostic code
 python -m vaclaims options --notice-date 2026-03-01 --problem weak_medical_opinion   # best review option after a denial
 python -m vaclaims cue "rated under the wrong code" --final --outcome-changes --undebatable   # CUE screen
 python -m vaclaims cite 3.310 --as-of 2019-06-01    # the law as it read on a past date

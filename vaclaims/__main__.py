@@ -223,6 +223,20 @@ def cmd_cue(args):
     print("\n" + _wrap("How to file: " + result.filing))
 
 
+def cmd_prep(args):
+    from .cp_prep import markdown, prep_sheet
+
+    try:
+        text = markdown(prep_sheet(args.code))
+    except KeyError as e:
+        sys.exit(str(e).strip("'\""))
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+        print(f"Wrote {args.out}")
+    else:
+        print(text)
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -319,6 +333,11 @@ def main(argv=None):
     n.add_argument("file")
     n.add_argument("--theory", choices=nexus.ALL, required=True)
     n.set_defaults(func=cmd_nexus_review)
+
+    s = sub.add_parser("prep", help="C&P exam prep sheet for a diagnostic code")
+    s.add_argument("code")
+    s.add_argument("--out", help="write Markdown to this file")
+    s.set_defaults(func=cmd_prep)
 
     s = sub.add_parser("options", help="after a decision: which review option fits what went wrong")
     s.add_argument("--decision", choices=["initial", "supplemental", "higher_level_review", "board", "court"], default="initial")
