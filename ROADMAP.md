@@ -9,14 +9,22 @@ CourtListener connector) before they ship.
 ## Priority order for the next sessions
 
 1. ~~**Deadlines and effective dates.**~~ Done: `vaclaims/deadlines.py`.
-2. **Document intake and weighing** (stage A below). Every other step depends on knowing what evidence exists.
-3. ~~**Condition discovery from service history** (B1).~~ Done: `vaclaims/discovery.py`.
-4. **Evidence inventory and records requests** (C1, C2).
-5. **Filing package builder** (D1-D3).
-6. **Separate ratings without pyramiding** (F2) and **rating protection** (G2).
-7. **C&P exam adequacy review** (E2) and **failure-to-report warning** (E1).
-8. **Decision-letter AI mode** (F1).
-9. **Fill-ins** (section H), as data becomes available.
+2. ~~**Rebuttal memo** (stage F4), with the **C&P exam adequacy review** (E2) it builds on.~~ Done:
+   `vaclaims/rebuttal.py`, `vaclaims/exam_review.py`.
+3. ~~**Document intake and weighing** (stage A below).~~ Done for text documents: `vaclaims/intake.py`. Still to
+   do: PDF and scanned-image input (text extraction, OCR, or the optional Claude reader) and page-level source tracing.
+4. ~~**Condition discovery from service history** (B1).~~ Done: `vaclaims/discovery.py`.
+5. ~~**Evidence inventory and records requests** (C1, C2, C3).~~ Done: `vaclaims/inventory.py`.
+6. ~~**Filing package builder** (D1-D3).~~ Done: `vaclaims/package.py` (form numbers to confirm on va.gov).
+7. ~~**Separate ratings without pyramiding** (F2) and **rating protection** (G2).~~ Done: `vaclaims/protection.py`
+   (double-counting under a shared formula and the amputation limit; symptom-level overlap still needs review by hand).
+8. ~~**Failure-to-report warning** (E1).~~ Done: every C&P prep sheet (`vaclaims/cp_prep.py`).
+9. ~~**Decision-letter AI mode** (F1).~~ Done: `read-letter --ai`; findings and reasons the model returns are kept
+   only if they appear in the letter.
+10. **Fill-ins** (section H), as data becomes available.
+12. ~~**Interactive rebuttal session**~~ Done: `vaclaims/rebuttal_session.py` (chat-ready tools; points confirmed with
+    the user before they enter the memo).
+11. ~~**Citation list**~~ Done: `vaclaims/citations.py` (`python -m vaclaims citations`).
 
 ## A. Upload and intake: classify each document and weigh it
 
@@ -87,6 +95,20 @@ Build notes:
    rule (§ 4.68), and when the higher of two ratings applies (§ 4.7).
 3. **Rating check.** Recompute VA's combined rating and effective date from the code sheet and flag differences.
 
+4. **Rebuttal memo.** Answers a negative VA exam opinion or denial point by point: what VA said, why it is wrong,
+   the Title 38 paragraph and verified case (CASE_LAW.md), and the evidence that shows it. Then the favorable
+   findings that bind VA (§ 3.104(c)), noting that a conceded element, such as a conceded in-service event, need not
+   be proven again and a nexus letter can treat it as established; benefit of the doubt (§ 3.102); the relief
+   requested; certification (§ 3.200(b)); and an enclosed-evidence list. Formatted for the chosen lane: Supplemental
+   Claim attachment, Higher-Level Review informal-conference talking points, or Board submission.
+   - **Evidence VA overlooked.** When the decision calls the service records silent but they show treatment,
+     surgeries, or diagnoses, cite each document and page for a Higher-Level Review (§ 3.2601(f), (h), (i)); if the
+     records were never obtained, that is a duty-to-assist error (§ 3.159(c)(2); § 3.2601(g)).
+   - **Exam owed.** Whether VA owed an exam or opinion (§ 3.159(c)(4)(i)) when the file had a conceded event plus
+     persistent or recurrent symptoms.
+   - **Surgical residuals.** When a denial cites no diagnosis, check residuals of in-service surgery, including scars
+     (§ 4.118, DCs 7800-7805), as current disabilities.
+
 ## G. After a grant
 
 1. **Increased ratings.** Watch for worsening; effective dates for increases (§ 3.400(o)(2)).
@@ -97,7 +119,7 @@ Build notes:
 
 | Gap | What is needed | Source |
 | --- | --- | --- |
-| Hearing-loss tables (DC 6100) | Tables VI, VIa, VII as data, then compute ratings from audiograms | Transcribe from `data/govinfo/ECFR-title38-graphics.zip` and test against the published images |
+| ~~Hearing-loss tables (DC 6100)~~ | Done: `vaclaims/hearing.py`, transcribed from the eCFR images | `data/govinfo/ECFR-title38-graphics.zip` |
 | 16 diagnostic codes marked `needs_review` | Read each code's text and add its rating rule | `data/derived/diagnostic_codes.json` |
 | Fillable VA forms | The original fillable PDFs (the uploaded ones are flattened) | va.gov forms pages |
 | Compensation rate tables | Yearly dollar rates, for back pay estimates | VA's published rates, updated each December |

@@ -24,6 +24,15 @@ especially case law, before relying on it in a filing.
 | Special ratings | `vaclaims/special_ratings.py` | Screens for TDIU (§ 4.16), temporary 100% (§§ 4.29, 4.30), extraschedular referral (§ 3.321(b)), and special monthly compensation (§§ 3.350, 3.352) |
 | Deadlines | `vaclaims/deadlines.py` | Every dated deadline (Intent to File, one year from separation, review windows, Board evidence window) and an estimated effective date (§§ 3.155, 3.400), with a calendar file for Google Calendar |
 | Condition discovery | `vaclaims/discovery.py` | From service locations and dates, the presumptive exposures that apply (Vietnam, Korean DMZ, C-123, Camp Lejeune, Southwest Asia, post-9/11 burn-pit locations, POW) and the conditions presumed for each |
+| Citations | `vaclaims/citations.py` | Every Title 38 paragraph and court case the toolkit cites, where it is used, and whether it resolves or is verified; Markdown or JSON, optionally with the regulation text |
+| Exam review | `vaclaims/exam_review.py` | Adequacy review of a VA examination: missing rationale, ignored lay evidence, speculation, aggravation not addressed, and for joints, flare-ups and pain on repeated use (§§ 4.40, 4.45, 4.59) |
+| Rebuttal memo | `vaclaims/rebuttal.py` | Point-by-point rebuttal of a denial or negative exam: overlooked evidence by page, records VA never obtained, an exam VA owed, surgical residuals, exam defects, binding favorable findings (§ 3.104(c)), and benefit of the doubt, formatted for a Supplemental Claim, Higher-Level Review, or Board appeal |
+| Document intake | `vaclaims/intake.py` | Classifies an uploaded document (decision letter, VA notice, C&P exam, private opinion, DD-214, personnel record, service treatment record, lay statement, treatment record, literature), attaches it to the claim elements it bears on, and gives it a starting weight with reasons, running the matching review |
+| Evidence inventory | `vaclaims/inventory.py` | Per claim element: the uploaded documents and their weights, the element's status, and what to get next, including records VA must help obtain (§ 3.159(c)) and the § 3.304(f)(5) alternative evidence for personal-assault PTSD |
+| Filing package | `vaclaims/package.py` | Evidence index, cover memo, the forms the claim likely needs, and a pre-submission check: every element supported, no unfilled doctor or writer items, statements certified, nexus letters passing review, a review option still open |
+| Rating protection | `vaclaims/protection.py` | When ratings become protected (5-year stabilization § 3.344, 10-year service connection § 3.957, 20-year level § 3.951), deadlines after a proposed reduction (§ 3.105(e), (i)), double-counting under a shared formula (§ 4.14), and the amputation limit (§ 4.68) |
+| Hearing loss | `vaclaims/hearing.py` | DC 6100 ratings from audiogram results: § 4.85 Tables VI, VIa, and VII (transcribed from the eCFR images) and the § 4.86 exceptional patterns |
+| Rebuttal session | `vaclaims/rebuttal_session.py` | Interactive rebuttal for a chat interface: proposes points from the documents, asks the user one question at a time, accepts the user's own disagreements, and renders a memo from confirmed points only; `TOOLS` gives the function definitions for Claude or ChatGPT tool use |
 | Board examples | `vaclaims/bva.py` | 937 Board reasoning sentences from 75 decisions, searchable by rubric factor |
 | Whole claim | `vaclaims/claim.py` | Runs one claim file through every step: the nexus letter review feeds the evidence assessment, gaps become review-option problems, and the diagnostic code drives the C&P prep sheet and a what-if combined rating; writes a report with next steps and deadlines |
 | Change tracking | `vaclaims/changes.py` | Snapshot of every section; reports which sections changed in a new edition and which features depend on them |
@@ -49,9 +58,19 @@ python -m vaclaims nexus review examples/nexus_letter_draft.txt --theory seconda
 python -m vaclaims statement draft examples/statement_intake_spouse.json --out memo.txt   # certified memo
 python -m vaclaims statement review memo.txt --element current_disability --onset 2015   # gaps and weight
 python -m vaclaims read-letter examples/decision_letter_sample.txt   # what VA decided and what to do next
+python -m vaclaims read-letter letter.txt --ai     # same, read by Claude and checked against the letter's text
 python -m vaclaims special 70 30 --unable-to-work   # TDIU, temporary 100%, extraschedular, SMC leads
 python -m vaclaims deadlines --intent-to-file 2026-02-01 --decision-notice 2026-03-01 --ics deadlines.ics
 python -m vaclaims discover --service "Republic of Vietnam:1968-01-01:1968-12-31" --service "Iraq:2004-01-01:2004-12-31"
+python -m vaclaims citations --format json --out citations.json   # every regulation and case cited
+python -m vaclaims exam examples/exam_report_sample.txt --theory secondary   # defects in a VA exam
+python -m vaclaims rebuttal examples/rebuttal_input_sample.json --out rebuttal.txt   # rebuttal memo
+python -m vaclaims intake private/*.txt --theory secondary --onset 2015   # classify and weigh uploaded documents
+python -m vaclaims inventory private/*.txt --theory secondary --out inventory.md   # what's in hand and what to get
+python -m vaclaims package examples/claim_sleep_apnea.json --docs private/*.txt --out-dir private/package   # file-ready check
+python -m vaclaims protect --rating "PTSD:50:2013-01-01:2013-01-01:9411" --proposal-notice 2026-11-01   # protections
+python -m vaclaims hearing --right 30,45,60,65,88 --left 25,70,75,80,76   # hearing loss rating
+python -m vaclaims rebuttal-session start --input examples/rebuttal_input_sample.json   # then next / answer / add / render
 python -m vaclaims prep 5260 --out prep.md          # C&P exam prep sheet for a diagnostic code
 python -m vaclaims options --notice-date 2026-03-01 --problem weak_medical_opinion   # best review option after a denial
 python -m vaclaims cue "rated under the wrong code" --final --outcome-changes --undebatable   # CUE screen
@@ -75,8 +94,9 @@ Planned next steps are in [ROADMAP.md](ROADMAP.md).
 
 ## Known limits
 
-- Hearing-loss Tables VI, VIa and VII (§ 4.85, DC 6100) are published only as images, so DC 6100 explains the
-  method and points to the images rather than giving percentages.
+- Hearing-loss Tables VI, VIa and VII (§ 4.85, DC 6100) are published only as images; they are transcribed in
+  `vaclaims/hearing.py` (`python -m vaclaims hearing`), while the DC 6100 entry in the schedule data still points
+  to the images.
 - 16 diagnostic codes have no criteria or rating instruction that could be read from the text; they are marked
   `needs_review` in `data/derived/diagnostic_codes.json`.
 - The herbicide list in § 3.309(e) does not yet include hypertension and MGUS, which the PACT Act added to

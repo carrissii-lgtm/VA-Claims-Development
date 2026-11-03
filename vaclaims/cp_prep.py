@@ -68,6 +68,9 @@ PREP_BY_SECTION: dict[str, tuple[str, ...]] = {
 }
 
 COMMON_PREP = (
+    "Attend the exam, or reschedule before the date if you cannot. Missing it without good cause (such as illness or "
+    "a death in the immediate family) means an original claim is rated on the evidence already on file, and a "
+    "supplemental claim or claim for an increase is denied (§ 3.655(a)-(b)).",
     "Describe how the condition affects ordinary daily life and work (§ 4.10).",
     "Bring a list of medications, including side effects, and any records the examiner may not have.",
     "Describe a typical day and your worst days accurately; do not exaggerate or minimize.",

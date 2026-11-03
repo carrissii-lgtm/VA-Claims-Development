@@ -62,3 +62,42 @@ def read(text: str) -> LetterReading:
     scope = section[1] if len(section) > 1 else " ".join(reasons) or text
     problems = [key for key, pattern in REASON_PATTERNS.items() if re.search(pattern, scope, re.I)]
     return LetterReading(dates[0] if dates else None, issues, favorable, reasons, problems)
+
+
+AI_SYSTEM = """You read a VA disability decision letter and report, as JSON only, what it says. Quote the letter; do \
+not infer, add, or correct anything. Return exactly this shape:
+{"decision_date": "Month D, YYYY" or null,
+ "issues": [{"text": "...", "outcome": "granted" | "denied" | "continued" | "deferred", "percent": integer or null}],
+ "favorable_findings": ["exact sentence", ...],
+ "reasons": ["exact sentence giving a reason for a denial", ...],
+ "problems": [any of "missing_evidence", "weak_medical_opinion", "inadequate_exam", "duty_to_assist", "credibility"]}
+Use "problems" only for reasons the letter states; leave it empty if none apply."""
+
+
+def ai_read(text: str, client=None, model: str = "claude-opus-5-5") -> LetterReading:
+    """Read a letter with Claude, for wording the pattern matcher misses. Needs the anthropic package and credentials.
+    The result is checked: dates, findings, and reasons must appear in the letter, and problems must be known keys."""
+    import json
+
+    if client is None:
+        import anthropic
+
+        client = anthropic.Anthropic()
+    response = client.beta.messages.create(
+        model=model, max_tokens=8000, betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+        output_config={"effort": "medium"}, system=AI_SYSTEM,
+        messages=[{"role": "user", "content": f"Decision letter:\n\n{text}"}],
+    )
+    if response.stop_reason in ("refusal", "max_tokens"):
+        raise RuntimeError(f"The AI reader stopped ({response.stop_reason}); use the pattern reader instead.")
+    raw = "".join(b.text for b in response.content if b.type == "text").strip()
+    data = json.loads(raw[raw.find("{"): raw.rfind("}") + 1])
+    flat = " ".join(text.split())
+    in_letter = lambda s: isinstance(s, str) and " ".join(s.split()) in flat
+    date = data.get("decision_date") if in_letter(data.get("decision_date")) else None
+    issues = [Issue(i["text"], i["outcome"], i.get("percent")) for i in data.get("issues", [])
+              if i.get("outcome") in ("granted", "denied", "continued", "deferred") and isinstance(i.get("text"), str)]
+    favorable = [f for f in data.get("favorable_findings", []) if in_letter(f)]
+    reasons = [r for r in data.get("reasons", []) if in_letter(r)]
+    problems = [p for p in data.get("problems", []) if p in REASON_PATTERNS]
+    return LetterReading(date, issues, favorable, reasons, problems)

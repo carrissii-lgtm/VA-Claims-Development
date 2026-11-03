@@ -555,5 +555,249 @@ class CaseLawTests(unittest.TestCase):
                 self.assertIn(case, listed, f"{case} in {path.name}")
 
 
+class CitationListTests(unittest.TestCase):
+    def test_lists_regulations_and_cases(self):
+        import json
+
+        from vaclaims.citations import collect, to_json
+
+        items = collect()
+        regs = {c.cite: c for c in items if c.kind == "regulation"}
+        self.assertGreater(len(regs), 100)
+        self.assertTrue(all(c.status == "resolves" for c in regs.values()))
+        self.assertNotIn("1.1", regs)
+        self.assertIn("ratings", regs["4.26"].modules)
+        cases = {c.cite.split(",")[0]: c for c in items if c.kind == "case"}
+        self.assertEqual(cases["Bloom v. West"].status, "not verified")
+        self.assertEqual(cases["Buchanan v. Nicholson"].status, "verified")
+        self.assertEqual(len(json.loads(to_json(items))["citations"]), len(items))
+
+
+class ExamAndRebuttalTests(unittest.TestCase):
+    def test_exam_defects(self):
+        from vaclaims.exam_review import DEFECTS, review_exam
+
+        keys = {d.key for d in review_exam((EXAMPLES / "exam_report_sample.txt").read_text(), "secondary")}
+        self.assertEqual(keys, {"no_rationale", "lay_evidence_ignored", "aggravation_not_addressed"})
+        joint = {d.key for d in review_exam("Flexion 90 degrees.", "direct", "4.71a")}
+        self.assertTrue({"no_flare_up_estimate", "no_repetitive_use_or_pain"} <= joint)
+        self.assertIn("speculation", {d.key for d in review_exam("An opinion cannot be provided without resort to speculation.")})
+        cfr = default_cfr()
+        for d in DEFECTS.values():
+            for a in d.authority:
+                if a.startswith("38 C.F.R."):
+                    self.assertTrue(cfr.exists(a.split("§ ")[1]), a)
+
+    def test_rebuttal_memo(self):
+        from vaclaims.rebuttal import RebuttalInput, memo
+
+        inp = RebuttalInput.from_json(EXAMPLES / "rebuttal_input_sample.json")
+        text = memo(inp)
+        self.assertIn("Favorable findings that bind VA", text)
+        self.assertIn("page 14", text)
+        self.assertIn("aggravation", text)
+        self.assertNotIn("3.159(c)(4)(i)", text)
+        inp.lane = "higher_level_review"
+        hlr = memo(inp)
+        self.assertIn("cannot consider new evidence", hlr)
+        self.assertNotIn("Private nexus opinion", hlr.split("[WRITER: before submitting")[0])
+
+    def test_exam_owed_and_surgery_points(self):
+        from vaclaims.rebuttal import RebuttalInput, build
+
+        inp = RebuttalInput.from_json(EXAMPLES / "rebuttal_input_sample.json")
+        inp.exam_report, inp.in_service_surgery = None, True
+        authorities = " ".join(a for p in build(inp)[1] for a in p.authority)
+        self.assertIn("3.159(c)(4)(i)", authorities)
+        self.assertIn("4.118", authorities)
+        for cite in ("3.159(c)(4)(i)", "3.159(c)(2)", "3.2601(f)", "3.2601(g)", "3.2601(h)", "3.2601(i)", "4.118", "3.2501"):
+            self.assertTrue(default_cfr().exists(cite), cite)
+
+
+class IntakeTests(unittest.TestCase):
+    def test_classifies_and_weighs_samples(self):
+        from vaclaims.intake import intake
+
+        cases = {"str_sample.txt": ("str", ["in_service"]), "exam_report_sample.txt": ("cp_exam", None),
+                 "nexus_letter_strong.txt": ("nexus_opinion", ["causation_or_aggravation"]),
+                 "statement_spouse_memo.txt": ("lay_statement", None), "decision_letter_sample.txt": ("decision_letter", [])}
+        for name, (key, elements) in cases.items():
+            theory = "direct" if name == "str_sample.txt" else "secondary"
+            r = intake(EXAMPLES / name, theory, "2015")
+            self.assertEqual(r.doc_type.key, key, name)
+            if elements is not None:
+                self.assertEqual(r.elements, elements, name)
+        exam = intake(EXAMPLES / "exam_report_sample.txt", "secondary")
+        self.assertFalse(exam.evidence.favorable)
+        self.assertLess(exam.weight, intake(EXAMPLES / "nexus_letter_strong.txt", "secondary").weight)
+
+    def test_doc_type_citations_exist(self):
+        from vaclaims.intake import DOC_TYPES
+
+        cfr = default_cfr()
+        for t in DOC_TYPES:
+            for cite in t.authority:
+                self.assertTrue(cfr.exists(cite), cite)
+
+
+class InventoryTests(unittest.TestCase):
+    def test_inventory_from_samples(self):
+        from vaclaims.inventory import from_files
+
+        files = [EXAMPLES / n for n in ("exam_report_sample.txt", "nexus_letter_strong.txt", "statement_spouse_memo.txt")]
+        rows = {r.key: r for r in from_files("secondary", files, "2015")}
+        self.assertEqual(rows["causation_or_aggravation"].status, "established")
+        self.assertEqual(rows["service_connected"].status, "no evidence")
+        self.assertTrue(rows["service_connected"].requests)
+        self.assertFalse(rows["causation_or_aggravation"].requests)
+
+    def test_personal_assault_sources_and_citations(self):
+        from vaclaims.inventory import SOURCES, from_files
+
+        rows = {r.key: r for r in from_files("ptsd", [], personal_assault=True)}
+        self.assertTrue(any("3.304(f)(5)" == c for _, _, c in rows["stressor"].requests))
+        self.assertIn("pregnancy tests", default_cfr().quote("3.304(f)(5)").lower())
+        for _, _, cite in SOURCES.values():
+            self.assertTrue(default_cfr().exists(cite), cite)
+
+
+class PackageTests(unittest.TestCase):
+    def test_pre_submission_check_catches_problems(self):
+        import tempfile
+
+        from vaclaims.package import build, write
+
+        docs = [EXAMPLES / n for n in ("nexus_letter_strong.txt", "statement_spouse_memo.txt", "nexus_draft_secondary.txt")]
+        pkg = build(EXAMPLES / "claim_sleep_apnea.json", docs, records_release=True)
+        failed = {c.item for c in pkg.checks if not c.passed}
+        self.assertFalse(pkg.ready)
+        self.assertTrue(any("nexus_draft_secondary.txt" in f and "DOCTOR" in f for f in failed))
+        self.assertTrue(any("statement_spouse_memo.txt" in f and "WRITER" in f for f in failed))
+        self.assertTrue(any("21-4142" in f for f, _ in pkg.forms))
+        with tempfile.TemporaryDirectory() as tmp:
+            names = {p.name for p in write(pkg, tmp)}
+        self.assertEqual(names, {"evidence_index.md", "cover_memo.txt", "pre_submission_check.md"})
+
+
+class ProtectionTests(unittest.TestCase):
+    def test_protections_and_deadlines(self):
+        from vaclaims.protection import RatedDisability, protections, reduction_deadlines
+
+        p = protections([RatedDisability("PTSD", 50, date(2013, 1, 1), date(2013, 1, 1))], date(2026, 11, 3))[0]
+        self.assertEqual({c for c in ("3.344(c)", "3.957") if any(c in s for s in p.status)}, {"3.344(c)", "3.957"})
+        self.assertEqual(p.upcoming[0][:1], (date(2033, 1, 1),))
+        deadlines = reduction_deadlines(date(2026, 11, 1))
+        self.assertEqual([d for d, _, _ in deadlines], [date(2026, 12, 1), date(2026, 12, 31)])
+        cfr = default_cfr()
+        self.assertIn("within 30 days", cfr.quote("3.105(i)(1)"))
+        self.assertIn("60 days", cfr.quote("3.105(e)"))
+        for cite in ("3.344(c)", "3.957", "3.951(b)", "4.14", "4.68"):
+            self.assertTrue(cfr.exists(cite), cite)
+
+    def test_overlap_and_amputation(self):
+        from vaclaims.protection import amputation_cap, overlap_flags
+
+        self.assertEqual([f.codes for f in overlap_flags(["9411", "9434", "5260"])], [["9411", "9434"]])
+        self.assertEqual(amputation_cap([30, 20], "5165"), (44, 40, True))
+        self.assertIn("40 percent evaluation, diagnostic code 5165", " ".join(default_cfr().quote("4.68").split()))
+
+
+class FailureToReportTests(unittest.TestCase):
+    def test_prep_sheet_warns_about_missing_the_exam(self):
+        sheet = cp_prep.prep_sheet("5260")
+        self.assertTrue(any("3.655" in p for p in sheet.prep))
+        text = " ".join(default_cfr().quote("3.655(b)").split())
+        self.assertIn("rated based on the evidence of record", text)
+        self.assertIn("the claim shall be denied", text)
+
+
+class LetterAITests(unittest.TestCase):
+    def test_ai_reading_is_checked_against_the_letter(self):
+        import json
+
+        from vaclaims.decision_letter import ai_read
+
+        letter = (EXAMPLES / "decision_letter_sample.txt").read_text()
+        reply = json.dumps({
+            "decision_date": "March 1, 2026",
+            "issues": [{"text": "Service connection for obstructive sleep apnea", "outcome": "denied", "percent": None}],
+            "favorable_findings": ["We found that you have a current diagnosis of obstructive sleep apnea.",
+                                   "We found that the veteran served in combat."],
+            "reasons": ["The VA examiner did not address whether your sleep apnea was aggravated by your PTSD medication."],
+            "problems": ["inadequate_exam", "made_up_problem"]})
+        client = _FakeClient(reply)
+        r = ai_read(letter, client=client)
+        self.assertEqual(r.decision_date, "March 1, 2026")
+        self.assertEqual(len(r.favorable_findings), 1)
+        self.assertEqual(r.problems, ["inadequate_exam"])
+        self.assertEqual(client.calls[0]["fallbacks"], "default")
+        with self.assertRaises(RuntimeError):
+            ai_read(letter, client=_FakeClient("", stop_reason="refusal"))
+
+
+class HearingTests(unittest.TestCase):
+    def test_tables_are_complete_and_consistent(self):
+        from vaclaims.hearing import ROMAN, TABLE_VI, TABLE_VII, table_vi, table_via, table_vii
+
+        self.assertTrue(all(len(TABLE_VII[r]) == 11 - ROMAN.index(r) for r in TABLE_VII))
+        self.assertTrue(all(len(cells.split()) == 9 for _, cells in TABLE_VI))
+        for disc in (95, 86, 80, 70, 62, 55, 47, 40, 20):
+            numerals = [ROMAN.index(table_vi(p, disc)) for p in range(0, 110)]
+            self.assertEqual(numerals, sorted(numerals), disc)
+        self.assertEqual([table_vii("XI", "XI"), table_vii("I", "I"), table_vii("V", "II")], [100, 0, 10])
+        self.assertEqual(table_via(60), "IV")
+
+    def test_exceptional_patterns_and_unconnected_ear(self):
+        from vaclaims.hearing import Ear, designate, rate
+
+        flat = designate(Ear({1000: 60, 2000: 60, 3000: 65, 4000: 70}, 96))
+        self.assertEqual(flat.numeral, "V")  # Table VIa (V) beats Table VI (II) under § 4.86(a)
+        steep = designate(Ear({1000: 25, 2000: 70, 3000: 75, 4000: 80}, 76))
+        self.assertEqual(steep.numeral, "VI")  # average 62.5 rounds to 63: Table VIa V, raised one under § 4.86(b)
+        percent, steps = rate(Ear({1000: 70, 2000: 75, 3000: 80, 4000: 85}, 50), None)
+        self.assertIn("assigned I", " ".join(steps))
+        self.assertEqual(percent, 0)  # Table VII: IX in the poorer ear with I in the better ear is 0%
+        for cite in ("4.85(b)", "4.85(c)", "4.85(d)", "4.85(e)", "4.85(f)", "4.86(a)", "4.86(b)"):
+            self.assertTrue(default_cfr().exists(cite), cite)
+
+
+class RebuttalSessionTests(unittest.TestCase):
+    def setUp(self):
+        from vaclaims.rebuttal import RebuttalInput
+        from vaclaims.rebuttal_session import start
+
+        self.session = start(RebuttalInput.from_json(EXAMPLES / "rebuttal_input_sample.json"))
+
+    def test_only_confirmed_points_reach_the_memo(self):
+        import json
+
+        from vaclaims.rebuttal_session import call_tool
+
+        s = self.session
+        self.assertIn("error", json.loads(call_tool(s, "answer_question", {"id": "p1", "confirm": True})))
+        call_tool(s, "answer_question", {"id": "p1", "confirm": True, "document": "Service treatment records",
+                                         "page": "22", "shows": "knee surgery in 2008"})
+        call_tool(s, "answer_question", {"id": "p2", "confirm": False})
+        text = call_tool(s, "render_memo", {})
+        self.assertIn("page 22", text)
+        self.assertNotIn("duty-to-assist", text.split("[WRITER: before")[0])
+        self.assertIn("Unanswered points left out", text)
+
+    def test_user_points_are_matched_and_saved(self):
+        import tempfile
+
+        from vaclaims.rebuttal_session import Session, TOOLS, add_user_point, call_tool
+
+        exam = add_user_point(self.session, "The examiner spent five minutes with me.")
+        weighing = add_user_point(self.session, "They gave the VA opinion too much weight.")
+        self.assertEqual((exam.kind, weighing.kind), ("exam:user", "weighing"))
+        self.assertIn("20.1403(d)(3)", weighing.question)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.session.save(Path(tmp) / "s.json")
+            self.assertEqual(len(Session.load(path).candidates), len(self.session.candidates))
+        self.assertEqual({t["name"] for t in TOOLS}, {"next_question", "answer_question", "add_user_point", "render_memo"})
+        self.assertIn("error", call_tool(self.session, "no_such_tool", {}))
+
+
 if __name__ == "__main__":
     unittest.main()

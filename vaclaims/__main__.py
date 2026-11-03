@@ -299,10 +299,14 @@ def cmd_statement_review(args):
 def cmd_read_letter(args):
     from datetime import date
 
-    from .decision_letter import read
+    from .decision_letter import ai_read, read
     from .review_options import Situation, choose, cue_hint
 
-    reading = read(Path(args.file).read_text(encoding="utf-8"))
+    text = Path(args.file).read_text(encoding="utf-8")
+    try:
+        reading = ai_read(text) if args.ai else read(text)
+    except ImportError:
+        sys.exit("The AI reader needs the anthropic package: pip install anthropic")
     print(f"Decision date: {reading.decision_date or 'not found'}\n\nIssues decided:")
     for i in reading.issues:
         print(f"  - {i.text}: {i.outcome}" + (f" ({i.percent}%)" if i.percent is not None else ""))
@@ -320,7 +324,8 @@ def cmd_read_letter(args):
             print(f"\nBest-fitting review option: {best.name} ({best.form}). {best.deadline}")
         if cue_hint(situation):
             print(_wrap(cue_hint(situation)))
-    print("\nPattern matching only: read the letter to confirm.")
+    print("\n" + ("AI reading, checked against the letter's text" if args.ai else "Pattern matching only")
+          + ": read the letter to confirm.")
 
 
 def cmd_special(args):
@@ -382,6 +387,162 @@ def cmd_discover(args):
             print(_wrap("Caution: " + e.caution, "  ", "    "))
         print()
     print("Leads to discuss with a clinician, not diagnoses.")
+
+
+def cmd_citations(args):
+    from .citations import collect, markdown, to_json
+
+    items = collect(include_text=args.text)
+    output = to_json(items) if args.format == "json" else markdown(items)
+    if args.out:
+        Path(args.out).write_text(output, encoding="utf-8")
+        print(f"Wrote {args.out}")
+    else:
+        print(output)
+
+
+def cmd_rebuttal(args):
+    from .rebuttal import RebuttalInput, memo
+
+    text = memo(RebuttalInput.from_json(args.file))
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+        print(f"Wrote {args.out}")
+    else:
+        print(text)
+    print("Review every point against the record before submitting; the exam checks are a text scan.")
+
+
+def cmd_exam(args):
+    from .exam_review import review_exam
+
+    defects = review_exam(Path(args.file).read_text(encoding="utf-8"), args.theory, args.section)
+    if not defects:
+        print("No likely defects found by the text scan.")
+    for d in defects:
+        print(_wrap(f"- {d.problem} {d.why} ({'; '.join(d.authority)})", "", "  "))
+        print(_wrap(f"Fix: {d.fix}", "  ", "  "))
+
+
+def cmd_intake(args):
+    import json as _json
+
+    from .intake import intake
+
+    results = [intake(f, args.theory, args.onset) for f in args.files]
+    if args.json:
+        print(_json.dumps([{"file": r.file, "type": r.doc_type.label if r.doc_type else None, "elements": r.elements,
+                            "weight": r.weight, "ratings": r.evidence.ratings if r.evidence else None,
+                            "favorable": r.evidence.favorable if r.evidence else None, "notes": r.notes}
+                           for r in results], indent=1))
+        return
+    for r in results:
+        label = r.doc_type.label if r.doc_type else "Unknown"
+        weight = f"{r.weight}/100" if r.weight is not None else "not weighed"
+        print(f"{r.file}: {label}; supports {', '.join(r.elements) or 'no element of this theory'}; {weight}")
+        for n in r.notes:
+            print(_wrap(n, "  - ", "    "))
+    print("\nKeyword classification and heuristic weights; confirm each. Keep real documents in private/.")
+
+
+def cmd_inventory(args):
+    from .inventory import from_files, markdown
+
+    rows = from_files(args.theory, args.files, args.onset, args.personal_assault)
+    text = markdown(args.theory, rows)
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+        print(f"Wrote {args.out}")
+    else:
+        print(text)
+
+
+def cmd_package(args):
+    from .package import build, write
+
+    pkg = build(args.claim, args.docs or [], args.tdiu, args.aid_attendance, args.records_release)
+    for path in write(pkg, args.out_dir):
+        print(f"Wrote {path}")
+    print(f"\n{'Ready to file' if pkg.ready else 'Not ready yet'}: "
+          f"{sum(c.passed for c in pkg.checks)} of {len(pkg.checks)} checks pass.")
+    for c in pkg.checks:
+        if not c.passed:
+            print(_wrap(f"- {c.item}" + (f": {c.detail}" if c.detail else ""), "", "  "))
+
+
+def cmd_protect(args):
+    from datetime import date
+
+    from .protection import RatedDisability, amputation_cap, overlap_flags, protections, reduction_deadlines
+
+    today = date.today()
+    items = []
+    for spec in args.rating or []:
+        name, rating, since, sc_since, *code = spec.split(":")
+        items.append(RatedDisability(name, int(rating), date.fromisoformat(since), date.fromisoformat(sc_since),
+                                     code[0] if code else None))
+    for p in protections(items, today):
+        print(f"{p.name}:")
+        for s in p.status or ["no protection yet"]:
+            print(_wrap(s, "  - ", "    "))
+        for when, text, _ in p.upcoming:
+            print(_wrap(f"from {when:%B} {when.day}, {when.year}: {text}", "  - ", "    "))
+    if args.proposal_notice:
+        print("\nProposed reduction:")
+        for when, text, cite in reduction_deadlines(date.fromisoformat(args.proposal_notice)):
+            print(f"  - by {when:%B} {when.day}, {when.year}: {text} (§ {cite})")
+    codes = [i.code for i in items if i.code] + (args.code or [])
+    for flag in overlap_flags(codes):
+        print(_wrap(f"\nPossible double-counting, DCs {', '.join(flag.codes)}: {flag.reason} (§ {flag.citation})"))
+    if args.extremity and args.amputation_code:
+        combined, cap, over = amputation_cap([int(x) for x in args.extremity.split(",")], args.amputation_code)
+        verdict = "exceeds" if over else "is within"
+        print(_wrap(f"\nAmputation rule: this extremity's combined value {combined} {verdict} the {cap}% rating for "
+                    f"amputation at DC {args.amputation_code} (§ 4.68)."))
+
+
+def cmd_hearing(args):
+    from .hearing import Ear, rate
+
+    def ear(spec):
+        if not spec:
+            return None
+        parts = [float(x) for x in spec.split(",")]
+        return Ear(dict(zip((1000, 2000, 3000, 4000), parts[:4])), parts[4] if len(parts) > 4 else None)
+
+    percent, steps = rate(ear(args.right), ear(args.left))
+    for step in steps:
+        print(_wrap(step, "", "  "))
+    print(f"\nDC 6100 rating: {percent}%")
+
+
+def cmd_rebuttal_session(args):
+    import json as _json
+
+    from .rebuttal import RebuttalInput
+    from .rebuttal_session import Session, call_tool, start
+
+    if args.action == "start":
+        session = start(RebuttalInput.from_json(args.input))
+        session.save(args.session)
+        print(f"Started {args.session} with {len(session.candidates)} points to confirm.")
+        print(call_tool(session, "next_question", {}))
+        return
+    session = Session.load(args.session)
+    if args.action == "next":
+        result = call_tool(session, "next_question", {})
+    elif args.action == "answer":
+        result = call_tool(session, "answer_question", {"id": args.id, "confirm": not args.no, "document": args.document,
+                                                        "page": args.page, "shows": args.shows, "note": args.note})
+    elif args.action == "add":
+        result = call_tool(session, "add_user_point", {"text": args.text})
+    else:
+        result = call_tool(session, "render_memo", {})
+        if args.out:
+            Path(args.out).write_text(result, encoding="utf-8")
+            result = _json.dumps({"wrote": args.out})
+    session.save(args.session)
+    print(result)
 
 
 def cmd_bva(args):
@@ -489,6 +650,7 @@ def main(argv=None):
     s = sub.add_parser("read-letter", help="read a VA decision letter (text) and suggest the review option")
     s.add_argument("file")
     s.add_argument("--decision", default="initial", choices=["initial", "supplemental", "higher_level_review", "board"])
+    s.add_argument("--ai", action="store_true", help="read with Claude (needs anthropic package and API key)")
     s.set_defaults(func=cmd_read_letter)
 
     s = sub.add_parser("special", help="screen for TDIU, temporary 100%, extraschedular, and SMC")
@@ -517,6 +679,74 @@ def main(argv=None):
     s.add_argument("--service", action="append", required=True,
                    help="LOCATION:START:END[:dmz][:c123][:pow], e.g. 'Republic of Vietnam:1968-01-01:1968-12-31'")
     s.set_defaults(func=cmd_discover)
+
+    s = sub.add_parser("citations", help="every regulation and court case the toolkit cites, with status")
+    s.add_argument("--text", action="store_true", help="include the full text of each regulation paragraph")
+    s.add_argument("--format", choices=["md", "json"], default="md")
+    s.add_argument("--out")
+    s.set_defaults(func=cmd_citations)
+
+    s = sub.add_parser("rebuttal", help="rebuttal memo to a denial or negative exam, from an input JSON (see examples/)")
+    s.add_argument("file")
+    s.add_argument("--out")
+    s.set_defaults(func=cmd_rebuttal)
+
+    s = sub.add_parser("rebuttal-session", help="interactive rebuttal: confirm points one question at a time")
+    s.add_argument("action", choices=["start", "next", "answer", "add", "render"])
+    s.add_argument("--session", default="private/rebuttal_session.json", help="session file (keep it in private/)")
+    s.add_argument("--input", help="rebuttal input JSON, for start")
+    s.add_argument("--id", help="point id, for answer")
+    s.add_argument("--no", action="store_true", help="the point does not apply")
+    s.add_argument("--document", default="")
+    s.add_argument("--page", default="")
+    s.add_argument("--shows", default="")
+    s.add_argument("--note", default="", help="the user's own words")
+    s.add_argument("--text", help="the user's own disagreement, for add")
+    s.add_argument("--out", help="write the memo here, for render")
+    s.set_defaults(func=cmd_rebuttal_session)
+
+    s = sub.add_parser("exam", help="adequacy review of a VA examination report (text)")
+    s.add_argument("file")
+    s.add_argument("--theory", default="direct")
+    s.add_argument("--section", help="Part 4 section of the rated code, e.g. 4.71a for joints and spine")
+    s.set_defaults(func=cmd_exam)
+
+    s = sub.add_parser("intake", help="classify uploaded documents (text) and give each a starting weight")
+    s.add_argument("files", nargs="+")
+    s.add_argument("--theory", default="direct", choices=sorted(THEORIES))
+    s.add_argument("--onset", default="", help="symptom onset in the record, e.g. 2015, to check statement dates")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=cmd_intake)
+
+    s = sub.add_parser("inventory", help="per-element evidence inventory and records to request")
+    s.add_argument("files", nargs="*")
+    s.add_argument("--theory", default="direct", choices=sorted(THEORIES))
+    s.add_argument("--onset", default="")
+    s.add_argument("--personal-assault", action="store_true", help="PTSD stressor is an in-service personal assault")
+    s.add_argument("--out")
+    s.set_defaults(func=cmd_inventory)
+
+    s = sub.add_parser("package", help="filing package: evidence index, cover memo, forms, pre-submission check")
+    s.add_argument("claim", help="claim JSON file (see examples/)")
+    s.add_argument("--docs", nargs="*", help="documents to include (text files)")
+    s.add_argument("--out-dir", required=True)
+    s.add_argument("--tdiu", action="store_true")
+    s.add_argument("--aid-attendance", action="store_true")
+    s.add_argument("--records-release", action="store_true", help="private records VA should request")
+    s.set_defaults(func=cmd_package)
+
+    s = sub.add_parser("protect", help="rating protections, reduction deadlines, double-counting and amputation checks")
+    s.add_argument("--rating", action="append", help="NAME:RATING:RATED_SINCE:SC_SINCE[:DC], dates YYYY-MM-DD")
+    s.add_argument("--proposal-notice", help="date of a proposed-reduction notice, YYYY-MM-DD")
+    s.add_argument("--code", action="append", help="another diagnostic code to check for double-counting")
+    s.add_argument("--extremity", help="ratings for one extremity, e.g. 30,20")
+    s.add_argument("--amputation-code", help="amputation DC for the elective level, e.g. 5165")
+    s.set_defaults(func=cmd_protect)
+
+    s = sub.add_parser("hearing", help="hearing loss rating (DC 6100) from audiogram results")
+    s.add_argument("--right", help="dB at 1000,2000,3000,4000 Hz, then speech discrimination %%, e.g. 30,45,60,65,88")
+    s.add_argument("--left", help="same for the left ear; omit an ear that is not service connected")
+    s.set_defaults(func=cmd_hearing)
 
     s = sub.add_parser("prep", help="C&P exam prep sheet for a diagnostic code")
     s.add_argument("code")
