@@ -34,8 +34,25 @@ CourtListener connector) before they ship.
   switch with the claim type, plus shared meters for weight and credibility, rating level, effective date,
   review-option eligibility, and file readiness. Built: `vaclaims/strength.py` (claim types covered: the
   service-connection theories; increased-rating and TDIU element meters still to add).
-- **Scaffolding** (section 3): removing identifiers before AI, a hosted service for ChatGPT, a compliance review,
-  a symptom diary, survivor benefits, accuracy evaluation on real cases, and the data still missing.
+- **Scaffolding** (section 3). Built: identifier removal (`vaclaims/deid.py`), symptom diary (`vaclaims/diary.py`),
+  survivor benefits (§§ 3.312, 3.22 theories), accuracy evaluation (`vaclaims/evaluate.py`; real de-identified
+  cases still needed in `private/eval/`), and a monthly regulation check (`.github/workflows/regulation-check.yml`).
+
+## Remaining: needs an outside input
+
+Each item below waits on something the repository cannot supply by itself.
+
+| Item | What it waits on |
+| --- | --- |
+| PDF and scanned-image input | A PDF text library and an OCR engine (third-party packages) |
+| Fillable VA forms | The original fillable PDFs from va.gov |
+| Back pay estimates | VA's yearly compensation rate tables |
+| Statute citations verified like regulations | 38 U.S.C. text from govinfo |
+| M21-1 procedures | The M21-1 manual (guidance, not binding law) |
+| Hosted service for ChatGPT | A host and an account to run it |
+| Compliance review | An accredited attorney or agent to review outputs and disclaimers |
+| Accuracy on real documents | Real, de-identified cases in `private/eval/` |
+| Increased-rating and TDIU strength meters | Design decision only; buildable when scheduled |
 
 ## A. Upload and intake: classify each document and weigh it
 
