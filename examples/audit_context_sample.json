@@ -1,0 +1,9 @@
+{
+ "_note": "Fictional sample for examples/decision_letter_sample.txt.",
+ "claimed": ["obstructive sleep apnea", "posttraumatic stress disorder", "tinnitus"],
+ "evidence_submitted": ["sleep study", "spouse statement"],
+ "lay_statements": true,
+ "severity_changed": "2025-09",
+ "ratings": [50],
+ "unable_to_work": false
+}

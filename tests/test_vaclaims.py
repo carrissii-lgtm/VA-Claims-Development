@@ -940,6 +940,58 @@ class IncreaseAndTdiuStrengthTests(unittest.TestCase):
                     cfr.quote(a.removeprefix("38 C.F.R. § "))
 
 
+class DecisionAuditTests(unittest.TestCase):
+    def test_sample_letter(self):
+        from vaclaims.decision_audit import from_files, markdown
+
+        a = from_files(EXAMPLES / "decision_letter_sample.txt", EXAMPLES / "audit_context_sample.json",
+                       date(2026, 11, 3))
+        checks = {c.key: c for c in a.checks}
+        self.assertEqual(checks["staged_ratings"].status, "problem")
+        self.assertEqual(checks["lay_evidence"].status, "problem")
+        self.assertIn("tinnitus", checks["all_decided"].detail)
+        self.assertEqual(checks["benefit_of_doubt"].status, "check")
+        self.assertEqual(checks["favorable_findings"].status, "ok")
+        self.assertFalse(a.final)
+        self.assertTrue(any(s.startswith("Higher-Level Review") for s in a.next_steps))
+        self.assertIn("not legal advice", markdown(a))
+
+    def test_clean_letter_and_final_decision(self):
+        from vaclaims.decision_audit import audit
+
+        letter = ("January 5, 2024\nWhat We Decided\nEvaluation of left knee strain is increased to 20 percent "
+                  "effective March 1, 2023.\nEvidence considered: VA exam; treatment records.\nWe considered pain, "
+                  "flare-ups, and functional loss. The disability picture more nearly approximates 20 percent; the "
+                  "next higher evaluation requires flexion limited to 30 degrees. Giving you the benefit of the doubt, "
+                  "we granted 20 percent. Your combined evaluation is 30 percent.\nReview options: Higher-Level "
+                  "Review, Supplemental Claim, or Board Appeal.")
+        a = audit(letter, {"ratings": [20, 10], "claim_date": "2023-03-01", "claimed": ["left knee"]},
+                  date(2026, 11, 3))
+        checks = {c.key: c.status for c in a.checks}
+        for key in ("notice", "benefit_of_doubt", "higher_of_two", "functional_loss", "effective_date",
+                    "combined_math", "all_decided"):
+            self.assertEqual(checks[key], "ok", key)
+        self.assertTrue(a.final)
+
+    def test_final_decision_points_to_cue(self):
+        from vaclaims.decision_audit import from_files
+
+        a = from_files(EXAMPLES / "decision_letter_sample.txt", EXAMPLES / "audit_context_sample.json",
+                       date(2027, 6, 1))
+        self.assertTrue(any("Clear and unmistakable error" in s for s in a.next_steps))
+
+    def test_citations_exist(self):
+        from vaclaims.decision_audit import CUE_PATH, PATHS, audit
+
+        cfr = default_cfr()
+        for c in audit("", {}).checks:
+            for cite in c.authority:
+                if " v. " not in cite:
+                    self.assertTrue(cfr.exists(cite), cite)
+        for _, cite, _ in [*PATHS.values(), CUE_PATH]:
+            self.assertTrue(cfr.exists(cite), cite)
+
+
 class DeidTests(unittest.TestCase):
     def test_redact_and_restore(self):
         from vaclaims.deid import deidentify, leftovers, reidentify

@@ -587,6 +587,13 @@ def cmd_strength(args):
     print(to_json(result) if args.json else markdown(result))
 
 
+def cmd_audit(args):
+    from .decision_audit import from_files, markdown, to_json
+
+    result = from_files(args.letter, args.context)
+    print(to_json(result) if args.json else markdown(result))
+
+
 def cmd_deid(args):
     from .deid import Key, deidentify, leftovers, reidentify
 
@@ -837,6 +844,12 @@ def main(argv=None):
     s.add_argument("--docs", nargs="*", help="documents in the file (text; service-connection claims)")
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=cmd_strength)
+
+    s = sub.add_parser("audit", help="overall audit of a decision letter: was each rule applied, and which review fits")
+    s.add_argument("letter", help="decision letter (text)")
+    s.add_argument("--context", help="JSON with what was claimed and submitted, dates, ratings, work status")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=cmd_audit)
 
     s = sub.add_parser("deid", help="remove identifiers before sending a document to an AI, and restore them after")
     s.add_argument("action", choices=["redact", "restore"])
