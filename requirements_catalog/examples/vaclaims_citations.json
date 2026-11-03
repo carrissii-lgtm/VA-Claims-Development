@@ -1,0 +1,2314 @@
+{
+ "citations": [
+  {
+   "kind": "regulation",
+   "cite": "3.22",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "DIC benefits for survivors of certain veterans rated totally disabled at time of death.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.22(a)(1)",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "DIC benefits for survivors of certain veterans rated totally disabled at time of death.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.22(a)(2)",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "DIC benefits for survivors of certain veterans rated totally disabled at time of death.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.102",
+   "modules": [
+    "changes",
+    "decision_audit",
+    "evidence",
+    "rebuttal",
+    "rebuttal_session",
+    "statements",
+    "strength"
+   ],
+   "status": "resolves",
+   "heading": "Reasonable doubt.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.103(f)",
+   "modules": [
+    "decision_audit",
+    "intake"
+   ],
+   "status": "resolves",
+   "heading": "Procedural due process and other rights.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.103(f)(1)",
+   "modules": [
+    "decision_audit"
+   ],
+   "status": "resolves",
+   "heading": "Procedural due process and other rights.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.103(f)(2)",
+   "modules": [
+    "decision_audit"
+   ],
+   "status": "resolves",
+   "heading": "Procedural due process and other rights.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.103(f)(4)",
+   "modules": [
+    "decision_audit"
+   ],
+   "status": "resolves",
+   "heading": "Procedural due process and other rights.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.104(c)",
+   "modules": [
+    "__main__",
+    "decision_audit",
+    "decision_letter",
+    "intake",
+    "rebuttal"
+   ],
+   "status": "resolves",
+   "heading": "Binding nature of decisions.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.105(a)",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Revision of decisions.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.105(a)(1)",
+   "modules": [
+    "decision_audit",
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Revision of decisions.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.105(a)(2)",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Revision of decisions.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.105(e)",
+   "modules": [
+    "protection"
+   ],
+   "status": "resolves",
+   "heading": "Revision of decisions.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.105(i)(1)",
+   "modules": [
+    "protection"
+   ],
+   "status": "resolves",
+   "heading": "Revision of decisions.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.155",
+   "modules": [
+    "deadlines"
+   ],
+   "status": "resolves",
+   "heading": "How to file a claim.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.155(b)",
+   "modules": [
+    "package"
+   ],
+   "status": "resolves",
+   "heading": "How to file a claim.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.155(d)(1)(ii)",
+   "modules": [
+    "deadlines"
+   ],
+   "status": "resolves",
+   "heading": "How to file a claim.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.159(a)",
+   "modules": [
+    "strength"
+   ],
+   "status": "resolves",
+   "heading": "Department of Veterans Affairs assistance in developing claims.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.159(a)(1)",
+   "modules": [
+    "evidence",
+    "intake",
+    "nexus"
+   ],
+   "status": "resolves",
+   "heading": "Department of Veterans Affairs assistance in developing claims.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.159(a)(2)",
+   "modules": [
+    "citations",
+    "decision_audit",
+    "diary",
+    "exam_review",
+    "intake",
+    "nexus",
+    "rebuttal_session",
+    "statements",
+    "strength"
+   ],
+   "status": "resolves",
+   "heading": "Department of Veterans Affairs assistance in developing claims.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.159(b)(1)",
+   "modules": [
+    "intake"
+   ],
+   "status": "resolves",
+   "heading": "Department of Veterans Affairs assistance in developing claims.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.159(c)",
+   "modules": [
+    "decision_audit",
+    "inventory"
+   ],
+   "status": "resolves",
+   "heading": "Department of Veterans Affairs assistance in developing claims.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.159(c)(1)",
+   "modules": [
+    "decision_audit",
+    "intake",
+    "inventory"
+   ],
+   "status": "resolves",
+   "heading": "Department of Veterans Affairs assistance in developing claims.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.159(c)(2)",
+   "modules": [
+    "intake",
+    "rebuttal",
+    "rebuttal_session"
+   ],
+   "status": "resolves",
+   "heading": "Department of Veterans Affairs assistance in developing claims.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.159(c)(3)",
+   "modules": [
+    "inventory"
+   ],
+   "status": "resolves",
+   "heading": "Department of Veterans Affairs assistance in developing claims.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.159(c)(4)(i)",
+   "modules": [
+    "decision_audit",
+    "inventory",
+    "rebuttal",
+    "rebuttal_session"
+   ],
+   "status": "resolves",
+   "heading": "Department of Veterans Affairs assistance in developing claims.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.159(e)(1)",
+   "modules": [
+    "intake"
+   ],
+   "status": "resolves",
+   "heading": "Department of Veterans Affairs assistance in developing claims.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.160(d)",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Status of claims.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.200(b)",
+   "modules": [
+    "__main__",
+    "claim",
+    "diary",
+    "intake",
+    "inventory",
+    "package",
+    "statements",
+    "strength"
+   ],
+   "status": "resolves",
+   "heading": "Testimony certified or under oath.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.203",
+   "modules": [
+    "intake"
+   ],
+   "status": "resolves",
+   "heading": "Service records as evidence of service and character of discharge.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.303",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Principles relating to service connection.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.303(a)",
+   "modules": [
+    "intake",
+    "nexus",
+    "rebuttal",
+    "rebuttal_session",
+    "service_connection",
+    "statements"
+   ],
+   "status": "resolves",
+   "heading": "Principles relating to service connection.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.303(b)",
+   "modules": [
+    "service_connection",
+    "statements"
+   ],
+   "status": "resolves",
+   "heading": "Principles relating to service connection.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.303(d)",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Principles relating to service connection.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.304(b)",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Direct service connection; wartime and peacetime.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.304(d)",
+   "modules": [
+    "evidence",
+    "intake",
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Direct service connection; wartime and peacetime.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.304(f)",
+   "modules": [
+    "nexus",
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Direct service connection; wartime and peacetime.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.304(f)(3)",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Direct service connection; wartime and peacetime.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.304(f)(5)",
+   "modules": [
+    "intake",
+    "inventory"
+   ],
+   "status": "resolves",
+   "heading": "Direct service connection; wartime and peacetime.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.306",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Aggravation of preservice disability.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.306(a)",
+   "modules": [
+    "nexus",
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Aggravation of preservice disability.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.307",
+   "modules": [
+    "discovery"
+   ],
+   "status": "resolves",
+   "heading": "Presumptive service connection for chronic, tropical, or prisoner-of-war related disease, disease associated with exposure to certain herbicide agents, or disease associated with exposure to contaminants in the water supply at Camp Lejeune; wartime and service on or after January 1, 1947.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.307(a)(1)",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Presumptive service connection for chronic, tropical, or prisoner-of-war related disease, disease associated with exposure to certain herbicide agents, or disease associated with exposure to contaminants in the water supply at Camp Lejeune; wartime and service on or after January 1, 1947.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.307(a)(3)",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Presumptive service connection for chronic, tropical, or prisoner-of-war related disease, disease associated with exposure to certain herbicide agents, or disease associated with exposure to contaminants in the water supply at Camp Lejeune; wartime and service on or after January 1, 1947.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.307(a)(5)",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Presumptive service connection for chronic, tropical, or prisoner-of-war related disease, disease associated with exposure to certain herbicide agents, or disease associated with exposure to contaminants in the water supply at Camp Lejeune; wartime and service on or after January 1, 1947.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.307(a)(6)",
+   "modules": [
+    "discovery",
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Presumptive service connection for chronic, tropical, or prisoner-of-war related disease, disease associated with exposure to certain herbicide agents, or disease associated with exposure to contaminants in the water supply at Camp Lejeune; wartime and service on or after January 1, 1947.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.307(a)(6)(ii)",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Presumptive service connection for chronic, tropical, or prisoner-of-war related disease, disease associated with exposure to certain herbicide agents, or disease associated with exposure to contaminants in the water supply at Camp Lejeune; wartime and service on or after January 1, 1947.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.307(a)(6)(iii)",
+   "modules": [
+    "discovery"
+   ],
+   "status": "resolves",
+   "heading": "Presumptive service connection for chronic, tropical, or prisoner-of-war related disease, disease associated with exposure to certain herbicide agents, or disease associated with exposure to contaminants in the water supply at Camp Lejeune; wartime and service on or after January 1, 1947.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.307(a)(6)(iv)",
+   "modules": [
+    "discovery"
+   ],
+   "status": "resolves",
+   "heading": "Presumptive service connection for chronic, tropical, or prisoner-of-war related disease, disease associated with exposure to certain herbicide agents, or disease associated with exposure to contaminants in the water supply at Camp Lejeune; wartime and service on or after January 1, 1947.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.307(a)(6)(v)",
+   "modules": [
+    "discovery"
+   ],
+   "status": "resolves",
+   "heading": "Presumptive service connection for chronic, tropical, or prisoner-of-war related disease, disease associated with exposure to certain herbicide agents, or disease associated with exposure to contaminants in the water supply at Camp Lejeune; wartime and service on or after January 1, 1947.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.307(a)(7)",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Presumptive service connection for chronic, tropical, or prisoner-of-war related disease, disease associated with exposure to certain herbicide agents, or disease associated with exposure to contaminants in the water supply at Camp Lejeune; wartime and service on or after January 1, 1947.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.307(a)(7)(iii)",
+   "modules": [
+    "discovery"
+   ],
+   "status": "resolves",
+   "heading": "Presumptive service connection for chronic, tropical, or prisoner-of-war related disease, disease associated with exposure to certain herbicide agents, or disease associated with exposure to contaminants in the water supply at Camp Lejeune; wartime and service on or after January 1, 1947.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.307(b)",
+   "modules": [
+    "service_connection",
+    "statements"
+   ],
+   "status": "resolves",
+   "heading": "Presumptive service connection for chronic, tropical, or prisoner-of-war related disease, disease associated with exposure to certain herbicide agents, or disease associated with exposure to contaminants in the water supply at Camp Lejeune; wartime and service on or after January 1, 1947.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.307(d)",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Presumptive service connection for chronic, tropical, or prisoner-of-war related disease, disease associated with exposure to certain herbicide agents, or disease associated with exposure to contaminants in the water supply at Camp Lejeune; wartime and service on or after January 1, 1947.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.309",
+   "modules": [
+    "discovery"
+   ],
+   "status": "resolves",
+   "heading": "Disease subject to presumptive service connection.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.309(a)",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Disease subject to presumptive service connection.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.309(c)",
+   "modules": [
+    "discovery",
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Disease subject to presumptive service connection.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.309(c)(1)",
+   "modules": [
+    "discovery",
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Disease subject to presumptive service connection.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.309(c)(2)",
+   "modules": [
+    "discovery",
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Disease subject to presumptive service connection.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.309(e)",
+   "modules": [
+    "discovery",
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Disease subject to presumptive service connection.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.309(f)",
+   "modules": [
+    "discovery",
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Disease subject to presumptive service connection.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.310",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Disabilities that are proximately due to, or aggravated by, service-connected disease or injury.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.310(a)",
+   "modules": [
+    "cfr",
+    "citations",
+    "exam_review",
+    "nexus",
+    "secondary",
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Disabilities that are proximately due to, or aggravated by, service-connected disease or injury.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.310(b)",
+   "modules": [
+    "citations",
+    "exam_review",
+    "letter",
+    "nexus",
+    "secondary",
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Disabilities that are proximately due to, or aggravated by, service-connected disease or injury.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.310(c)",
+   "modules": [
+    "secondary"
+   ],
+   "status": "resolves",
+   "heading": "Disabilities that are proximately due to, or aggravated by, service-connected disease or injury.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.312",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Cause of death.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.312(a)",
+   "modules": [
+    "inventory",
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Cause of death.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.312(b)",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Cause of death.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.312(c)(1)",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Cause of death.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.317",
+   "modules": [
+    "discovery",
+    "letter"
+   ],
+   "status": "resolves",
+   "heading": "Compensation for certain disabilities occurring in Persian Gulf veterans.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.317(a)",
+   "modules": [
+    "discovery",
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Compensation for certain disabilities occurring in Persian Gulf veterans.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.317(b)",
+   "modules": [
+    "discovery",
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Compensation for certain disabilities occurring in Persian Gulf veterans.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.317(e)(1)",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Compensation for certain disabilities occurring in Persian Gulf veterans.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.317(e)(2)",
+   "modules": [
+    "discovery"
+   ],
+   "status": "resolves",
+   "heading": "Compensation for certain disabilities occurring in Persian Gulf veterans.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.320",
+   "modules": [
+    "discovery",
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Claims based on exposure to fine particulate matter.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.320(a)(2)",
+   "modules": [
+    "discovery",
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Claims based on exposure to fine particulate matter.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.320(a)(3)",
+   "modules": [
+    "discovery",
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Claims based on exposure to fine particulate matter.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.320(a)(5)",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Claims based on exposure to fine particulate matter.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.320(a)(5)(i)",
+   "modules": [
+    "discovery"
+   ],
+   "status": "resolves",
+   "heading": "Claims based on exposure to fine particulate matter.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.320(a)(5)(ii)",
+   "modules": [
+    "discovery"
+   ],
+   "status": "resolves",
+   "heading": "Claims based on exposure to fine particulate matter.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.320(b)",
+   "modules": [
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Claims based on exposure to fine particulate matter.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.321(b)",
+   "modules": [
+    "special_ratings"
+   ],
+   "status": "resolves",
+   "heading": "General rating considerations.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.321(b)(1)",
+   "modules": [
+    "decision_audit",
+    "special_ratings"
+   ],
+   "status": "resolves",
+   "heading": "General rating considerations.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.340(a)(1)",
+   "modules": [
+    "strength"
+   ],
+   "status": "resolves",
+   "heading": "Total and permanent total ratings and unemployability.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.344",
+   "modules": [
+    "protection"
+   ],
+   "status": "resolves",
+   "heading": "Stabilization of disability evaluations.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.344(c)",
+   "modules": [
+    "protection"
+   ],
+   "status": "resolves",
+   "heading": "Stabilization of disability evaluations.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.350",
+   "modules": [
+    "special_ratings"
+   ],
+   "status": "resolves",
+   "heading": "Special monthly compensation ratings.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.350(a)",
+   "modules": [
+    "special_ratings"
+   ],
+   "status": "resolves",
+   "heading": "Special monthly compensation ratings.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.352(a)",
+   "modules": [
+    "special_ratings"
+   ],
+   "status": "resolves",
+   "heading": "Criteria for determining need for aid and attendance and “permanently bedridden.”",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.383",
+   "modules": [
+    "hearing"
+   ],
+   "status": "resolves",
+   "heading": "Special consideration for paired organs and extremities.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.400",
+   "modules": [
+    "deadlines",
+    "decision_audit"
+   ],
+   "status": "resolves",
+   "heading": "General.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.400(b)(2)(i)",
+   "modules": [
+    "deadlines"
+   ],
+   "status": "resolves",
+   "heading": "General.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.400(o)(2)",
+   "modules": [
+    "deadlines",
+    "strength"
+   ],
+   "status": "resolves",
+   "heading": "General.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.655(a)",
+   "modules": [
+    "cp_prep"
+   ],
+   "status": "resolves",
+   "heading": "Failure to report for Department of Veterans Affairs examination.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.951",
+   "modules": [
+    "protection"
+   ],
+   "status": "resolves",
+   "heading": "Preservation of disability ratings.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.951(b)",
+   "modules": [
+    "protection"
+   ],
+   "status": "resolves",
+   "heading": "Preservation of disability ratings.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.957",
+   "modules": [
+    "protection"
+   ],
+   "status": "resolves",
+   "heading": "Service connection.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.2500",
+   "modules": [
+    "deadlines",
+    "decision_audit",
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Review of decisions.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.2500(a)(2)",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Review of decisions.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.2500(b)",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Review of decisions.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.2500(c)",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Review of decisions.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.2500(c)(3)",
+   "modules": [
+    "deadlines",
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Review of decisions.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.2500(d)",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Review of decisions.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.2500(f)",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Review of decisions.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.2500(h)",
+   "modules": [
+    "strength"
+   ],
+   "status": "resolves",
+   "heading": "Review of decisions.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.2500(h)(1)",
+   "modules": [
+    "deadlines",
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Review of decisions.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.2500(h)(2)",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Review of decisions.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.2501",
+   "modules": [
+    "decision_audit",
+    "rebuttal",
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Supplemental claims.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.2501(c)",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Supplemental claims.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.2601",
+   "modules": [
+    "deadlines",
+    "decision_audit",
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Higher-level review.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.2601(d)",
+   "modules": [
+    "deadlines",
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Higher-level review.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.2601(f)",
+   "modules": [
+    "rebuttal",
+    "rebuttal_session",
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Higher-level review.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.2601(g)",
+   "modules": [
+    "rebuttal",
+    "rebuttal_session",
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Higher-level review.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.2601(h)",
+   "modules": [
+    "rebuttal",
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Higher-level review.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "3.2601(i)",
+   "modules": [
+    "rebuttal",
+    "rebuttal_session",
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Higher-level review.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.1",
+   "modules": [
+    "decision_audit"
+   ],
+   "status": "resolves",
+   "heading": "Essentials of evaluative rating.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.2",
+   "modules": [
+    "cp_prep",
+    "decision_audit",
+    "intake",
+    "rebuttal_session",
+    "strength"
+   ],
+   "status": "resolves",
+   "heading": "Interpretation of examination reports.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.7",
+   "modules": [
+    "decision_audit",
+    "strength"
+   ],
+   "status": "resolves",
+   "heading": "Higher of two evaluations.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.10",
+   "modules": [
+    "cp_prep",
+    "statements",
+    "strength"
+   ],
+   "status": "resolves",
+   "heading": "Functional impairment.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.14",
+   "modules": [
+    "decision_audit",
+    "protection"
+   ],
+   "status": "resolves",
+   "heading": "Avoidance of pyramiding.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.16",
+   "modules": [
+    "special_ratings"
+   ],
+   "status": "resolves",
+   "heading": "Total disability ratings for compensation based on unemployability of the individual.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.16(a)",
+   "modules": [
+    "__main__",
+    "special_ratings",
+    "strength"
+   ],
+   "status": "resolves",
+   "heading": "Total disability ratings for compensation based on unemployability of the individual.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.16(b)",
+   "modules": [
+    "decision_audit",
+    "special_ratings",
+    "strength"
+   ],
+   "status": "resolves",
+   "heading": "Total disability ratings for compensation based on unemployability of the individual.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.19",
+   "modules": [
+    "strength"
+   ],
+   "status": "resolves",
+   "heading": "Age in service-connected claims.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.25",
+   "modules": [
+    "changes",
+    "decision_audit",
+    "ratings",
+    "whatif"
+   ],
+   "status": "resolves",
+   "heading": "Combined ratings table.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.25(a)",
+   "modules": [
+    "ratings"
+   ],
+   "status": "resolves",
+   "heading": "Combined ratings table.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.26",
+   "modules": [
+    "changes",
+    "decision_audit",
+    "ratings"
+   ],
+   "status": "resolves",
+   "heading": "Bilateral factor.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.26(a)",
+   "modules": [
+    "ratings"
+   ],
+   "status": "resolves",
+   "heading": "Bilateral factor.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.26(d)",
+   "modules": [
+    "ratings"
+   ],
+   "status": "resolves",
+   "heading": "Bilateral factor.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.29",
+   "modules": [
+    "special_ratings"
+   ],
+   "status": "resolves",
+   "heading": "Ratings for service-connected disabilities requiring hospital treatment or observation.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.30",
+   "modules": [
+    "special_ratings"
+   ],
+   "status": "resolves",
+   "heading": "Convalescent ratings.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.30(a)",
+   "modules": [
+    "special_ratings"
+   ],
+   "status": "resolves",
+   "heading": "Convalescent ratings.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.40",
+   "modules": [
+    "citations",
+    "cp_prep",
+    "decision_audit",
+    "exam_review",
+    "intake"
+   ],
+   "status": "resolves",
+   "heading": "Functional loss.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.45",
+   "modules": [
+    "citations",
+    "cp_prep",
+    "decision_audit",
+    "exam_review"
+   ],
+   "status": "resolves",
+   "heading": "The joints.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.46",
+   "modules": [
+    "cp_prep"
+   ],
+   "status": "resolves",
+   "heading": "Accurate measurement.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.56",
+   "modules": [
+    "cp_prep"
+   ],
+   "status": "resolves",
+   "heading": "Evaluation of muscle disabilities.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.59",
+   "modules": [
+    "cp_prep",
+    "decision_audit",
+    "exam_review"
+   ],
+   "status": "resolves",
+   "heading": "Painful motion.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.68",
+   "modules": [
+    "__main__",
+    "protection"
+   ],
+   "status": "resolves",
+   "heading": "Amputation rule.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.71a",
+   "modules": [
+    "cp_prep",
+    "exam_review",
+    "secondary"
+   ],
+   "status": "resolves",
+   "heading": "Schedule of ratings—musculoskeletal system.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.73",
+   "modules": [
+    "cp_prep",
+    "exam_review"
+   ],
+   "status": "resolves",
+   "heading": "Schedule of ratings—muscle injuries.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.79",
+   "modules": [
+    "schedule"
+   ],
+   "status": "resolves",
+   "heading": "Schedule of ratings—eye.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.85",
+   "modules": [
+    "cp_prep",
+    "hearing",
+    "schedule"
+   ],
+   "status": "resolves",
+   "heading": "Evaluation of hearing impairment.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.85(b)",
+   "modules": [
+    "hearing",
+    "schedule"
+   ],
+   "status": "resolves",
+   "heading": "Evaluation of hearing impairment.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.85(c)",
+   "modules": [
+    "hearing"
+   ],
+   "status": "resolves",
+   "heading": "Evaluation of hearing impairment.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.85(d)",
+   "modules": [
+    "hearing"
+   ],
+   "status": "resolves",
+   "heading": "Evaluation of hearing impairment.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.85(e)",
+   "modules": [
+    "hearing",
+    "schedule"
+   ],
+   "status": "resolves",
+   "heading": "Evaluation of hearing impairment.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.85(f)",
+   "modules": [
+    "hearing",
+    "schedule"
+   ],
+   "status": "resolves",
+   "heading": "Evaluation of hearing impairment.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.86",
+   "modules": [
+    "cp_prep",
+    "hearing",
+    "schedule"
+   ],
+   "status": "resolves",
+   "heading": "Exceptional patterns of hearing impairment.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.86(a)",
+   "modules": [
+    "hearing"
+   ],
+   "status": "resolves",
+   "heading": "Exceptional patterns of hearing impairment.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.86(b)",
+   "modules": [
+    "hearing"
+   ],
+   "status": "resolves",
+   "heading": "Exceptional patterns of hearing impairment.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.96",
+   "modules": [
+    "cp_prep"
+   ],
+   "status": "resolves",
+   "heading": "Special provisions regarding evaluation of respiratory conditions.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.97",
+   "modules": [
+    "cp_prep"
+   ],
+   "status": "resolves",
+   "heading": "Schedule of ratings—respiratory system.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.100",
+   "modules": [
+    "cp_prep"
+   ],
+   "status": "resolves",
+   "heading": "Application of the general rating formula for diseases of the heart.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.104",
+   "modules": [
+    "cp_prep",
+    "schedule"
+   ],
+   "status": "resolves",
+   "heading": "Schedule of ratings—cardiovascular system.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.118",
+   "modules": [
+    "cp_prep",
+    "rebuttal",
+    "rebuttal_session"
+   ],
+   "status": "resolves",
+   "heading": "Schedule of ratings—skin.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.120",
+   "modules": [
+    "cp_prep"
+   ],
+   "status": "resolves",
+   "heading": "Evaluations by comparison.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.123",
+   "modules": [
+    "cp_prep",
+    "schedule"
+   ],
+   "status": "resolves",
+   "heading": "Neuritis, cranial or peripheral.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.124",
+   "modules": [
+    "cp_prep",
+    "schedule"
+   ],
+   "status": "resolves",
+   "heading": "Neuralgia, cranial or peripheral.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.124a",
+   "modules": [
+    "cp_prep",
+    "schedule"
+   ],
+   "status": "resolves",
+   "heading": "Schedule of ratings—neurological conditions and convulsive disorders.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.125",
+   "modules": [
+    "cp_prep"
+   ],
+   "status": "resolves",
+   "heading": "Diagnosis of mental disorders.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.125(a)",
+   "modules": [
+    "letter",
+    "nexus",
+    "service_connection"
+   ],
+   "status": "resolves",
+   "heading": "Diagnosis of mental disorders.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.126",
+   "modules": [
+    "cp_prep"
+   ],
+   "status": "resolves",
+   "heading": "Evaluation of disability from mental disorders.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.126(a)",
+   "modules": [
+    "cp_prep"
+   ],
+   "status": "resolves",
+   "heading": "Evaluation of disability from mental disorders.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "4.130",
+   "modules": [
+    "cp_prep",
+    "schedule"
+   ],
+   "status": "resolves",
+   "heading": "Schedule of ratings—Mental disorders.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "20.202",
+   "modules": [
+    "deadlines",
+    "rebuttal",
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Rule 202. Notice of Disagreement.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "20.202(b)(1)",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Rule 202. Notice of Disagreement.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "20.202(b)(2)",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Rule 202. Notice of Disagreement.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "20.202(b)(3)",
+   "modules": [
+    "deadlines",
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Rule 202. Notice of Disagreement.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "20.203",
+   "modules": [
+    "deadlines",
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Rule 203. Place and time of filing of Notice of Disagreement.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "20.203(b)",
+   "modules": [
+    "deadlines",
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Rule 203. Place and time of filing of Notice of Disagreement.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "20.1303",
+   "modules": [
+    "statements"
+   ],
+   "status": "resolves",
+   "heading": "Rule 1303. Nonprecedential nature of Board decisions.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "20.1400",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Rule 1400. Motions to revise Board decisions.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "20.1403",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Rule 1403. What constitutes clear and unmistakable error; what does not.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "20.1403(a)",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Rule 1403. What constitutes clear and unmistakable error; what does not.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "20.1403(c)",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Rule 1403. What constitutes clear and unmistakable error; what does not.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "20.1403(d)(1)",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Rule 1403. What constitutes clear and unmistakable error; what does not.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "20.1403(d)(2)",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Rule 1403. What constitutes clear and unmistakable error; what does not.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "20.1403(d)(3)",
+   "modules": [
+    "rebuttal_session",
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Rule 1403. What constitutes clear and unmistakable error; what does not.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "20.1403(e)",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Rule 1403. What constitutes clear and unmistakable error; what does not.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "20.1404(b)",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Rule 1404. Filing and pleading requirements; withdrawal.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "20.1404(c)",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Rule 1404. Filing and pleading requirements; withdrawal.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "regulation",
+   "cite": "20.1411",
+   "modules": [
+    "review_options"
+   ],
+   "status": "resolves",
+   "heading": "Rule 1411. Relationship to other statutes.",
+   "holding": "",
+   "text": ""
+  },
+  {
+   "kind": "case",
+   "cite": "Buchanan v. Nicholson, 451 F.3d 1331 (Fed. Cir. 2006)",
+   "modules": [
+    "evidence",
+    "exam_review",
+    "rebuttal_session",
+    "statements"
+   ],
+   "status": "verified",
+   "heading": "",
+   "holding": "Lay evidence cannot be found not credible merely because it lacks contemporaneous medical records; competent lay evidence can be sufficient on its own",
+   "text": ""
+  },
+  {
+   "kind": "case",
+   "cite": "Jandreau v. Nicholson, 492 F.3d 1372 (Fed. Cir. 2007)",
+   "modules": [
+    "evidence",
+    "statements"
+   ],
+   "status": "verified",
+   "heading": "",
+   "holding": "Lay evidence can establish a diagnosis when the layperson can identify the condition, reports a contemporaneous diagnosis, or describes symptoms that support a later diagnosis; complex diagnoses need medical expertise",
+   "text": ""
+  },
+  {
+   "kind": "case",
+   "cite": "Davidson v. Shinseki, 581 F.3d 1313 (Fed. Cir. 2009)",
+   "modules": [
+    "statements"
+   ],
+   "status": "verified",
+   "heading": "",
+   "holding": "Lay evidence may not be categorically rejected on diagnosis or nexus",
+   "text": ""
+  },
+  {
+   "kind": "case",
+   "cite": "Layno v. Brown, 6 Vet. App. 465 (1994)",
+   "modules": [
+    "statements"
+   ],
+   "status": "verified",
+   "heading": "",
+   "holding": "Lay testimony is competent to establish observable symptoms",
+   "text": ""
+  },
+  {
+   "kind": "case",
+   "cite": "Barr v. Nicholson, 21 Vet. App. 303 (2007)",
+   "modules": [
+    "statements"
+   ],
+   "status": "verified",
+   "heading": "",
+   "holding": "Lay testimony is competent on conditions with unique, readily identifiable features (varicose veins)",
+   "text": ""
+  },
+  {
+   "kind": "case",
+   "cite": "Caluza v. Brown, 7 Vet. App. 498 (1995), aff'd, 78 F.3d 604 (Fed. Cir. 1996)",
+   "modules": [
+    "evidence",
+    "statements"
+   ],
+   "status": "verified",
+   "heading": "",
+   "holding": "Credibility may turn on internal consistency, facial plausibility, and consistency with other evidence",
+   "text": ""
+  },
+  {
+   "kind": "case",
+   "cite": "Nieves-Rodriguez v. Peake, 22 Vet. App. 295 (2008)",
+   "modules": [
+    "evidence",
+    "exam_review",
+    "rebuttal_session"
+   ],
+   "status": "verified",
+   "heading": "",
+   "holding": "A medical opinion's value lies in its reasoning; the report must contain clear conclusions and supporting data",
+   "text": ""
+  },
+  {
+   "kind": "case",
+   "cite": "Reonal v. Brown, 5 Vet. App. 458 (1993)",
+   "modules": [
+    "evidence"
+   ],
+   "status": "verified",
+   "heading": "",
+   "holding": "An opinion based on an inaccurate factual premise has no probative value",
+   "text": ""
+  },
+  {
+   "kind": "case",
+   "cite": "Stefl v. Nicholson, 21 Vet. App. 120 (2007)",
+   "modules": [
+    "evidence",
+    "exam_review"
+   ],
+   "status": "verified",
+   "heading": "",
+   "holding": "A medical opinion must support its conclusion with analysis; adequacy of examinations",
+   "text": ""
+  },
+  {
+   "kind": "case",
+   "cite": "Sharp v. Shulkin, 29 Vet. App. 26 (2017)",
+   "modules": [
+    "cp_prep",
+    "decision_audit",
+    "exam_review"
+   ],
+   "status": "verified",
+   "heading": "",
+   "holding": "Examiners must estimate functional loss during flare-ups from the record and the veteran's account, or explain why they cannot",
+   "text": ""
+  },
+  {
+   "kind": "case",
+   "cite": "Fenderson v. West, 12 Vet. App. 119 (1999)",
+   "modules": [
+    "decision_audit"
+   ],
+   "status": "verified",
+   "heading": "",
+   "holding": "When an initial rating is appealed, separate ratings may be assigned for separate periods based on the facts found (staged ratings)",
+   "text": ""
+  },
+  {
+   "kind": "case",
+   "cite": "Hart v. Mansfield, 21 Vet. App. 505 (2007)",
+   "modules": [
+    "decision_audit"
+   ],
+   "status": "verified",
+   "heading": "",
+   "holding": "Staged ratings also apply to increased-rating claims when the facts show distinct periods with symptoms warranting different ratings",
+   "text": ""
+  },
+  {
+   "kind": "case",
+   "cite": "Lynch v. McDonough, 21 F.4th 776 (Fed. Cir. 2021) (en banc)",
+   "modules": [
+    "evidence"
+   ],
+   "status": "not verified",
+   "heading": "",
+   "holding": "The benefit of the doubt applies when the evidence is in approximate balance; a claim fails only when the evidence persuasively favors the other side",
+   "text": ""
+  },
+  {
+   "kind": "case",
+   "cite": "Bloom v. West, 12 Vet. App. 185 (1999)",
+   "modules": [
+    "evidence",
+    "exam_review"
+   ],
+   "status": "not verified",
+   "heading": "",
+   "holding": "Opinions phrased as \"could\" or \"may\" are speculative",
+   "text": ""
+  }
+ ]
+}

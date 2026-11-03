@@ -1,0 +1,239 @@
+{
+ "$id": "requirements_catalog/requirements-inventory/1.0",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "description": "Any fields beyond these are kept exactly as supplied in the catalog's stored inventory.",
+ "properties": {
+  "description": {
+   "type": "string"
+  },
+  "entries": {
+   "items": {
+    "properties": {
+     "applicability": {
+      "description": "null, or any key null, means pending",
+      "properties": {
+       "assessment_scopes": {
+        "description": "\"*\" means all",
+        "items": {
+         "type": "string"
+        },
+        "type": [
+         "array",
+         "null"
+        ]
+       },
+       "conditions": {
+        "description": "\"*\" means all",
+        "items": {
+         "type": "string"
+        },
+        "type": [
+         "array",
+         "null"
+        ]
+       },
+       "document_types": {
+        "description": "\"*\" means all",
+        "items": {
+         "type": "string"
+        },
+        "type": [
+         "array",
+         "null"
+        ]
+       },
+       "pathways": {
+        "description": "\"*\" means all",
+        "items": {
+         "type": "string"
+        },
+        "type": [
+         "array",
+         "null"
+        ]
+       }
+      },
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "cross_references": {
+      "items": {
+       "type": "string"
+      },
+      "type": [
+       "array",
+       "null"
+      ]
+     },
+     "evidence_expectation": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "explanation": {
+      "description": "Regulatory or manual explanation; null leaves the item visible and unresolved.",
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "id": {
+      "description": "Stable ID. If absent, one is generated from the entry's content (auto-<hash>) and reported.",
+      "type": "string"
+     },
+     "requirement": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "source_refs": {
+      "items": {
+       "properties": {
+        "section": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "source_id": {
+         "type": "string"
+        }
+       },
+       "type": "object"
+      },
+      "type": [
+       "array",
+       "null"
+      ]
+     },
+     "supersedes": {
+      "items": {
+       "type": "string"
+      },
+      "type": [
+       "array",
+       "null"
+      ]
+     },
+     "title": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "type": "object"
+   },
+   "type": "array"
+  },
+  "inventory_format": {
+   "const": "requirements-inventory/1.0"
+  },
+  "inventory_id": {
+   "type": "string"
+  },
+  "sources": {
+   "items": {
+    "properties": {
+     "accessed_at": {
+      "description": "null when unknown; never inferred",
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "cache_path": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "citation": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "currency": {
+      "description": "current or historical; null when unknown",
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "effective_date": {
+      "description": "null when unknown; never inferred",
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "historical_applicability": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "origin": {
+      "description": "cached or online; null when unknown",
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "revision_date": {
+      "description": "null when unknown; never inferred",
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "section": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "sha256": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "source_id": {
+      "type": "string"
+     },
+     "source_type": {
+      "description": "statute, regulation, manual_guidance, or project_rule; anything else is kept and reported as unsupported",
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "url": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "source_id"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  }
+ },
+ "required": [
+  "inventory_format",
+  "inventory_id",
+  "entries"
+ ],
+ "title": "Requirements inventory (input)",
+ "type": "object"
+}

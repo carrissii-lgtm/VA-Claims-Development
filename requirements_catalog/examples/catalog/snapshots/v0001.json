@@ -1,0 +1,16 @@
+{
+ "catalog_id": "sample-requirements-catalog",
+ "change_note": "Catalog created.",
+ "created_at": "2026-11-03T12:00:00+00:00",
+ "decision_attempts": [],
+ "decisions": [],
+ "inventories": [],
+ "items": {},
+ "parent_version": null,
+ "proposals": [],
+ "reports": [],
+ "schema_version": "1.0",
+ "snapshot_sha256": "e320570cb799a67b5f954dd93c6f77458737e1d820fdb8f41108ef94c09342ea",
+ "sources": {},
+ "version": 1
+}

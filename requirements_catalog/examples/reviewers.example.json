@@ -1,0 +1,7 @@
+{
+ "_warning": "FICTIONAL TEST KEYS for the examples and tests only. Real reviewer keys never go in the repository.",
+ "reviewers": {
+  "reviewer-a (sample)": "fictional-test-key-a",
+  "proposer-1 (sample)": "fictional-test-key-p"
+ }
+}

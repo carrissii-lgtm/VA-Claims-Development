@@ -1,0 +1,83 @@
+{
+ "$id": "requirements_catalog/requirements-catalog-definitions/1.0",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "properties": {
+  "catalog_id": {
+   "type": "string"
+  },
+  "catalog_version": {
+   "type": "integer"
+  },
+  "export_format": {
+   "const": "requirements-catalog-definitions/1.0"
+  },
+  "items": {
+   "items": {
+    "properties": {
+     "dependency_hash": {
+      "type": "string"
+     },
+     "item_hash": {
+      "type": "string"
+     },
+     "item_id": {
+      "type": "string"
+     },
+     "origins": {
+      "type": "array"
+     },
+     "status": {
+      "enum": [
+       "active",
+       "pending_review",
+       "omitted",
+       "not_applicable",
+       "merged",
+       "superseded"
+      ]
+     },
+     "variants": {
+      "type": [
+       "array",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "item_id",
+     "status",
+     "origins",
+     "item_hash",
+     "dependency_hash"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  },
+  "snapshot_sha256": {
+   "type": "string"
+  },
+  "sources": {
+   "items": {
+    "required": [
+     "source_id",
+     "record",
+     "variants",
+     "origins"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  }
+ },
+ "required": [
+  "export_format",
+  "catalog_id",
+  "catalog_version",
+  "snapshot_sha256",
+  "items",
+  "sources"
+ ],
+ "title": "Checklist definitions (export)",
+ "type": "object"
+}
