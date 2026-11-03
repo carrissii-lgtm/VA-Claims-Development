@@ -52,6 +52,7 @@ Anthropic API credentials (`ANTHROPIC_API_KEY`); it uses Claude Opus 5.5 and cos
 
 ```bash
 python -m vaclaims claim examples/claim_sleep_apnea.json --out-dir report/   # everything at once for one claim
+# A full worked example, from service records to the next step after a decision: examples/full_claim_sample/README.md
 python -m vaclaims cite "38 CFR 3.310(b)"          # quote a regulation
 python -m vaclaims search "tinnitus" --part 4       # search Title 38
 python -m vaclaims dc 9411                          # a diagnostic code and its criteria

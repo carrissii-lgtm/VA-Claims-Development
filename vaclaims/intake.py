@@ -86,6 +86,12 @@ def classify(text: str) -> tuple[DocType | None, list[str]]:
         hits = [p for p in t.patterns if re.search(p, text, re.I)]
         if len(hits) > len(best_hits):
             best, best_hits = t, hits
+    # A medical opinion names the records it reviewed (service treatment records, progress notes); its probability
+    # language, not those mentions, decides what it is.
+    opinion = next(t for t in DOC_TYPES if t.key == "nexus_opinion")
+    opinion_hits = [p for p in opinion.patterns if re.search(p, text, re.I)]
+    if best is not None and best.key in ("str", "treatment") and opinion_hits:
+        return opinion, opinion_hits
     return best, best_hits
 
 

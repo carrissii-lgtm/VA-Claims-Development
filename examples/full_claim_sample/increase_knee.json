@@ -1,0 +1,15 @@
+{
+ "_note": "Fictional sample: the left knee rating Alex Sample (sample) disagrees with, measured as an increase.",
+ "claim_type": "increased_rating",
+ "condition": "Left knee degenerative joint disease (sample)",
+ "diagnostic_code": "5260",
+ "current_rating": 10,
+ "last_decision_date": "2026-02-10",
+ "claim_date": "2026-11-03",
+ "evidence": [
+  {"description": "Orthopedic clinic, December 2025: flexion to 40, to 30 on repetition; flare-ups 2-3 times a week (sample)",
+   "kind": "medical", "date": "2025-12-08", "shows": ["criteria", "function"], "rating_shown": 20},
+  {"description": "Veteran's flare-up diary, March-May 2026 (sample)", "kind": "lay", "date": "2026-05-31",
+   "shows": ["worsening", "function"]}
+ ]
+}

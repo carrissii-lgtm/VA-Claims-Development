@@ -1,0 +1,7 @@
+{
+ "_note": "(sample) A nexus letter that lists the service records it reviewed must still read as a medical opinion.",
+ "document": "../full_claim_sample/documents/03_nexus_letter_knee.txt",
+ "kind": "intake",
+ "theory": "direct",
+ "expected": {"type": "nexus_opinion", "elements": ["nexus"]}
+}

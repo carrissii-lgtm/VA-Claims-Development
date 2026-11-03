@@ -1,0 +1,102 @@
+{
+ "theory": "direct",
+ "intake": {
+  "veteran_name": "Alex Sample (sample)",
+  "condition": "left knee degenerative joint disease",
+  "diagnosis": "degenerative joint disease of the left knee, confirmed by X-ray in November 2024",
+  "service": "the Army from 2006 to 2012 as a motor transport operator, including a 2008 deployment to Iraq",
+  "in_service_event": "a left knee injury in March 2008 when he jumped from a vehicle during convoy operations",
+  "symptom_onset": "in March 2008, at the injury",
+  "course": "Knee pain was treated in service in 2008 and 2010, reported at separation in 2012, and has continued since",
+  "records": [
+   "Service treatment records (2006-2012), including the March 2008 injury and the June 2012 separation exam",
+   "Example Orthopedic Clinic records (2024-2025), including X-rays",
+   "VA examination, September 2025"
+  ],
+  "lay_statements": [
+   "A fellow soldier saw the March 2008 injury and the limp and brace afterward."
+  ],
+  "contrary_evidence": [
+   "the September 2025 VA examiner said the sprain resolved and noted no treatment from 2012 to 2024"
+  ],
+  "other_possible_causes": [
+   "age",
+   "weight",
+   "civilian work"
+  ]
+ },
+ "diagnostic_code": "5260",
+ "nexus_letter": "documents/03_nexus_letter_knee.txt",
+ "current_ratings": [],
+ "evidence": {
+  "current_disability": [
+   {
+    "description": "Orthopedic clinic, November 2024: DJD left knee by X-ray",
+    "kind": "medical_record",
+    "favorable": true,
+    "ratings": {
+     "competence": "strong",
+     "factual_accuracy": "strong",
+     "contemporaneity": "strong",
+     "consistency": "strong"
+    }
+   }
+  ],
+  "in_service": [
+   {
+    "description": "STRs: March 2008 left knee injury; 2010 knee pain; 2012 separation exam knee trouble",
+    "kind": "official_record",
+    "favorable": true,
+    "ratings": {
+     "competence": "strong",
+     "factual_accuracy": "strong",
+     "contemporaneity": "strong",
+     "consistency": "strong"
+    }
+   },
+   {
+    "description": "Buddy statement: saw the March 2008 injury",
+    "kind": "lay_statement",
+    "favorable": true,
+    "ratings": {
+     "competence": "strong",
+     "factual_accuracy": "strong",
+     "contemporaneity": "adequate",
+     "consistency": "strong"
+    }
+   }
+  ],
+  "nexus": [
+   {
+    "description": "Private orthopedic opinion, June 2025: at least as likely as not, with rationale",
+    "kind": "medical_opinion",
+    "favorable": true,
+    "ratings": {
+     "competence": "strong",
+     "factual_accuracy": "strong",
+     "rationale": "strong",
+     "certainty": "strong",
+     "consistency": "strong"
+    }
+   },
+   {
+    "description": "VA exam, September 2025: less likely than not; says the sprain resolved, ignores 2010 and 2012 records and the buddy statement",
+    "kind": "medical_opinion",
+    "favorable": false,
+    "ratings": {
+     "competence": "strong",
+     "factual_accuracy": "weak",
+     "rationale": "weak",
+     "certainty": "strong",
+     "consistency": "adequate"
+    }
+   }
+  ]
+ },
+ "statements": [
+  {
+   "file": "documents/04_buddy_statement.txt",
+   "element": "in_service"
+  }
+ ]
+}

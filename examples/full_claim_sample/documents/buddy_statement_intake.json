@@ -1,0 +1,18 @@
+{
+  "form": "21-10210",
+  "author_name": "Chris Example (sample)",
+  "veteran_name": "Alex Sample (sample)",
+  "claimed_issue": "left knee condition, from an injury in service",
+  "relationship": "served_with",
+  "relationship_detail": "fellow soldier in the same transport platoon",
+  "known_since": "2007, when we were assigned to the same platoon",
+  "observations": [
+    {"when": "March 2008", "where": "a convoy in Iraq", "what": "I saw Alex jump from the back of our truck when we took fire, land with the left leg twisted, and go down holding the knee"},
+    {"when": "the weeks after the injury", "where": "our forward operating base", "what": "I saw Alex wear a knee brace and limp, and stop during ruck marches because of the knee"},
+    {"when": "2008 to 2010", "where": "garrison and field training", "what": "I saw Alex ice the knee after long days and ask to drive rather than walk patrols"}
+  ],
+  "before": "Before March 2008 Alex ran the platoon's physical training runs without trouble",
+  "after": "Alex could no longer run long distances and favored the left leg",
+  "frequency": "I saw the limp and the icing most weeks we were together",
+  "daily_impact": ["Alex switched from running to the bike for fitness tests", "Alex avoided kneeling during vehicle maintenance"]
+}

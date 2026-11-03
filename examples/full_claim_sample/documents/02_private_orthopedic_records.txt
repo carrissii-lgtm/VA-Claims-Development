@@ -1,0 +1,20 @@
+SAMPLE FOR TESTING AND ILLUSTRATION ONLY - fictional private orthopedic clinic records for Alex Sample (sample).
+
+Example Orthopedic Clinic - progress note, 12 November 2024
+Chief complaint: left knee pain, worse over the past two years; pain climbing stairs, kneeling, and after standing
+more than an hour at work.
+History of present illness: Left knee injured in 2008 in the Army (jumped from a vehicle); pain on and off since,
+self-treated with over-the-counter medicine after discharge in 2012.
+Exam: mild effusion, crepitus, medial joint line tenderness. Range of motion: flexion 0 to 95 degrees with pain
+at end range; extension full.
+X-ray, left knee, 3 views: medial joint space narrowing and osteophytes.
+Assessment and plan: diagnosis - degenerative joint disease (osteoarthritis), left knee, post-traumatic pattern.
+Plan: physical therapy, NSAIDs, consider injection.
+
+Example Orthopedic Clinic - progress note, 8 December 2025
+Chief complaint: left knee pain much worse since fall; flare-ups two to three times a week lasting a day, with
+the knee "locking" and swelling; missed four days of work last month.
+Exam: moderate effusion. Range of motion: flexion 0 to 40 degrees, painful from 30 degrees; extension full.
+Repetitive use (three repetitions): flexion reduced to 30 degrees from pain and fatigue.
+Assessment: degenerative joint disease, left knee, progressing; functional loss during flare-ups.
+Plan: corticosteroid injection; cane for flare-ups; MRI if no improvement.
