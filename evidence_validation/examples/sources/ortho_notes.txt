@@ -1,15 +1,0 @@
-SAMPLE FOR TESTING ONLY - fictional orthopedic clinic records for Alex Sample (sample).
-
-Example Orthopedic Clinic - progress note, 12 November 2024
-Chief complaint: left knee pain, worse over two years.
-Exam: Range of motion: left knee flexion 0 to 95 degrees with pain at end range; extension full.
-X-ray, left knee, 3 views: shows medial joint space narrowing and osteophytes.
-Assessment: degenerative joint disease, left knee.
-SAMPLE FOR TESTING ONLY - fictional orthopedic clinic records, page 2.
-
-Example Orthopedic Clinic - progress note, 8 December 2025
-Chief complaint: left knee flare-ups two to three times a week lasting a day.
-Exam: left knee flexion 0 to 40 degrees, painful from 30 degrees; extension full.
-Repetitive use (three repetitions): left knee flexion reduced to 30 degrees from pain and fatigue.
-During flare-ups the patient estimates flexion is limited to about 20 degrees.
-Plan: corticosteroid injection; MRI of the left knee if no improvement in six weeks.
