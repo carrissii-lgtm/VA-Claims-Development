@@ -5,7 +5,7 @@ status, and what to request next, including which records VA must help obtain (3
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .evidence import weigh_element
+from .evidence import weigh, weigh_element
 from .intake import IntakeResult, intake
 from .service_connection import THEORIES
 
@@ -21,6 +21,9 @@ SOURCES = {
     "medical_opinion": ("A medical opinion on the link", "A private opinion (see the nexus checklist), or a VA "
                         "examination, which VA must provide when the § 3.159(c)(4)(i) conditions are met.",
                         "3.159(c)(4)(i)"),
+    "death_records": ("Death certificate, autopsy report, and final hospital records", "Request them from the state "
+                      "vital records office and the treating hospital; VA weighs autopsy reports particularly "
+                      "(§ 3.312(a)).", "3.312(a)"),
     "lay_statements": ("Certified lay or buddy statements", "From people who saw the events or symptoms; must be "
                        "certified (§ 3.200(b)).", "3.200(b)"),
 }
@@ -33,6 +36,8 @@ ELEMENT_SOURCES = {
     "not_natural_progress": ("medical_opinion",), "service": ("service_records",), "exposure": ("service_records",),
     "pow_status": ("service_records",), "service_connected": ("va_records",), "increase": ("service_records",),
     "preexisting": ("service_records",), "objective_indications": ("va_records", "lay_statements"),
+    "death_record": ("death_records",), "principal_or_contributory": ("medical_opinion",),
+    "not_willful_misconduct": ("death_records",), "total_rating_period": ("va_records",),
 }
 PERSONAL_ASSAULT_SOURCES = (
     "Records from law enforcement authorities, rape crisis centers, mental health counseling centers, hospitals, or "
@@ -58,10 +63,10 @@ class ElementInventory:
 def build(theory: str, results: list[IntakeResult], personal_assault: bool = False) -> list[ElementInventory]:
     rows = []
     for element in THEORIES[theory].elements:
-        docs = [r for r in results if element.key in r.elements and r.evidence is not None]
-        listed = [(r.file, r.weight, r.evidence.favorable) for r in docs]
+        docs = [r for r in results if element.key in r.elements and r.evidence_for(element.key) is not None]
+        listed = [(r.file, weigh(r.evidence_for(element.key)).weight, r.evidence_for(element.key).favorable) for r in docs]
         if docs:
-            weighed = weigh_element([r.evidence for r in docs])
+            weighed = weigh_element([r.evidence_for(element.key) for r in docs])
             status, detail = weighed.outcome, weighed.explanation
         else:
             status, detail = "no evidence", "Nothing uploaded yet supports this element."

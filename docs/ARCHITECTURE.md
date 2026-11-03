@@ -29,7 +29,7 @@ service records ─┘        ▼           ▼               C&P prep sheet
 - **AI boundary:** AI (ChatGPT via `prompts/`, or Claude via `--ai`) only writes prose or reads documents. Its output
   always passes back through a check: `nexus review`, `verify_reading`, or user confirmation in the rebuttal session.
 
-## 2. Claim strength meters (next to build)
+## 2. Claim strength meters (built: `vaclaims/strength.py`)
 
 ### Principles
 
@@ -109,7 +109,7 @@ CLI: `python -m vaclaims strength claim.json --docs private/*.txt [--json]`.
 
 Each entry gives where it plugs in, its interface, the rules it must keep, and what has to be true before it ships.
 
-### 3.1 Removing identifiers before AI
+### 3.1 Removing identifiers before AI (built: `vaclaims/deid.py`)
 
 - **Plugs in:** one function every AI handoff passes through: the `prompts/` workflows and the `--ai` options.
 - **Interface:** `deidentify(text) -> (clean_text, key)` and `reidentify(text, key)`; the key stays local in
@@ -139,12 +139,12 @@ Each entry gives where it plugs in, its interface, the rules it must keep, and w
 - **Interface:** dated entries mapped to the diagnostic code's criteria (flare-ups, episodes, missed work).
 - **Rules:** entries are the veteran's own observations (§ 3.159(a)(2)); certified when submitted (§ 3.200(b)).
 
-### 3.5 Survivor benefits
+### 3.5 Survivor benefits (built: theories `cause_of_death` and `dic_total_disability`)
 
 - **Scope:** dependency and indemnity compensation and service-connected cause of death (§ 3.5; § 3.312).
 - **Plugs in:** new theory entries in `service_connection.THEORIES`; reuses evidence weighing and statements.
 
-### 3.6 Accuracy evaluation on real cases
+### 3.6 Accuracy evaluation on real cases (framework built: `vaclaims/evaluate.py`; real cases still needed)
 
 - **Interface:** a folder of de-identified real decision letters, exams, and records with expected results; a
   command that reports how often intake, the letter reader, and the exam review get them right.

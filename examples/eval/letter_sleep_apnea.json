@@ -1,0 +1,16 @@
+{
+ "document": "../decision_letter_sample.txt",
+ "kind": "decision_letter",
+ "expected": {
+  "decision_date": "March 1, 2026",
+  "outcomes": [
+   "denied",
+   "continued"
+  ],
+  "favorable_findings": 2,
+  "problems": [
+   "missing_evidence",
+   "inadequate_exam"
+  ]
+ }
+}

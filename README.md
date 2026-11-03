@@ -13,7 +13,7 @@ especially case law, before relying on it in a filing.
 | Citation lookup | `vaclaims/cfr.py` | Exact regulation text for any Title 38 citation, down to the paragraph (`3.159(c)(4)(i)`), plus full-text search including rating tables |
 | Rating engine | `vaclaims/ratings.py` | Combined ratings under § 4.25 and the § 4.26 bilateral factor, with each step shown; tested against every cell of § 4.25 Table I |
 | Diagnostic codes | `vaclaims/schedule.py` | All Part 4 diagnostic codes with criteria and percentages, shared formulas (mental, spine, heart, eye, skin…), and "rate under" pointers |
-| Service connection | `vaclaims/service_connection.py` | Element checklists for direct, PTSD, secondary, presumptive (chronic, herbicide, Camp Lejeune, POW, Gulf War, burn pits), and aggravation, each element tied to its paragraph |
+| Service connection | `vaclaims/service_connection.py` | Element checklists for direct, PTSD, secondary, presumptive (chronic, herbicide, Camp Lejeune, POW, Gulf War, burn pits), aggravation, and survivor benefits (service-connected cause of death, § 3.312; long-term total rating, § 3.22), each element tied to its paragraph |
 | Evidence rubric | `vaclaims/evidence.py` | Probative-weight scoring (competence, factual accuracy, rationale, certainty, consistency, timing, plausibility) and element weighing under the benefit-of-the-doubt rule, § 3.102 |
 | Nexus letters | `vaclaims/nexus.py` | A printable checklist for the clinician, tailored to the theory (ready-made in `examples/nexus_checklists/`), and a review of a draft letter that flags hedging, a missing standard or rationale, unanswered causation/aggravation, and more |
 | Letter drafts | `vaclaims/letter.py` | A draft nexus letter built from the veteran's intake for the clinician to edit and sign only if they agree; medical judgment, findings, and literature are left as `[DOCTOR: ...]` items. Optional Claude polish (`--ai`) |
@@ -34,6 +34,9 @@ especially case law, before relying on it in a filing.
 | Hearing loss | `vaclaims/hearing.py` | DC 6100 ratings from audiogram results: § 4.85 Tables VI, VIa, and VII (transcribed from the eCFR images) and the § 4.86 exceptional patterns |
 | Rebuttal session | `vaclaims/rebuttal_session.py` | Interactive rebuttal for a chat interface: proposes points from the documents, asks the user one question at a time, accepts the user's own disagreements, and renders a memo from confirmed points only; `TOOLS` gives the function definitions for Claude or ChatGPT tool use |
 | Symptom diary | `vaclaims/diary.py` | Dated entries of the veteran's own observations, summarized as the rates the code's criteria use (attacks per month, episodes per year, weeks incapacitated) beside those criteria, with a certification for submission |
+| Claim strength | `vaclaims/strength.py` | Three headline meters (will it be granted, what is it worth, is it ready) over element meters for the claim's theory and meters for weight and credibility, rating, effective date, review option, and readiness; each with its regulation and next step; never a percentage of winning |
+| Identifier removal | `vaclaims/deid.py` | Replaces Social Security and VA file numbers, birth dates, addresses, phone numbers, emails, and listed names with placeholders before a document goes to an AI, and restores them afterward; the key stays local. Does not catch city names or unlisted names; read before sending |
+| Accuracy evaluation | `vaclaims/evaluate.py` | Runs the letter reader, intake, and exam review on cases with recorded correct results and reports how often they agree; fictional format samples in `examples/eval/`, real de-identified cases in `private/eval/` |
 | Board examples | `vaclaims/bva.py` | 937 Board reasoning sentences from 75 decisions, searchable by rubric factor |
 | Whole claim | `vaclaims/claim.py` | Runs one claim file through every step: the nexus letter review feeds the evidence assessment, gaps become review-option problems, and the diagnostic code drives the C&P prep sheet and a what-if combined rating; writes a report with next steps and deadlines |
 | Change tracking | `vaclaims/changes.py` | Snapshot of every section; reports which sections changed in a new edition and which features depend on them |
@@ -73,6 +76,9 @@ python -m vaclaims protect --rating "PTSD:50:2013-01-01:2013-01-01:9411" --propo
 python -m vaclaims hearing --right 30,45,60,65,88 --left 25,70,75,80,76   # hearing loss rating
 python -m vaclaims rebuttal-session start --input examples/rebuttal_input_sample.json   # then next / answer / add / render
 python -m vaclaims diary summary examples/diary_migraine_sample.json   # symptom log against the criteria (new / add / summary)
+python -m vaclaims strength examples/claim_sleep_apnea.json --docs examples/nexus_letter_strong.txt   # strength meters
+python -m vaclaims deid redact private/letter.txt --name "John Doe" --out private/letter.redacted.txt   # before ChatGPT
+python -m vaclaims evaluate private/eval       # reader accuracy on real de-identified cases
 python -m vaclaims prep 5260 --out prep.md          # C&P exam prep sheet for a diagnostic code
 python -m vaclaims options --notice-date 2026-03-01 --problem weak_medical_opinion   # best review option after a denial
 python -m vaclaims cue "rated under the wrong code" --final --outcome-changes --undebatable   # CUE screen
@@ -99,7 +105,8 @@ ChatGPT does the AI work; the toolkit prepares it and checks it, so nothing unve
 - **Tools:** `python -m vaclaims rebuttal-session tools --format openai` prints the rebuttal tools in ChatGPT's
   function format. Calling them live requires the toolkit to run where ChatGPT can reach it (for example, a hosted
   service behind a Custom GPT Action).
-- **Privacy:** whatever ChatGPT reads is sent to OpenAI. Remove names and identifiers first where possible.
+- **Privacy:** whatever ChatGPT reads is sent to OpenAI. Run `deid redact` first, and `deid restore` on what
+  comes back; the key never leaves your computer.
 
 The `--ai` options call Anthropic's Claude instead and are optional.
 
@@ -107,6 +114,10 @@ The `--ai` options call Anthropic's Claude instead and are optional.
 
 See [data/README.md](data/README.md) for sources and editions. `data/derived/` is generated by
 `python -m vaclaims build`.
+
+A GitHub Actions workflow (`.github/workflows/regulation-check.yml`) downloads Title 38 on the 3rd of each month and
+reports any change from the saved snapshot in the run summary. It changes nothing; run it by hand from the Actions
+tab at any time.
 
 Planned next steps are in [ROADMAP.md](ROADMAP.md); designs for the next features, including the claim strength
 meters, are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -116,8 +127,9 @@ meters, are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Hearing-loss Tables VI, VIa and VII (§ 4.85, DC 6100) are published only as images; they are transcribed in
   `vaclaims/hearing.py` (`python -m vaclaims hearing`), while the DC 6100 entry in the schedule data still points
   to the images.
-- 16 diagnostic codes have no criteria or rating instruction that could be read from the text; they are marked
-  `needs_review` in `data/derived/diagnostic_codes.json`.
+- Every diagnostic code now has criteria, a rating instruction, or a formula. For eye codes that state no rule of
+  their own, the General Rating Formula for Diseases of the Eye is inferred from the table layout and the entry says
+  so; confirm before relying on it.
 - The herbicide list in § 3.309(e) does not yet include hypertension and MGUS, which the PACT Act added to
   38 U.S.C. § 1116. The statute is not in this data.
 - `data/forms/` holds the July 2024 VA Forms 21-4138 and 21-10210 as flattened PDFs (no fillable fields), so

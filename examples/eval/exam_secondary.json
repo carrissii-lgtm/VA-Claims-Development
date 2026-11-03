@@ -1,0 +1,12 @@
+{
+ "document": "../exam_report_sample.txt",
+ "kind": "exam",
+ "theory": "secondary",
+ "expected": {
+  "defects": [
+   "aggravation_not_addressed",
+   "lay_evidence_ignored",
+   "no_rationale"
+  ]
+ }
+}

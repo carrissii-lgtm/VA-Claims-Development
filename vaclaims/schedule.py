@@ -26,7 +26,14 @@ SECTION_FORMULAS = {
     ],
 }
 # Default formulas the regulation states for a whole section ("Unless otherwise directed, use this general rating formula...").
-SECTION_DEFAULT_FORMULA = {"4.104": ("GENERAL RATING FORMULA FOR DISEASES OF THE HEART", range(7000, 7021))}
+SECTION_DEFAULT_FORMULA = {
+    "4.104": ("GENERAL RATING FORMULA FOR DISEASES OF THE HEART", range(7000, 7021)),
+    "4.79": ("General Rating Formula for Diseases of the Eye", range(6000, 6092)),
+}
+# Where the default comes from the table layout rather than an explicit statement, say so.
+DEFAULT_NOTES = {"4.79": "Inferred: no rule is stated for this code; the General Rating Formula for Diseases of the Eye "
+                         "heads the eye table and applies to codes that give no other direction. Confirm before relying "
+                         "on it."}
 # Formulas that state no code range in their own text.
 FORMULA_CODES = {"Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes": range(5243, 5244)}
 # Provisions whose rating tables eCFR publishes only as images.
@@ -108,10 +115,13 @@ class _Formula:
     name: str
     codes: set[str] = field(default_factory=set)
     criteria: list[Criterion] = field(default_factory=list)
+    preceding: set[str] = field(default_factory=set)
 
 
 _CODE_LIST_RE = re.compile(r"(?:DC'?s?|diagnostic codes?|codes?)\s+((?:\d{4}(?:\s*(?:-|–|through|to)\s*\d{4})?(?:,?\s*(?:and\s+)?)?)+)", re.I)
-_INSTRUCTION_ANYWHERE_RE = re.compile(r"\b(?:Evaluate|Rate|Rated)\b")
+_INSTRUCTION_ANYWHERE_RE = re.compile(r"\b(?:evaluate|rate|rated)\b", re.I)
+_LEADING_INSTRUCTION_RE = re.compile(r"\b(?:Evaluate|Rate|Rated)\b")
+_INLINE_RATING_RE = re.compile(r"^(.*?)\s*[—–]\s*(\d{1,3})$")
 _TITLE_INSTRUCTION_RE = re.compile(r"^(.*?)[:.]\s+((?:Evaluate|Rate|Rated|Assign)\b.*)$", re.S)
 _FORMULA_HEAD_RE = re.compile(r"^(?:General\s+)?(?:Rating\s+)?Formula\b", re.I)
 _INSTRUCTION_RE = re.compile(r"^(?:Evaluate|Rate|Rated|Assign|Separately evaluate|Alternatively)\b", re.I)
@@ -161,6 +171,9 @@ def parse_section(section) -> tuple[list[DiagnosticCode], list[_Formula]]:
             indent = int(float(indent_m.group(1))) if indent_m else 0
             values = [_rating(c) for c, _, _ in row[1:]]
             has_value = any(v is not None for v in values)
+            inline = _INLINE_RATING_RE.match(text) if not has_value else None
+            if inline and _rating(inline.group(2)) is not None:
+                text, values, has_value = inline.group(1).strip(), [_rating(inline.group(2))], True
             next_is_dc = i + 1 < len(rows) and bool(_DC_RE.match(rows[i + 1][0][0]))
             dc = _DC_RE.match(text)
             if dc and not indent:
@@ -186,8 +199,19 @@ def parse_section(section) -> tuple[list[DiagnosticCode], list[_Formula]]:
                 previous_was_dc = True
                 continue
             previous_was_dc = False
+            first_criterion = None
+            if _FORMULA_HEAD_RE.match(text) and has_value and ":" in text:
+                text, first_criterion = (part.strip() for part in text.split(":", 1))
+                has_value = False
             if _FORMULA_HEAD_RE.match(text) and not has_value and len(text) < 200:
-                current = _Formula(text.rstrip(":"), codes_in(text))
+                preceding = []
+                for prior in reversed(codes):
+                    if prior.table != table_title or prior.criteria or prior.instructions or prior.formulas:
+                        break
+                    preceding.append(prior.code)
+                current = _Formula(text.rstrip(":"), codes_in(text) or set(), preceding=set(preceding))
+                if first_criterion:
+                    current.criteria.append(Criterion(first_criterion, _ratings(columns, values)))
                 formulas.append(current)
                 stack = []
                 continue
@@ -197,18 +221,24 @@ def parse_section(section) -> tuple[list[DiagnosticCode], list[_Formula]]:
             if text.lower().startswith("note"):
                 if isinstance(current, DiagnosticCode) and not text.lower().startswith("note to"):
                     current.notes.append(text)
+                    if not current.criteria and _INSTRUCTION_ANYWHERE_RE.search(text):
+                        for prior in reversed(codes[:-1]):
+                            if prior.table != table_title or prior.criteria or prior.instructions or prior.notes:
+                                break
+                            prior.notes.append(text)
                 if codes_in_ranges(text):
                     range_notes.append(text)
                 continue
             if isinstance(current, DiagnosticCode) and not has_value and (
-                _INSTRUCTION_RE.match(text) or (not current.criteria and _INSTRUCTION_ANYWHERE_RE.search(text[:60]))
+                _INSTRUCTION_RE.match(text) or (not current.criteria and _INSTRUCTION_ANYWHERE_RE.search(text[:160]))
             ):
                 current.instructions.append(text)
                 if codes_in_ranges(text):
                     range_instructions.append(text)
                 if "General Rating Formula" in text:
                     current.formulas.append(_formula_named(text, formulas))
-                if not current.criteria:
+                # A row that only mentions rating further in may also head the criteria under it; keep it as context.
+                if not current.criteria and (_INSTRUCTION_RE.match(text) or _LEADING_INSTRUCTION_RE.search(text[:60])):
                     continue
             if not has_value and next_is_dc and _looks_like_heading(text):
                 group = text.rstrip(":.")
@@ -222,6 +252,8 @@ def parse_section(section) -> tuple[list[DiagnosticCode], list[_Formula]]:
             elif text:
                 stack.append((indent, text.rstrip(":")))
     for f in formulas:
+        if not f.codes and f.preceding:
+            f.codes = set(f.preceding)
         if f.name in FORMULA_CODES:
             f.codes = {str(c) for c in FORMULA_CODES[f.name]}
     by_code = {c.code: c for c in codes}
@@ -242,7 +274,9 @@ def parse_section(section) -> tuple[list[DiagnosticCode], list[_Formula]]:
         code.instructions.extend(t for t in range_instructions if code.code in codes_in_ranges(t) and t not in code.instructions)
         default = SECTION_DEFAULT_FORMULA.get(section.number)
         if default and int(code.code) in default[1] and not code.criteria and not code.instructions and not code.formulas:
-            code.formulas.append(next(f.name for f in formulas if f.name.upper().startswith(default[0])))
+            code.formulas.append(next(f.name for f in formulas if f.name.upper().startswith(default[0].upper())))
+            if section.number in DEFAULT_NOTES:
+                code.notes.append(DEFAULT_NOTES[section.number])
     seen = {c.code for c in codes}
     for codes_range, name in SECTION_FORMULAS.get(section.number, []):
         formulas.append(_Formula(name, {str(c) for c in codes_range}, _formula_table(section, name)))

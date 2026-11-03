@@ -1,0 +1,11 @@
+{
+ "document": "../str_sample.txt",
+ "kind": "intake",
+ "theory": "direct",
+ "expected": {
+  "type": "str",
+  "elements": [
+   "in_service"
+  ]
+ }
+}

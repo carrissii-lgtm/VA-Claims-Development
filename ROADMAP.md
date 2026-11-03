@@ -32,7 +32,8 @@ CourtListener connector) before they ship.
 
 - **Claim strength meters** (section 2): three headline meters (granted, worth, ready) over element meters that
   switch with the claim type, plus shared meters for weight and credibility, rating level, effective date,
-  review-option eligibility, and file readiness. Next to build.
+  review-option eligibility, and file readiness. Built: `vaclaims/strength.py` (claim types covered: the
+  service-connection theories; increased-rating and TDIU element meters still to add).
 - **Scaffolding** (section 3): removing identifiers before AI, a hosted service for ChatGPT, a compliance review,
   a symptom diary, survivor benefits, accuracy evaluation on real cases, and the data still missing.
 
@@ -130,7 +131,7 @@ Build notes:
 | Gap | What is needed | Source |
 | --- | --- | --- |
 | ~~Hearing-loss tables (DC 6100)~~ | Done: `vaclaims/hearing.py`, transcribed from the eCFR images | `data/govinfo/ECFR-title38-graphics.zip` |
-| 16 diagnostic codes marked `needs_review` | Read each code's text and add its rating rule | `data/derived/diagnostic_codes.json` |
+| ~~16 diagnostic codes marked `needs_review`~~ | Done: parser fixes; eye codes default to the eye formula (marked inferred) | `data/derived/diagnostic_codes.json` |
 | Fillable VA forms | The original fillable PDFs (the uploaded ones are flattened) | va.gov forms pages |
 | Compensation rate tables | Yearly dollar rates, for back pay estimates | VA's published rates, updated each December |
 | Statute text | 38 U.S.C. (for example §§ 1116, 1154, 5103A, 7266) so statute citations can be verified like regulations | govinfo U.S. Code bulk data |

@@ -1,0 +1,8 @@
+{
+ "document": "../exam_report_sample.txt",
+ "kind": "intake",
+ "theory": "secondary",
+ "expected": {
+  "type": "cp_exam"
+ }
+}

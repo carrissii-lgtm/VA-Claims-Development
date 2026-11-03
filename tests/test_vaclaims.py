@@ -869,5 +869,93 @@ class DiaryTests(unittest.TestCase):
             d.add(Entry("not a date", "x"))
 
 
+class StrengthTests(unittest.TestCase):
+    def test_weakest_element_decides(self):
+        from vaclaims.strength import measure
+
+        weak = measure(EXAMPLES / "claim_sleep_apnea.json",
+                       [EXAMPLES / "exam_report_sample.txt", EXAMPLES / "statement_spouse_memo.txt"], date(2026, 11, 3))
+        strong = measure(EXAMPLES / "claim_sleep_apnea.json",
+                         [EXAMPLES / "nexus_letter_strong.txt", EXAMPLES / "statement_spouse_memo.txt"], date(2026, 11, 3))
+        self.assertEqual(weak.headline["granted"], "weak")
+        self.assertEqual(strong.headline["granted"], "strong")
+        meters = {m.key: m for m in weak.meters}
+        self.assertEqual(meters["element:current_disability"].level, "strong")  # the exam's diagnosis still counts
+        self.assertIn("medical opinion", meters["element:causation_or_aggravation"].next_step)
+        self.assertEqual(meters["readiness"].level, "adequate")
+
+    def test_no_win_percentage(self):
+        from vaclaims.strength import markdown, measure
+
+        text = markdown(measure(EXAMPLES / "claim_sleep_apnea.json", [], date(2026, 11, 3)))
+        self.assertNotRegex(text, r"\d+% (?:chance|likely|probability)")
+        self.assertIn("not a prediction", text)
+
+
+class DeidTests(unittest.TestCase):
+    def test_redact_and_restore(self):
+        from vaclaims.deid import deidentify, leftovers, reidentify
+
+        text = ("Veteran: John Q. Sample, SSN 999-99-9999, VA file number 00000000, DOB: 01/01/1900. "
+                "Lives at 1 Main Street, Anytown, ZZ 00000. Phone (000) 000-0000, email vet@example.com. "
+                "Mr. Sample's spouse Jane Sample saw the episodes.")
+        red, key = deidentify(text, ["John Q. Sample", "Jane Sample"])
+        for value in ("999-99-9999", "00000000", "01/01/1900", "1 Main Street", "vet@example.com", "Sample"):
+            self.assertNotIn(value, red)
+        self.assertEqual(leftovers(red), [])
+        self.assertEqual(reidentify(red, key), text)
+
+    def test_same_value_same_placeholder(self):
+        from vaclaims.deid import deidentify
+
+        red, key = deidentify("Doe saw Doe.", ["Doe"])
+        self.assertEqual(red, "[[NAME_1]] saw [[NAME_1]].")
+
+
+class SurvivorTests(unittest.TestCase):
+    def test_survivor_theories(self):
+        from vaclaims.inventory import from_files
+        from vaclaims.service_connection import THEORIES, assess
+
+        self.assertEqual([e.key for e in THEORIES["cause_of_death"].elements],
+                         ["death_record", "service_connected", "principal_or_contributory"])
+        result = assess("dic_total_disability", {})
+        self.assertFalse(result.met)
+        rows = {r.key: r for r in from_files("cause_of_death", [])}
+        self.assertTrue(any("Death certificate" in w for w, _, _ in rows["death_record"].requests))
+        cfr = default_cfr()
+        self.assertIn("substantially or materially", " ".join(cfr.quote("3.312(c)(1)").split()))
+        self.assertIn("former prisoner of war", cfr.quote("3.22(a)(2)"))
+
+
+class EvaluateTests(unittest.TestCase):
+    def test_sample_cases_pass_and_misses_are_reported(self):
+        import json
+        import tempfile
+
+        from vaclaims.evaluate import report, run, run_case
+
+        results = run(EXAMPLES / "eval")
+        self.assertEqual(len(results), 5)
+        self.assertTrue(all(r.passed for r in results), report(results))
+        with tempfile.TemporaryDirectory() as tmp:
+            case = Path(tmp) / "wrong.json"
+            case.write_text(json.dumps({"document": str(EXAMPLES / "str_sample.txt"), "kind": "intake",
+                                        "expected": {"type": "dd214"}}))
+            result = run_case(case)
+        self.assertFalse(result.passed)
+        self.assertIn("expected 'dd214'", report([result]))
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class CliHelpTests(unittest.TestCase):
+    def test_help_lists_commands(self):
+        import contextlib, io
+        from vaclaims.__main__ import main
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
+            main(["-h"])
+        self.assertIn("special", out.getvalue())
