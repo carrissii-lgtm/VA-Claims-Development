@@ -164,7 +164,9 @@
     }
    ],
    "formulas": [],
-   "instructions": [],
+   "instructions": [
+    "Degenerative arthritis established by X-ray findings will be rated on the basis of limitation of motion under the appropriate diagnostic codes for the specific joint or joints involved (DC 5200 etc.). When however, the limitation of motion of the specific joint or joints involved is noncompensable under the appropriate diagnostic codes, a rating of 10 pct is for application for each such major joint or group of minor joints affected by limitation of motion, to be combined, not added under diagnostic code 5003. Limitation of motion must be objectively confirmed by findings such as swelling, muscle spasm, or satisfactory evidence of painful motion. In the absence of limitation of motion, rate as below:"
+   ],
    "refers_to": [
     "5013",
     "5014",
@@ -177,7 +179,8 @@
     "5021",
     "5022",
     "5023",
-    "5024"
+    "5024",
+    "5200"
    ],
    "notes": [
     "Note (1): The 20 pct and 10 pct ratings based on X-ray findings, above, will not be combined with ratings based on limitation of motion.",
@@ -6890,10 +6893,19 @@
    "section": "4.73",
    "table": "Miscellaneous",
    "group": "",
-   "criteria": [],
+   "criteria": [
+    {
+     "text": "Muscle injury, facial muscles",
+     "ratings": {
+      "Rating": 10
+     },
+     "indent": 0,
+     "context": []
+    }
+   ],
    "formulas": [],
    "instructions": [
-    "Evaluate functional impairment as seventh (facial) cranial nerve neuropathy (diagnostic code 8207), disfiguring scar (diagnostic code 7800), etc. Minimum, if interfering to any extent with mastication—10"
+    "Evaluate functional impairment as seventh (facial) cranial nerve neuropathy (diagnostic code 8207), disfiguring scar (diagnostic code 7800), etc. Minimum, if interfering to any extent with mastication"
    ],
    "refers_to": [
     "7800",
@@ -6904,24 +6916,42 @@
   },
   "5326": {
    "code": "5326",
-   "title": "Muscle hernia, extensive. Without other injury to the muscle—10",
+   "title": "Muscle hernia, extensive. Without other injury to the muscle",
    "section": "4.73",
    "table": "Miscellaneous",
    "group": "",
-   "criteria": [],
+   "criteria": [
+    {
+     "text": "Muscle hernia, extensive. Without other injury to the muscle",
+     "ratings": {
+      "Rating": 10
+     },
+     "indent": 0,
+     "context": []
+    }
+   ],
    "formulas": [],
    "instructions": [],
    "refers_to": [],
    "notes": [],
-   "needs_review": true
+   "needs_review": false
   },
   "5327": {
    "code": "5327",
-   "title": "Muscle, neoplasm of, malignant (excluding soft tissue sarcoma)—100",
+   "title": "Muscle, neoplasm of, malignant (excluding soft tissue sarcoma)",
    "section": "4.73",
    "table": "Miscellaneous",
    "group": "",
-   "criteria": [],
+   "criteria": [
+    {
+     "text": "Muscle, neoplasm of, malignant (excluding soft tissue sarcoma)",
+     "ratings": {
+      "Rating": 100
+     },
+     "indent": 0,
+     "context": []
+    }
+   ],
    "formulas": [],
    "instructions": [],
    "refers_to": [],
@@ -6949,11 +6979,20 @@
   },
   "5329": {
    "code": "5329",
-   "title": "Sarcoma, soft tissue (of muscle, fat, or fibrous connective tissue)—100",
+   "title": "Sarcoma, soft tissue (of muscle, fat, or fibrous connective tissue)",
    "section": "4.73",
    "table": "Miscellaneous",
    "group": "",
-   "criteria": [],
+   "criteria": [
+    {
+     "text": "Sarcoma, soft tissue (of muscle, fat, or fibrous connective tissue)",
+     "ratings": {
+      "Rating": 100
+     },
+     "indent": 0,
+     "context": []
+    }
+   ],
    "formulas": [],
    "instructions": [],
    "refers_to": [],
@@ -7818,12 +7857,57 @@
    "section": "4.79",
    "table": "Diseases of the Eye",
    "group": "",
-   "criteria": [],
-   "formulas": [],
+   "criteria": [
+    {
+     "text": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 60
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    },
+    {
+     "text": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 40
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    },
+    {
+     "text": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 20
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    },
+    {
+     "text": "With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 10
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    }
+   ],
+   "formulas": [
+    "General Rating Formula for Diseases of the Eye"
+   ],
    "instructions": [],
    "refers_to": [],
-   "notes": [],
-   "needs_review": true
+   "notes": [
+    "Inferred: no rule is stated for this code; the General Rating Formula for Diseases of the Eye heads the eye table and applies to codes that give no other direction. Confirm before relying on it."
+   ],
+   "needs_review": false
   },
   "6027": {
    "code": "6027",
@@ -7877,9 +7961,12 @@
     "General Rating Formula for Diseases of the Eye"
    ],
    "instructions": [
-    "Preoperative: Evaluate under the General Rating Formula for Diseases of the Eye"
+    "Preoperative: Evaluate under the General Rating Formula for Diseases of the Eye",
+    "Postoperative: If a replacement lens is present (pseudophakia), evaluate under the General Rating Formula for Diseases of the Eye. If there is no replacement lens, evaluate based on aphakia (diagnostic code 6029)"
    ],
-   "refers_to": [],
+   "refers_to": [
+    "6029"
+   ],
    "notes": [],
    "needs_review": false
   },
@@ -8013,12 +8100,57 @@
    "section": "4.79",
    "table": "Diseases of the Eye",
    "group": "",
-   "criteria": [],
-   "formulas": [],
+   "criteria": [
+    {
+     "text": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 60
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    },
+    {
+     "text": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 40
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    },
+    {
+     "text": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 20
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    },
+    {
+     "text": "With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 10
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    }
+   ],
+   "formulas": [
+    "General Rating Formula for Diseases of the Eye"
+   ],
    "instructions": [],
    "refers_to": [],
-   "notes": [],
-   "needs_review": true
+   "notes": [
+    "Inferred: no rule is stated for this code; the General Rating Formula for Diseases of the Eye heads the eye table and applies to codes that give no other direction. Confirm before relying on it."
+   ],
+   "needs_review": false
   },
   "6036": {
    "code": "6036",
@@ -8065,12 +8197,57 @@
    "section": "4.79",
    "table": "Diseases of the Eye",
    "group": "",
-   "criteria": [],
-   "formulas": [],
+   "criteria": [
+    {
+     "text": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 60
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    },
+    {
+     "text": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 40
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    },
+    {
+     "text": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 20
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    },
+    {
+     "text": "With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 10
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    }
+   ],
+   "formulas": [
+    "General Rating Formula for Diseases of the Eye"
+   ],
    "instructions": [],
    "refers_to": [],
-   "notes": [],
-   "needs_review": true
+   "notes": [
+    "Inferred: no rule is stated for this code; the General Rating Formula for Diseases of the Eye heads the eye table and applies to codes that give no other direction. Confirm before relying on it."
+   ],
+   "needs_review": false
   },
   "6042": {
    "code": "6042",
@@ -8078,12 +8255,57 @@
    "section": "4.79",
    "table": "Diseases of the Eye",
    "group": "",
-   "criteria": [],
-   "formulas": [],
+   "criteria": [
+    {
+     "text": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 60
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    },
+    {
+     "text": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 40
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    },
+    {
+     "text": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 20
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    },
+    {
+     "text": "With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 10
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    }
+   ],
+   "formulas": [
+    "General Rating Formula for Diseases of the Eye"
+   ],
    "instructions": [],
    "refers_to": [],
-   "notes": [],
-   "needs_review": true
+   "notes": [
+    "Inferred: no rule is stated for this code; the General Rating Formula for Diseases of the Eye heads the eye table and applies to codes that give no other direction. Confirm before relying on it."
+   ],
+   "needs_review": false
   },
   "6046": {
    "code": "6046",
@@ -8091,12 +8313,57 @@
    "section": "4.79",
    "table": "Diseases of the Eye",
    "group": "",
-   "criteria": [],
-   "formulas": [],
+   "criteria": [
+    {
+     "text": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 60
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    },
+    {
+     "text": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 40
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    },
+    {
+     "text": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 20
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    },
+    {
+     "text": "With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+     "ratings": {
+      "Rating": 10
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Diseases of the Eye"
+     ]
+    }
+   ],
+   "formulas": [
+    "General Rating Formula for Diseases of the Eye"
+   ],
    "instructions": [],
    "refers_to": [],
-   "notes": [],
-   "needs_review": true
+   "notes": [
+    "Inferred: no rule is stated for this code; the General Rating Formula for Diseases of the Eye heads the eye table and applies to codes that give no other direction. Confirm before relying on it."
+   ],
+   "needs_review": false
   },
   "6061": {
    "code": "6061",
@@ -11266,14 +11533,77 @@
    "section": "4.97",
    "table": "",
    "group": "Ratings for Pulmonary Tuberculosis Entitled on August 19, 1968",
-   "criteria": [],
-   "formulas": [],
+   "criteria": [
+    {
+     "text": "For two years after date of inactivity, following active tuberculosis, which was clinically identified during service or subsequently",
+     "ratings": {
+      "Rating": 100
+     },
+     "indent": 0,
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
+    },
+    {
+     "text": "Thereafter for four years, or in any event, to six years after date of inactivity",
+     "ratings": {
+      "Rating": 50
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
+    },
+    {
+     "text": "Thereafter, for five years, or to eleven years after date of inactivity",
+     "ratings": {
+      "Rating": 30
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
+    },
+    {
+     "text": "Following far advanced lesions diagnosed at any time while the disease process was active, minimum",
+     "ratings": {
+      "Rating": 30
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
+    },
+    {
+     "text": "Following moderately advanced lesions, provided there is continued disability, emphysema, dyspnea on exertion, impairment of health, etc",
+     "ratings": {
+      "Rating": 20
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
+    },
+    {
+     "text": "Otherwise",
+     "ratings": {
+      "Rating": 0
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
+    }
+   ],
+   "formulas": [
+    "General Rating Formula for Inactive Pulmonary Tuberculosis"
+   ],
    "instructions": [],
    "refers_to": [],
    "notes": [
     "Note (1): The 100-percent rating under codes 6701 through 6724 is not subject to a requirement of precedent hospital treatment. It will be reduced to 50 percent for failure to submit to examination or to follow prescribed treatment upon report to that effect from the medical authorities. When a veteran is placed on the 100-percent rating for inactive tuberculosis, the medical authorities will be appropriately notified of the fact, and of the necessity, as given in footnote 1 to 38 U.S.C. 1156 (and formerly in 38 U.S.C. 356, which has been repealed by Public Law 90-493), to notify the Veterans Service Center in the event of failure to submit to examination or to follow treatment."
    ],
-   "needs_review": true
+   "needs_review": false
   },
   "6722": {
    "code": "6722",
@@ -11281,14 +11611,77 @@
    "section": "4.97",
    "table": "",
    "group": "Ratings for Pulmonary Tuberculosis Entitled on August 19, 1968",
-   "criteria": [],
-   "formulas": [],
+   "criteria": [
+    {
+     "text": "For two years after date of inactivity, following active tuberculosis, which was clinically identified during service or subsequently",
+     "ratings": {
+      "Rating": 100
+     },
+     "indent": 0,
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
+    },
+    {
+     "text": "Thereafter for four years, or in any event, to six years after date of inactivity",
+     "ratings": {
+      "Rating": 50
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
+    },
+    {
+     "text": "Thereafter, for five years, or to eleven years after date of inactivity",
+     "ratings": {
+      "Rating": 30
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
+    },
+    {
+     "text": "Following far advanced lesions diagnosed at any time while the disease process was active, minimum",
+     "ratings": {
+      "Rating": 30
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
+    },
+    {
+     "text": "Following moderately advanced lesions, provided there is continued disability, emphysema, dyspnea on exertion, impairment of health, etc",
+     "ratings": {
+      "Rating": 20
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
+    },
+    {
+     "text": "Otherwise",
+     "ratings": {
+      "Rating": 0
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
+    }
+   ],
+   "formulas": [
+    "General Rating Formula for Inactive Pulmonary Tuberculosis"
+   ],
    "instructions": [],
    "refers_to": [],
    "notes": [
     "Note (1): The 100-percent rating under codes 6701 through 6724 is not subject to a requirement of precedent hospital treatment. It will be reduced to 50 percent for failure to submit to examination or to follow prescribed treatment upon report to that effect from the medical authorities. When a veteran is placed on the 100-percent rating for inactive tuberculosis, the medical authorities will be appropriately notified of the fact, and of the necessity, as given in footnote 1 to 38 U.S.C. 1156 (and formerly in 38 U.S.C. 356, which has been repealed by Public Law 90-493), to notify the Veterans Service Center in the event of failure to submit to examination or to follow treatment."
    ],
-   "needs_review": true
+   "needs_review": false
   },
   "6723": {
    "code": "6723",
@@ -11296,14 +11689,77 @@
    "section": "4.97",
    "table": "",
    "group": "Ratings for Pulmonary Tuberculosis Entitled on August 19, 1968",
-   "criteria": [],
-   "formulas": [],
+   "criteria": [
+    {
+     "text": "For two years after date of inactivity, following active tuberculosis, which was clinically identified during service or subsequently",
+     "ratings": {
+      "Rating": 100
+     },
+     "indent": 0,
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
+    },
+    {
+     "text": "Thereafter for four years, or in any event, to six years after date of inactivity",
+     "ratings": {
+      "Rating": 50
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
+    },
+    {
+     "text": "Thereafter, for five years, or to eleven years after date of inactivity",
+     "ratings": {
+      "Rating": 30
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
+    },
+    {
+     "text": "Following far advanced lesions diagnosed at any time while the disease process was active, minimum",
+     "ratings": {
+      "Rating": 30
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
+    },
+    {
+     "text": "Following moderately advanced lesions, provided there is continued disability, emphysema, dyspnea on exertion, impairment of health, etc",
+     "ratings": {
+      "Rating": 20
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
+    },
+    {
+     "text": "Otherwise",
+     "ratings": {
+      "Rating": 0
+     },
+     "indent": 4,
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
+    }
+   ],
+   "formulas": [
+    "General Rating Formula for Inactive Pulmonary Tuberculosis"
+   ],
    "instructions": [],
    "refers_to": [],
    "notes": [
     "Note (1): The 100-percent rating under codes 6701 through 6724 is not subject to a requirement of precedent hospital treatment. It will be reduced to 50 percent for failure to submit to examination or to follow prescribed treatment upon report to that effect from the medical authorities. When a veteran is placed on the 100-percent rating for inactive tuberculosis, the medical authorities will be appropriately notified of the fact, and of the necessity, as given in footnote 1 to 38 U.S.C. 1156 (and formerly in 38 U.S.C. 356, which has been repealed by Public Law 90-493), to notify the Veterans Service Center in the event of failure to submit to examination or to follow treatment."
    ],
-   "needs_review": true
+   "needs_review": false
   },
   "6724": {
    "code": "6724",
@@ -11313,12 +11769,14 @@
    "group": "Ratings for Pulmonary Tuberculosis Entitled on August 19, 1968",
    "criteria": [
     {
-     "text": "General Rating Formula for Inactive Pulmonary Tuberculosis: For two years after date of inactivity, following active tuberculosis, which was clinically identified during service or subsequently",
+     "text": "For two years after date of inactivity, following active tuberculosis, which was clinically identified during service or subsequently",
      "ratings": {
       "Rating": 100
      },
-     "indent": 4,
-     "context": []
+     "indent": 0,
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
     },
     {
      "text": "Thereafter for four years, or in any event, to six years after date of inactivity",
@@ -11326,7 +11784,9 @@
       "Rating": 50
      },
      "indent": 4,
-     "context": []
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
     },
     {
      "text": "Thereafter, for five years, or to eleven years after date of inactivity",
@@ -11334,7 +11794,9 @@
       "Rating": 30
      },
      "indent": 4,
-     "context": []
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
     },
     {
      "text": "Following far advanced lesions diagnosed at any time while the disease process was active, minimum",
@@ -11342,7 +11804,9 @@
       "Rating": 30
      },
      "indent": 4,
-     "context": []
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
     },
     {
      "text": "Following moderately advanced lesions, provided there is continued disability, emphysema, dyspnea on exertion, impairment of health, etc",
@@ -11350,7 +11814,9 @@
       "Rating": 20
      },
      "indent": 4,
-     "context": []
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
     },
     {
      "text": "Otherwise",
@@ -11358,15 +11824,18 @@
       "Rating": 0
      },
      "indent": 4,
-     "context": []
+     "context": [
+      "General Rating Formula for Inactive Pulmonary Tuberculosis"
+     ]
     }
    ],
-   "formulas": [],
+   "formulas": [
+    "General Rating Formula for Inactive Pulmonary Tuberculosis"
+   ],
    "instructions": [],
    "refers_to": [],
    "notes": [
-    "Note (1): The 100-percent rating under codes 6701 through 6724 is not subject to a requirement of precedent hospital treatment. It will be reduced to 50 percent for failure to submit to examination or to follow prescribed treatment upon report to that effect from the medical authorities. When a veteran is placed on the 100-percent rating for inactive tuberculosis, the medical authorities will be appropriately notified of the fact, and of the necessity, as given in footnote 1 to 38 U.S.C. 1156 (and formerly in 38 U.S.C. 356, which has been repealed by Public Law 90-493), to notify the Veterans Service Center in the event of failure to submit to examination or to follow treatment.",
-    "Note (2): The graduated 50-percent and 30-percent ratings and the permanent 30 percent and 20 percent ratings for inactive pulmonary tuberculosis are not to be combined with ratings for other respiratory disabilities. Following thoracoplasty the rating will be for removal of ribs combined with the rating for collapsed lung. Resection of the ribs incident to thoracoplasty will be rated as removal."
+    "Note (1): The 100-percent rating under codes 6701 through 6724 is not subject to a requirement of precedent hospital treatment. It will be reduced to 50 percent for failure to submit to examination or to follow prescribed treatment upon report to that effect from the medical authorities. When a veteran is placed on the 100-percent rating for inactive tuberculosis, the medical authorities will be appropriately notified of the fact, and of the necessity, as given in footnote 1 to 38 U.S.C. 1156 (and formerly in 38 U.S.C. 356, which has been repealed by Public Law 90-493), to notify the Veterans Service Center in the event of failure to submit to examination or to follow treatment."
    ],
    "needs_review": false
   },
@@ -11402,8 +11871,12 @@
    "group": "Ratings for Pulmonary Tuberculosis Initially Evaluated After August 19, 1968",
    "criteria": [],
    "formulas": [],
-   "instructions": [],
+   "instructions": [
+    "Depending on the specific findings, rate residuals as interstitial lung disease, restrictive lung disease, or, when obstructive lung disease is the major residual, as chronic bronchitis (DC 6600). Rate thoracoplasty as removal of ribs under DC 5297."
+   ],
    "refers_to": [
+    "5297",
+    "6600",
     "6730"
    ],
    "notes": [
@@ -13132,8 +13605,12 @@
     "GENERAL RATING FORMULA FOR DISEASES OF THE HEART"
    ],
    "instructions": [],
-   "refers_to": [],
-   "notes": [],
+   "refers_to": [
+    "7110"
+   ],
+   "notes": [
+    "Note: Evaluate syphilitic aortic aneurysms under DC 7110 (Aortic aneurysm: Ascending, thoracic, abdominal)."
+   ],
    "needs_review": false
   },
   "7004": {
@@ -14899,10 +15376,16 @@
    "group": "",
    "criteria": [],
    "formulas": [],
-   "instructions": [],
-   "refers_to": [],
+   "instructions": [
+    "Depending on the specific residuals, separately evaluate as adhesions of peritoneum (diagnostic code 7301), cirrhosis of liver (diagnostic code 7312), and chronic liver disease without cirrhosis (diagnostic code 7345)."
+   ],
+   "refers_to": [
+    "7301",
+    "7312",
+    "7345"
+   ],
    "notes": [],
-   "needs_review": true
+   "needs_review": false
   },
   "7312": {
    "code": "7312",
@@ -16200,8 +16683,17 @@
     }
    ],
    "formulas": [],
-   "instructions": [],
-   "refers_to": [],
+   "instructions": [
+    "Following total or partial pancreatectomy, evaluate under Pancreatitis, chronic (DC 7347), Chronic complications of upper gastrointestinal surgery (DC 7303), or based on residuals such as malabsorption (Intestine, small, resection of, DC 7328), diarrhea (Irritable bowel syndrome, DC 7319, or Crohn's disease or undifferentiated form of inflammatory bowel disease, DC 7326), or diabetes (DC 7913), whichever provides the highest evaluation"
+   ],
+   "refers_to": [
+    "7303",
+    "7319",
+    "7326",
+    "7328",
+    "7347",
+    "7913"
+   ],
    "notes": [],
    "needs_review": false
   },
@@ -16570,19 +17062,36 @@
    "section": "4.115b",
    "table": "",
    "group": "",
-   "criteria": [],
+   "criteria": [
+    {
+     "text": "Both",
+     "ratings": {
+      "Rating": 20
+     },
+     "indent": 6,
+     "context": []
+    },
+    {
+     "text": "One",
+     "ratings": {
+      "Rating": 0
+     },
+     "indent": 6,
+     "context": []
+    }
+   ],
    "formulas": [],
    "instructions": [],
    "refers_to": [],
    "notes": [],
-   "needs_review": true
+   "needs_review": false
   },
   "7524": {
    "code": "7524",
    "title": "Testis, removal",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [
     {
      "text": "Both",
@@ -16614,7 +17123,7 @@
    "title": "Prostatitis, urethritis, epididymitis, orchitis (unilateral or bilateral), chronic only",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [],
    "formulas": [],
    "instructions": [
@@ -16630,7 +17139,7 @@
    "title": "Prostate gland injuries, infections, hypertrophy, postoperative residuals, bladder outlet obstruction",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [],
    "formulas": [],
    "instructions": [
@@ -16645,7 +17154,7 @@
    "title": "Malignant neoplasms of the genitourinary system",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [
     {
      "text": "Malignant neoplasms of the genitourinary system",
@@ -16669,7 +17178,7 @@
    "title": "Benign neoplasms of the genitourinary system",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [],
    "formulas": [],
    "instructions": [
@@ -16684,7 +17193,7 @@
    "title": "Chronic renal disease requiring regular dialysis",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [],
    "formulas": [],
    "instructions": [
@@ -16699,7 +17208,7 @@
    "title": "Kidney transplant",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [
     {
      "text": "Following transplant surgery",
@@ -16731,7 +17240,7 @@
    "title": "Renal tubular disorders (such as renal glycosurias, aminoacidurias, renal tubular acidosis, Fanconi's syndrome, Bartter's syndrome, related disorders of Henle's loop and proximal or distal nephron function, etc.)",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [
     {
      "text": "Minimum rating for symptomatic condition",
@@ -16753,7 +17262,7 @@
    "title": "Cystic diseases of the kidneys",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [],
    "formulas": [],
    "instructions": [
@@ -16770,7 +17279,7 @@
    "title": "Atherosclerotic renal disease (renal artery stenosis, atheroembolic renal disease, or large vessel disease, unspecified)",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [],
    "formulas": [],
    "instructions": [
@@ -16785,7 +17294,7 @@
    "title": "Toxic nephropathy (antibotics, radiocontrast agents, nonsteroidal anti-inflammatory agents, heavy metals, and similar agents)",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [],
    "formulas": [],
    "instructions": [
@@ -16800,7 +17309,7 @@
    "title": "Glomerulonephritis",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [],
    "formulas": [],
    "instructions": [
@@ -16815,7 +17324,7 @@
    "title": "Interstitial nephritis, including gouty nephropathy, disorders of calcium metabolism",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [],
    "formulas": [],
    "instructions": [
@@ -16830,7 +17339,7 @@
    "title": "Papillary necrosis",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [],
    "formulas": [],
    "instructions": [
@@ -16845,7 +17354,7 @@
    "title": "Renal amyloid disease",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [],
    "formulas": [],
    "instructions": [
@@ -16862,7 +17371,7 @@
    "title": "Disseminated intravascular coagulation with renal cortical necrosis",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [],
    "formulas": [],
    "instructions": [
@@ -16877,7 +17386,7 @@
    "title": "Renal involvement in diabetes mellitus type I or II",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [],
    "formulas": [],
    "instructions": [
@@ -16892,7 +17401,7 @@
    "title": "Neurogenic bladder",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [],
    "formulas": [],
    "instructions": [
@@ -16907,7 +17416,7 @@
    "title": "Varicocele/Hydrocele",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [
     {
      "text": "Varicocele/Hydrocele",
@@ -16929,7 +17438,7 @@
    "title": "Renal disease caused by viral infection such as human immunodeficiency virus (HIV), Hepatitis B, and Hepatitis C",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [],
    "formulas": [],
    "instructions": [
@@ -16944,7 +17453,7 @@
    "title": "Bladder, diverticulum of",
    "section": "4.115b",
    "table": "",
-   "group": "One—0",
+   "group": "",
    "criteria": [],
    "formulas": [],
    "instructions": [
@@ -20402,10 +20911,15 @@
    "group": "",
    "criteria": [],
    "formulas": [],
-   "instructions": [],
-   "refers_to": [],
+   "instructions": [
+    "If antineoplastic therapy is required, evaluate as a malignant neoplasm under DC 7914. If a prophylactic thyroidectomy is performed (based upon genetic testing) and antineoplastic therapy is not required, evaluate as hypothyroidism under DC 7903."
+   ],
+   "refers_to": [
+    "7903",
+    "7914"
+   ],
    "notes": [],
-   "needs_review": true
+   "needs_review": false
   },
   "8000": {
    "code": "8000",
@@ -20755,9 +21269,10 @@
    "instructions": [],
    "refers_to": [],
    "notes": [
+    "Note: Rate upon the severity of convulsions, paralysis, visual impairment or psychotic involvement, etc.",
     "Note: It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
    ],
-   "needs_review": true
+   "needs_review": false
   },
   "8014": {
    "code": "8014",
@@ -20770,9 +21285,10 @@
    "instructions": [],
    "refers_to": [],
    "notes": [
+    "Note: Rate upon the severity of convulsions, paralysis, visual impairment or psychotic involvement, etc.",
     "Note: It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
    ],
-   "needs_review": true
+   "needs_review": false
   },
   "8015": {
    "code": "8015",
@@ -21049,6 +21565,7 @@
    "criteria": [],
    "formulas": [],
    "instructions": [
+    "Subjective symptoms may be the only residual of TBI or may be associated with cognitive impairment or other areas of dysfunction. Evaluate subjective symptoms that are residuals of TBI, whether or not they are part of cognitive impairment, under the subjective symptoms facet in the table titled “Evaluation of Cognitive Impairment and Other Residuals of TBI Not Otherwise Classified.” However, separately evaluate any residual with a distinct diagnosis that may be evaluated under another diagnostic code, such as migraine headache or Meniere's disease, even if that diagnosis is based on subjective symptoms, rather than under the “Evaluation of Cognitive Impairment and Other Residuals of TBI Not Otherwise Classified” table",
     "Evaluate emotional/behavioral dysfunction under § 4.130 (Schedule of ratings—mental disorders) when there is a diagnosis of a mental disorder. When there is no diagnosis of a mental disorder, evaluate emotional/behavioral symptoms under the criteria in the table titled “Evaluation of Cognitive Impairment and Other Residuals of TBI Not Otherwise Classified.”",
     "Evaluate physical (including neurological) dysfunction based on the following list, under an appropriate diagnostic code: Motor and sensory dysfunction, including pain, of the extremities and face; visual impairment; hearing loss and tinnitus; loss of sense of smell and taste; seizures; gait, coordination, and balance problems; speech and other communication difficulties, including aphasia and related disorders, and dysarthria; neurogenic bladder; neurogenic bowel; cranial nerve dysfunctions; autonomic nerve dysfunctions; and endocrine dysfunctions."
    ],
@@ -21070,12 +21587,14 @@
    "group": "Spinal cord, new growths of",
    "criteria": [],
    "formulas": [],
-   "instructions": [],
+   "instructions": [
+    "Purely neurological disabilities, such as hemiplegia, cranial nerve paralysis, etc., due to cerebral arteriosclerosis will be rated under the diagnostic codes dealing with such specific disabilities, with citation of a hyphenated diagnostic code (e.g., 8046-8207)."
+   ],
    "refers_to": [],
    "notes": [
     "Note: The ratings under code 8046 apply only when the diagnosis of cerebral arteriosclerosis is substantiated by the entire clinical picture and not solely on findings of retinal arteriosclerosis."
    ],
-   "needs_review": true
+   "needs_review": false
   },
   "8100": {
    "code": "8100",
@@ -21540,7 +22059,9 @@
    "refers_to": [
     "8205"
    ],
-   "notes": [],
+   "notes": [
+    "Note: Tic douloureux may be rated in accordance with severity, up to complete paralysis."
+   ],
    "needs_review": false
   },
   "8307": {
@@ -22979,7 +23500,9 @@
    "refers_to": [
     "8519"
    ],
-   "notes": [],
+   "notes": [
+    "Note: Combined nerve injuries should be rated by reference to the major involvement, or if sufficient in extent, consider radicular group ratings."
+   ],
    "needs_review": false
   },
   "8620": {
@@ -23725,10 +24248,13 @@
    "group": "",
    "criteria": [],
    "formulas": [],
-   "instructions": [],
+   "instructions": [
+    "Psychomotor seizures will be rated as major seizures under the general rating formula when characterized by automatic states and/or generalized convulsions with unconsciousness.",
+    "Psychomotor seizures will be rated as minor seizures under the general rating formula when characterized by brief transient episodes of random motor movements, hallucinations, perceptual illusions, abnormalities of thinking, memory or mood, or autonomic disturbances."
+   ],
    "refers_to": [],
    "notes": [],
-   "needs_review": true
+   "needs_review": false
   },
   "9201": {
    "code": "9201",

@@ -720,7 +720,7 @@ def main(argv=None):
                                      "against the letter")
     s.set_defaults(func=cmd_read_letter)
 
-    s = sub.add_parser("special", help="screen for TDIU, temporary 100%, extraschedular, and SMC")
+    s = sub.add_parser("special", help="screen for TDIU, temporary 100%%, extraschedular, and SMC")
     s.add_argument("ratings", nargs="*", help="service-connected ratings, e.g. 70 30")
     s.add_argument("--unable-to-work", action="store_true")
     s.add_argument("--one-common-cause", action="store_true", help="disabilities share one cause (§ 4.16(a))")

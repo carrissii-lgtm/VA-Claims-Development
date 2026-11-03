@@ -1,0 +1,27 @@
+# Monthly check for changes to 38 C.F.R.: downloads the current Title 38 XML from govinfo and compares it with the
+# saved snapshot. It only reports; it changes nothing in the repository. To act on a change, run `fetch`, `build`,
+# and the tests locally, and open a pull request.
+name: Monthly regulation check
+
+on:
+  schedule:
+    - cron: "17 14 3 * *"   # 3rd of each month, 14:17 UTC (morning in Chicago)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download the current Title 38
+        run: python -m vaclaims fetch --out /tmp/ECFR-title38.new.xml
+      - name: Compare with the saved snapshot
+        run: |
+          python -m vaclaims changes /tmp/ECFR-title38.new.xml | tee /tmp/changes.md
+          cat /tmp/changes.md >> "$GITHUB_STEP_SUMMARY"

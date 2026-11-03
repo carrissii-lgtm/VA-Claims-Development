@@ -949,3 +949,13 @@ class EvaluateTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CliHelpTests(unittest.TestCase):
+    def test_help_lists_commands(self):
+        import contextlib, io
+        from vaclaims.__main__ import main
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
+            main(["-h"])
+        self.assertIn("special", out.getvalue())
