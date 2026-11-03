@@ -18,9 +18,9 @@ Give this to the clinician writing the opinion. Not legal or medical advice.
 - [ ] **State the current diagnosis.**  
   Why: Service connection requires a current disability. (38 C.F.R. § 3.303(a))
 - [ ] **Answer the opinion question in the VA's terms: "at least as likely as not" (50 percent or greater probability), or "more likely than not."**  
-  Why: VA weighs opinions against this standard; anything weaker reads as no opinion. (Bloom v. West, 12 Vet. App. 185 (1999))
+  Why: VA weighs opinions against this standard; anything weaker reads as no opinion. (Bloom v. West, 12 Vet. App. 185 (1999) (not verified; see CASE_LAW.md))
 - [ ] **Avoid hedges such as "may," "might," "possibly," "could," or "cannot rule out" in the conclusion.**  
-  Why: Speculative language is given little or no weight. (Bloom v. West, 12 Vet. App. 185 (1999))
+  Why: Speculative language is given little or no weight. (Bloom v. West, 12 Vet. App. 185 (1999) (not verified; see CASE_LAW.md))
 - [ ] **Explain why: the medical reasoning connecting the facts of this veteran's case to your conclusion, not just the conclusion.**  
   Why: Most of an opinion's probative value comes from its reasoning. (Nieves-Rodriguez v. Peake, 22 Vet. App. 295 (2008); Stefl v. Nicholson, 21 Vet. App. 120 (2007))
 - [ ] **Where it helps, cite medical literature or guidelines and tie them to this veteran's facts.**  

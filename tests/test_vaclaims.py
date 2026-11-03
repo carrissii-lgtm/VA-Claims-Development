@@ -702,5 +702,14 @@ class ProtectionTests(unittest.TestCase):
         self.assertIn("40 percent evaluation, diagnostic code 5165", " ".join(default_cfr().quote("4.68").split()))
 
 
+class FailureToReportTests(unittest.TestCase):
+    def test_prep_sheet_warns_about_missing_the_exam(self):
+        sheet = cp_prep.prep_sheet("5260")
+        self.assertTrue(any("3.655" in p for p in sheet.prep))
+        text = " ".join(default_cfr().quote("3.655(b)").split())
+        self.assertIn("rated based on the evidence of record", text)
+        self.assertIn("the claim shall be denied", text)
+
+
 if __name__ == "__main__":
     unittest.main()
