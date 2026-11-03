@@ -1018,6 +1018,36 @@ class ChatToolsTests(unittest.TestCase):
         self.assertTrue(a.best_review.startswith("Higher-Level Review"))
 
 
+class WhatIfAndSecondaryTests(unittest.TestCase):
+    def test_whatif_orders_by_gain(self):
+        from vaclaims.ratings import Disability
+        from vaclaims.whatif import markdown, plan
+
+        base, scenarios = plan([Disability(50), Disability(30), Disability(10)], {"sleep apnea": Disability(50)},
+                               {1: 50})
+        self.assertEqual((base.combined, base.combined_value), (70, 69))
+        self.assertEqual(scenarios[0].label, "all of the above")
+        gains = {s.label: s.gain for s in scenarios}
+        self.assertEqual(gains["add sleep apnea at 50%"], 20)
+        self.assertEqual(gains["raise rating #2 from 30% to 50%"], 10)
+        self.assertIn("6 more point(s)", markdown(base, scenarios))
+
+    def test_secondary_from_regulation_only(self):
+        from vaclaims.secondary import find
+
+        tbi = find("8045")
+        self.assertEqual(len(tbi.presumed), 5)
+        self.assertTrue(any("seizures" in p.condition for p in tbi.presumed))
+        spine = find("5243")
+        self.assertTrue(any("neurologic abnormalities" in p.basis for p in spine.rate_separately))
+        self.assertTrue(find("7913").rate_separately)
+        self.assertFalse(find("6260").presumed)  # tinnitus: nothing presumed
+        cfr = default_cfr()
+        for r in (tbi, spine, find("5162")):
+            for p in r.presumed + r.rate_separately:
+                self.assertTrue(cfr.exists(p.citation), p.citation)
+
+
 class DeidTests(unittest.TestCase):
     def test_redact_and_restore(self):
         from vaclaims.deid import deidentify, leftovers, reidentify
