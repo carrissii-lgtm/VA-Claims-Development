@@ -614,5 +614,31 @@ class ExamAndRebuttalTests(unittest.TestCase):
             self.assertTrue(default_cfr().exists(cite), cite)
 
 
+class IntakeTests(unittest.TestCase):
+    def test_classifies_and_weighs_samples(self):
+        from vaclaims.intake import intake
+
+        cases = {"str_sample.txt": ("str", ["in_service"]), "exam_report_sample.txt": ("cp_exam", None),
+                 "nexus_letter_strong.txt": ("nexus_opinion", ["causation_or_aggravation"]),
+                 "statement_spouse_memo.txt": ("lay_statement", None), "decision_letter_sample.txt": ("decision_letter", [])}
+        for name, (key, elements) in cases.items():
+            theory = "direct" if name == "str_sample.txt" else "secondary"
+            r = intake(EXAMPLES / name, theory, "2015")
+            self.assertEqual(r.doc_type.key, key, name)
+            if elements is not None:
+                self.assertEqual(r.elements, elements, name)
+        exam = intake(EXAMPLES / "exam_report_sample.txt", "secondary")
+        self.assertFalse(exam.evidence.favorable)
+        self.assertLess(exam.weight, intake(EXAMPLES / "nexus_letter_strong.txt", "secondary").weight)
+
+    def test_doc_type_citations_exist(self):
+        from vaclaims.intake import DOC_TYPES
+
+        cfr = default_cfr()
+        for t in DOC_TYPES:
+            for cite in t.authority:
+                self.assertTrue(cfr.exists(cite), cite)
+
+
 if __name__ == "__main__":
     unittest.main()

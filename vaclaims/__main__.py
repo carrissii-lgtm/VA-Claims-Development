@@ -419,6 +419,27 @@ def cmd_exam(args):
         print(_wrap(f"Fix: {d.fix}", "  ", "  "))
 
 
+def cmd_intake(args):
+    import json as _json
+
+    from .intake import intake
+
+    results = [intake(f, args.theory, args.onset) for f in args.files]
+    if args.json:
+        print(_json.dumps([{"file": r.file, "type": r.doc_type.label if r.doc_type else None, "elements": r.elements,
+                            "weight": r.weight, "ratings": r.evidence.ratings if r.evidence else None,
+                            "favorable": r.evidence.favorable if r.evidence else None, "notes": r.notes}
+                           for r in results], indent=1))
+        return
+    for r in results:
+        label = r.doc_type.label if r.doc_type else "Unknown"
+        weight = f"{r.weight}/100" if r.weight is not None else "not weighed"
+        print(f"{r.file}: {label}; supports {', '.join(r.elements) or 'no element of this theory'}; {weight}")
+        for n in r.notes:
+            print(_wrap(n, "  - ", "    "))
+    print("\nKeyword classification and heuristic weights; confirm each. Keep real documents in private/.")
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -569,6 +590,13 @@ def main(argv=None):
     s.add_argument("--theory", default="direct")
     s.add_argument("--section", help="Part 4 section of the rated code, e.g. 4.71a for joints and spine")
     s.set_defaults(func=cmd_exam)
+
+    s = sub.add_parser("intake", help="classify uploaded documents (text) and give each a starting weight")
+    s.add_argument("files", nargs="+")
+    s.add_argument("--theory", default="direct", choices=sorted(THEORIES))
+    s.add_argument("--onset", default="", help="symptom onset in the record, e.g. 2015, to check statement dates")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=cmd_intake)
 
     s = sub.add_parser("prep", help="C&P exam prep sheet for a diagnostic code")
     s.add_argument("code")
