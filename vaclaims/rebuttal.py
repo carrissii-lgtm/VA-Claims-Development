@@ -109,7 +109,11 @@ def build(inp: RebuttalInput) -> tuple[list[str], list[Point], list[str]]:
 
 
 def memo(inp: RebuttalInput) -> str:
-    findings, points, warnings = build(inp)
+    return render(inp, *build(inp))
+
+
+def render(inp: RebuttalInput, findings: list[str], points: list[Point], warnings: list[str]) -> str:
+    """The memo from a given set of findings and points, e.g. only the points a user confirmed."""
     hlr = inp.lane == "higher_level_review"
     lines = [f"REBUTTAL: {inp.claimed_issue.upper()}", "",
              f"Format: {LANES[inp.lane]}", f"To: {EVIDENCE_INTAKE}", f"Veteran: {inp.veteran_name}",

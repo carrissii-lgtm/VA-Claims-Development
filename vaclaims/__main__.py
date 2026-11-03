@@ -516,6 +516,35 @@ def cmd_hearing(args):
     print(f"\nDC 6100 rating: {percent}%")
 
 
+def cmd_rebuttal_session(args):
+    import json as _json
+
+    from .rebuttal import RebuttalInput
+    from .rebuttal_session import Session, call_tool, start
+
+    if args.action == "start":
+        session = start(RebuttalInput.from_json(args.input))
+        session.save(args.session)
+        print(f"Started {args.session} with {len(session.candidates)} points to confirm.")
+        print(call_tool(session, "next_question", {}))
+        return
+    session = Session.load(args.session)
+    if args.action == "next":
+        result = call_tool(session, "next_question", {})
+    elif args.action == "answer":
+        result = call_tool(session, "answer_question", {"id": args.id, "confirm": not args.no, "document": args.document,
+                                                        "page": args.page, "shows": args.shows, "note": args.note})
+    elif args.action == "add":
+        result = call_tool(session, "add_user_point", {"text": args.text})
+    else:
+        result = call_tool(session, "render_memo", {})
+        if args.out:
+            Path(args.out).write_text(result, encoding="utf-8")
+            result = _json.dumps({"wrote": args.out})
+    session.save(args.session)
+    print(result)
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -661,6 +690,20 @@ def main(argv=None):
     s.add_argument("file")
     s.add_argument("--out")
     s.set_defaults(func=cmd_rebuttal)
+
+    s = sub.add_parser("rebuttal-session", help="interactive rebuttal: confirm points one question at a time")
+    s.add_argument("action", choices=["start", "next", "answer", "add", "render"])
+    s.add_argument("--session", default="private/rebuttal_session.json", help="session file (keep it in private/)")
+    s.add_argument("--input", help="rebuttal input JSON, for start")
+    s.add_argument("--id", help="point id, for answer")
+    s.add_argument("--no", action="store_true", help="the point does not apply")
+    s.add_argument("--document", default="")
+    s.add_argument("--page", default="")
+    s.add_argument("--shows", default="")
+    s.add_argument("--note", default="", help="the user's own words")
+    s.add_argument("--text", help="the user's own disagreement, for add")
+    s.add_argument("--out", help="write the memo here, for render")
+    s.set_defaults(func=cmd_rebuttal_session)
 
     s = sub.add_parser("exam", help="adequacy review of a VA examination report (text)")
     s.add_argument("file")

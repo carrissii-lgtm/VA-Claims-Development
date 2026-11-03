@@ -22,6 +22,8 @@ CourtListener connector) before they ship.
 9. ~~**Decision-letter AI mode** (F1).~~ Done: `read-letter --ai`; findings and reasons the model returns are kept
    only if they appear in the letter.
 10. **Fill-ins** (section H), as data becomes available.
+12. ~~**Interactive rebuttal session**~~ Done: `vaclaims/rebuttal_session.py` (chat-ready tools; points confirmed with
+    the user before they enter the memo).
 11. ~~**Citation list**~~ Done: `vaclaims/citations.py` (`python -m vaclaims citations`).
 
 ## A. Upload and intake: classify each document and weigh it

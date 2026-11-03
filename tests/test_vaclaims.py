@@ -761,5 +761,43 @@ class HearingTests(unittest.TestCase):
             self.assertTrue(default_cfr().exists(cite), cite)
 
 
+class RebuttalSessionTests(unittest.TestCase):
+    def setUp(self):
+        from vaclaims.rebuttal import RebuttalInput
+        from vaclaims.rebuttal_session import start
+
+        self.session = start(RebuttalInput.from_json(EXAMPLES / "rebuttal_input_sample.json"))
+
+    def test_only_confirmed_points_reach_the_memo(self):
+        import json
+
+        from vaclaims.rebuttal_session import call_tool
+
+        s = self.session
+        self.assertIn("error", json.loads(call_tool(s, "answer_question", {"id": "p1", "confirm": True})))
+        call_tool(s, "answer_question", {"id": "p1", "confirm": True, "document": "Service treatment records",
+                                         "page": "22", "shows": "knee surgery in 2008"})
+        call_tool(s, "answer_question", {"id": "p2", "confirm": False})
+        text = call_tool(s, "render_memo", {})
+        self.assertIn("page 22", text)
+        self.assertNotIn("duty-to-assist", text.split("[WRITER: before")[0])
+        self.assertIn("Unanswered points left out", text)
+
+    def test_user_points_are_matched_and_saved(self):
+        import tempfile
+
+        from vaclaims.rebuttal_session import Session, TOOLS, add_user_point, call_tool
+
+        exam = add_user_point(self.session, "The examiner spent five minutes with me.")
+        weighing = add_user_point(self.session, "They gave the VA opinion too much weight.")
+        self.assertEqual((exam.kind, weighing.kind), ("exam:user", "weighing"))
+        self.assertIn("20.1403(d)(3)", weighing.question)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.session.save(Path(tmp) / "s.json")
+            self.assertEqual(len(Session.load(path).candidates), len(self.session.candidates))
+        self.assertEqual({t["name"] for t in TOOLS}, {"next_question", "answer_question", "add_user_point", "render_memo"})
+        self.assertIn("error", call_tool(self.session, "no_such_tool", {}))
+
+
 if __name__ == "__main__":
     unittest.main()
