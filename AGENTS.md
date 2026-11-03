@@ -34,6 +34,15 @@ decisions. The output helps veterans and their representatives; it is not legal 
 - Medical opinions and statements are drafts for the clinician or witness to edit and sign only if they agree.
 - Rubric weights and margins in `vaclaims/evidence.py` are heuristics, not law; say so in any output that uses them.
 
+## Safety
+
+- Never commit real veterans' information: names, medical details, claim files, decision letters, or statements.
+  Real cases go in `private/`, which git ignores. Everything in `examples/` must be fictional and marked "(sample)".
+- Do not push to `main`, merge pull requests, or delete branches; work on a feature branch and open a draft pull
+  request for the owner to review.
+- Ask before deleting files or changing anything under `data/`.
+- Keep the scope to what was asked; do not refactor or reformat unrelated code.
+
 ## Network
 
 Most commands work offline. These need network access: `fetch` and `cite --as-of` (www.ecfr.gov, www.govinfo.gov),

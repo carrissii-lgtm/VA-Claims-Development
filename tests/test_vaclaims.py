@@ -449,5 +449,23 @@ class StatementTests(unittest.TestCase):
                                        relationship="family_friend")
 
 
+class PrivacyTests(unittest.TestCase):
+    def test_no_identifiers_in_code_or_examples(self):
+        root = Path(__file__).resolve().parent.parent
+        ssn = re.compile(r"\b(?!999-99-9999)\d{3}-\d{2}-\d{4}\b")
+        for folder in ("vaclaims", "examples", "tests"):
+            for path in (root / folder).rglob("*"):
+                if path.suffix in {".py", ".json", ".md", ".txt"}:
+                    self.assertIsNone(ssn.search(path.read_text(encoding="utf-8")), path)
+
+    def test_example_people_are_marked_as_samples(self):
+        root = Path(__file__).resolve().parent.parent / "examples"
+        for path in root.glob("*.json"):
+            text = path.read_text(encoding="utf-8")
+            for key in ("veteran_name", "author_name"):
+                for name in re.findall(rf'"{key}":\s*"([^"]+)"', text):
+                    self.assertIn("(sample)", name, path)
+
+
 if __name__ == "__main__":
     unittest.main()
