@@ -139,7 +139,7 @@ Each entry gives where it plugs in, its interface, the rules it must keep, and w
 - **Interface:** dated entries mapped to the diagnostic code's criteria (flare-ups, episodes, missed work).
 - **Rules:** entries are the veteran's own observations (§ 3.159(a)(2)); certified when submitted (§ 3.200(b)).
 
-### 3.5 Survivor benefits
+### 3.5 Survivor benefits (built: theories `cause_of_death` and `dic_total_disability`)
 
 - **Scope:** dependency and indemnity compensation and service-connected cause of death (§ 3.5; § 3.312).
 - **Plugs in:** new theory entries in `service_connection.THEORIES`; reuses evidence weighing and statements.

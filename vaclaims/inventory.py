@@ -21,6 +21,9 @@ SOURCES = {
     "medical_opinion": ("A medical opinion on the link", "A private opinion (see the nexus checklist), or a VA "
                         "examination, which VA must provide when the § 3.159(c)(4)(i) conditions are met.",
                         "3.159(c)(4)(i)"),
+    "death_records": ("Death certificate, autopsy report, and final hospital records", "Request them from the state "
+                      "vital records office and the treating hospital; VA weighs autopsy reports particularly "
+                      "(§ 3.312(a)).", "3.312(a)"),
     "lay_statements": ("Certified lay or buddy statements", "From people who saw the events or symptoms; must be "
                        "certified (§ 3.200(b)).", "3.200(b)"),
 }
@@ -33,6 +36,8 @@ ELEMENT_SOURCES = {
     "not_natural_progress": ("medical_opinion",), "service": ("service_records",), "exposure": ("service_records",),
     "pow_status": ("service_records",), "service_connected": ("va_records",), "increase": ("service_records",),
     "preexisting": ("service_records",), "objective_indications": ("va_records", "lay_statements"),
+    "death_record": ("death_records",), "principal_or_contributory": ("medical_opinion",),
+    "not_willful_misconduct": ("death_records",), "total_rating_period": ("va_records",),
 }
 PERSONAL_ASSAULT_SOURCES = (
     "Records from law enforcement authorities, rape crisis centers, mental health counseling centers, hospitals, or "

@@ -162,6 +162,34 @@ THEORIES: dict[str, Theory] = {t.key: t for t in (
                     "of the disease.", "3.306(a)", ("Medical opinion",)),
         ),
     ),
+    Theory(
+        "cause_of_death", "Survivor benefits: service-connected cause of death", "3.312",
+        (
+            Element("death_record", "The cause of death, shown by the death certificate and, where available, the "
+                    "autopsy report.", "3.312(a)", ("Death certificate", "Autopsy report", "Final hospital records")),
+            Element("service_connected", "A service-connected disability; service connection can also be established "
+                    "in the survivor's claim, including by presumption.", "3.312(a)",
+                    ("Rating decision", "Service records", "Presumptive service history")),
+            Element("principal_or_contributory", "The service-connected disability was the principal cause of death, "
+                    "alone or jointly with another condition, or contributed substantially or materially to it.",
+                    "3.312(b)", ("Medical opinion addressing the death",)),
+        ),
+        cautions=("A contributory cause must have contributed substantially or materially, not casually shared in "
+                  "producing death (§ 3.312(c)(1)).",
+                  "The determination is made without recourse to speculation, after analysis of all the facts, "
+                  "particularly autopsy reports (§ 3.312(a))."),
+    ),
+    Theory(
+        "dic_total_disability", "Survivor benefits: death not service connected, long-term total rating", "3.22",
+        (
+            Element("not_willful_misconduct", "The death was not the result of the veteran's own willful misconduct.",
+                    "3.22(a)(1)", ("Death certificate",)),
+            Element("total_rating_period", "The veteran was receiving or entitled to compensation rated totally "
+                    "disabling for at least 10 years before death, continuously since release from active duty and "
+                    "at least 5 years before death, or, for a former prisoner of war, at least 1 year before death.",
+                    "3.22(a)(2)", ("Rating decisions showing the 100 percent or TDIU rating and its dates",)),
+        ),
+    ),
 )}
 
 

@@ -912,5 +912,21 @@ class DeidTests(unittest.TestCase):
         self.assertEqual(red, "[[NAME_1]] saw [[NAME_1]].")
 
 
+class SurvivorTests(unittest.TestCase):
+    def test_survivor_theories(self):
+        from vaclaims.inventory import from_files
+        from vaclaims.service_connection import THEORIES, assess
+
+        self.assertEqual([e.key for e in THEORIES["cause_of_death"].elements],
+                         ["death_record", "service_connected", "principal_or_contributory"])
+        result = assess("dic_total_disability", {})
+        self.assertFalse(result.met)
+        rows = {r.key: r for r in from_files("cause_of_death", [])}
+        self.assertTrue(any("Death certificate" in w for w, _, _ in rows["death_record"].requests))
+        cfr = default_cfr()
+        self.assertIn("substantially or materially", " ".join(cfr.quote("3.312(c)(1)").split()))
+        self.assertIn("former prisoner of war", cfr.quote("3.22(a)(2)"))
+
+
 if __name__ == "__main__":
     unittest.main()
