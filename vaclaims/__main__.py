@@ -338,6 +338,27 @@ def cmd_special(args):
     print("\nLeads to develop, not determinations.")
 
 
+def cmd_deadlines(args):
+    from datetime import date
+
+    from .deadlines import deadlines, effective_date, ics
+
+    d = lambda v: date.fromisoformat(v) if v else None
+    items = deadlines(date.today(), d(args.separation), d(args.intent_to_file), d(args.decision_notice),
+                      args.decision, d(args.board_evidence_nod))
+    for item in items:
+        flag = " (passed)" if item.passed else ""
+        print(_wrap(f"{item.due:%B} {item.due.day}, {item.due.year}{flag}: {item.what} (§ {item.citation})", "", "    "))
+    if args.claim_received:
+        e = effective_date(d(args.claim_received), d(args.separation), d(args.intent_to_file), d(args.entitlement_arose),
+                           args.increase)
+        print(_wrap(f"\nEstimated effective date: {e.estimate:%B} {e.estimate.day}, {e.estimate.year}. {e.reason} "
+                    f"(§ {e.citation}) VA sets the actual date."))
+    if args.ics:
+        Path(args.ics).write_text(ics(items), encoding="utf-8")
+        print(f"\nWrote {args.ics} (import into Google Calendar or any calendar app)")
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -457,6 +478,15 @@ def main(argv=None):
     s.add_argument("--loss", action="append", help="see --list-losses")
     s.add_argument("--list-losses", action="store_true")
     s.set_defaults(func=cmd_special)
+
+    s = sub.add_parser("deadlines", help="dated deadlines and an estimated effective date")
+    for flag in ("separation", "intent-to-file", "decision-notice", "board-evidence-nod", "claim-received",
+                 "entitlement-arose"):
+        s.add_argument(f"--{flag}", help="YYYY-MM-DD")
+    s.add_argument("--decision", default="initial", choices=["initial", "supplemental", "higher_level_review", "board"])
+    s.add_argument("--increase", action="store_true", help="the claim is for an increased rating")
+    s.add_argument("--ics", help="also write the deadlines to this calendar file")
+    s.set_defaults(func=cmd_deadlines)
 
     s = sub.add_parser("prep", help="C&P exam prep sheet for a diagnostic code")
     s.add_argument("code")

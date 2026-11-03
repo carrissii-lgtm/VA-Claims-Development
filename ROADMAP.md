@@ -3,7 +3,7 @@
 Built so far: see the module table in README.md. Remaining items from the end-to-end claim review, most beneficial
 first. Each must cite the Title 38 paragraph it applies, with a test that the citation resolves.
 
-1. **Deadlines and effective dates.** Intent to File holds the effective date for one year (§ 3.155(b)); a claim
+1. ~~**Deadlines and effective dates.**~~ Done: `vaclaims/deadlines.py`. Intent to File holds the effective date for one year (§ 3.155(b)); a claim
    filed within a year of discharge dates to the day after separation (§ 3.400(b)(2)); one-year review windows,
    90-day Board evidence window, and the court deadline (statute). Optional export to Google Calendar.
 2. **Condition discovery from service history.** From where and when the veteran served, list the presumptive

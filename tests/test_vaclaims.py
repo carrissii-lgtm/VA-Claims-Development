@@ -493,5 +493,28 @@ class LetterAndSpecialTests(unittest.TestCase):
             self.assertTrue(cfr.exists(cite), cite)
 
 
+class DeadlineTests(unittest.TestCase):
+    def test_effective_dates(self):
+        from vaclaims.deadlines import effective_date
+
+        within = effective_date(date(2025, 6, 1), separation=date(2025, 1, 15))
+        self.assertEqual(within.estimate, date(2025, 1, 16))
+        itf = effective_date(date(2026, 5, 1), separation=date(2020, 1, 1), intent_to_file=date(2025, 8, 1))
+        self.assertEqual(itf.estimate, date(2025, 8, 1))
+        late = effective_date(date(2026, 5, 1), separation=date(2020, 1, 1))
+        self.assertEqual(late.estimate, date(2026, 5, 1))
+        increase = effective_date(date(2026, 5, 1), entitlement_arose=date(2025, 9, 1), increase=True)
+        self.assertEqual(increase.estimate, date(2025, 9, 1))
+
+    def test_deadline_list_and_calendar(self):
+        from vaclaims.deadlines import deadlines, ics
+
+        items = deadlines(date(2026, 11, 3), intent_to_file=date(2026, 2, 1), decision_notice=date(2026, 3, 1),
+                          board_evidence_nod=date(2026, 10, 1))
+        self.assertEqual(items[0].due, date(2026, 12, 30))
+        self.assertTrue(all(default_cfr().exists(i.citation) for i in items))
+        self.assertEqual(ics(items).count("BEGIN:VEVENT"), len(items))
+
+
 if __name__ == "__main__":
     unittest.main()
