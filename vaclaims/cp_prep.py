@@ -73,6 +73,7 @@ COMMON_PREP = (
     "supplemental claim or claim for an increase is denied (§ 3.655(a)-(b)).",
     "Describe how the condition affects ordinary daily life and work (§ 4.10).",
     "Bring a list of medications, including side effects, and any records the examiner may not have.",
+    "Bring a certified symptom log (`python -m vaclaims diary`) showing how often symptoms occur and how long they last.",
     "Describe a typical day and your worst days accurately; do not exaggerate or minimize.",
 )
 

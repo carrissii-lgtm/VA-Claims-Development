@@ -133,7 +133,7 @@ Each entry gives where it plugs in, its interface, the rules it must keep, and w
 - **Output:** a checklist of what the product may do and charge for.
 - **Before shipping:** an attorney's review; this is guidance for the owner, not a toolkit feature.
 
-### 3.4 Symptom diary for increased ratings
+### 3.4 Symptom diary for increased ratings (built: `vaclaims/diary.py`)
 
 - **Plugs in:** feeds meter R, C&P prep, and the evidence inventory.
 - **Interface:** dated entries mapped to the diagnostic code's criteria (flare-ups, episodes, missed work).

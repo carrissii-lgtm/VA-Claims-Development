@@ -1,0 +1,96 @@
+{
+ "veteran_name": "John Doe (sample)",
+ "code": "8100",
+ "entries": [
+  {
+   "date": "2026-05-01",
+   "symptoms": "Severe headache with nausea and light sensitivity; lay down in a dark room",
+   "prostrating": true,
+   "incapacitating": false,
+   "bed_rest_prescribed": false,
+   "duration_hours": 6,
+   "missed_work_hours": 8,
+   "treatment": "sumatriptan"
+  },
+  {
+   "date": "2026-05-21",
+   "symptoms": "Severe headache with nausea and light sensitivity; lay down in a dark room",
+   "prostrating": false,
+   "incapacitating": false,
+   "bed_rest_prescribed": false,
+   "duration_hours": 6,
+   "missed_work_hours": 0,
+   "treatment": "sumatriptan"
+  },
+  {
+   "date": "2026-06-10",
+   "symptoms": "Severe headache with nausea and light sensitivity; lay down in a dark room",
+   "prostrating": true,
+   "incapacitating": false,
+   "bed_rest_prescribed": false,
+   "duration_hours": 6,
+   "missed_work_hours": 8,
+   "treatment": "sumatriptan"
+  },
+  {
+   "date": "2026-06-30",
+   "symptoms": "Severe headache with nausea and light sensitivity; lay down in a dark room",
+   "prostrating": false,
+   "incapacitating": false,
+   "bed_rest_prescribed": false,
+   "duration_hours": 6,
+   "missed_work_hours": 0,
+   "treatment": "sumatriptan"
+  },
+  {
+   "date": "2026-07-20",
+   "symptoms": "Severe headache with nausea and light sensitivity; lay down in a dark room",
+   "prostrating": true,
+   "incapacitating": false,
+   "bed_rest_prescribed": false,
+   "duration_hours": 6,
+   "missed_work_hours": 8,
+   "treatment": "sumatriptan"
+  },
+  {
+   "date": "2026-08-09",
+   "symptoms": "Severe headache with nausea and light sensitivity; lay down in a dark room",
+   "prostrating": false,
+   "incapacitating": false,
+   "bed_rest_prescribed": false,
+   "duration_hours": 6,
+   "missed_work_hours": 0,
+   "treatment": "sumatriptan"
+  },
+  {
+   "date": "2026-08-29",
+   "symptoms": "Severe headache with nausea and light sensitivity; lay down in a dark room",
+   "prostrating": true,
+   "incapacitating": false,
+   "bed_rest_prescribed": false,
+   "duration_hours": 6,
+   "missed_work_hours": 8,
+   "treatment": "sumatriptan"
+  },
+  {
+   "date": "2026-09-18",
+   "symptoms": "Severe headache with nausea and light sensitivity; lay down in a dark room",
+   "prostrating": false,
+   "incapacitating": false,
+   "bed_rest_prescribed": false,
+   "duration_hours": 6,
+   "missed_work_hours": 0,
+   "treatment": "sumatriptan"
+  },
+  {
+   "date": "2026-10-08",
+   "symptoms": "Severe headache with nausea and light sensitivity; lay down in a dark room",
+   "prostrating": true,
+   "incapacitating": false,
+   "bed_rest_prescribed": false,
+   "duration_hours": 6,
+   "missed_work_hours": 8,
+   "treatment": "sumatriptan"
+  }
+ ]
+}

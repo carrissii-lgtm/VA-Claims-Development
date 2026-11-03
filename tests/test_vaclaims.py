@@ -841,5 +841,33 @@ class ArchitectureDocTests(unittest.TestCase):
                     self.assertTrue(cfr.exists(cite), f"{cite} in {name}")
 
 
+class DiaryTests(unittest.TestCase):
+    def test_summary_rates_and_criteria(self):
+        from vaclaims.diary import Diary, criteria_view, markdown, summarize
+
+        d = Diary.load(EXAMPLES / "diary_migraine_sample.json")
+        s = summarize(d)
+        self.assertEqual(s.episodes, 9)
+        self.assertEqual(s.prostrating_per_month, 0.9)
+        rows = {rating: rate for rating, _, rate in criteria_view(d, s)}
+        self.assertIn("0.9 per month", rows[30])
+        self.assertIsNone(rows[0])
+        text = markdown(d)
+        self.assertIn("they are not a rating", text)
+        self.assertIn("3.200(b)", text)
+
+    def test_incapacitating_weeks_and_bed_rest_note(self):
+        from vaclaims.diary import Diary, Entry, markdown, summarize
+
+        d = Diary("x (sample)", "6513")
+        d.add(Entry("2026-01-01", "sinus infection", incapacitating=True, duration_hours=24 * 14))
+        d.add(Entry("2026-12-31", "sinus infection", incapacitating=True, bed_rest_prescribed=True, duration_hours=24 * 7))
+        s = summarize(d)
+        self.assertEqual((s.incapacitating_per_year, s.incapacitating_with_bed_rest), (2.0, 1))
+        self.assertIn("bed rest prescribed by a physician", markdown(d))
+        with self.assertRaises(ValueError):
+            d.add(Entry("not a date", "x"))
+
+
 if __name__ == "__main__":
     unittest.main()
