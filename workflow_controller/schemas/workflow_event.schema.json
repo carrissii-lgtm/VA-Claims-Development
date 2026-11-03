@@ -17,6 +17,7 @@
     "review_recorded",
     "review_refused",
     "handoff_written",
+    "source_registered",
     "paused",
     "resumed",
     "cancelled"

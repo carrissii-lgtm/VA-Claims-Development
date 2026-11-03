@@ -9,6 +9,7 @@
   python -m workflow_controller review MANIFEST --store DIR EVENT.json --reviewers KEYS.json
   python -m workflow_controller retry MANIFEST --store DIR STEP --reason TEXT
   python -m workflow_controller reconcile MANIFEST --store DIR ATTEMPT_ID --resolution abandoned|failed --note TEXT
+  python -m workflow_controller register-source MANIFEST --store DIR DOCUMENT_ID --by NAME --note TEXT
   python -m workflow_controller pause|resume|cancel MANIFEST --store DIR [--note TEXT]
 
 Exit codes: 0 ok; 1 refused (invalid manifest, refused review); 2 error; 3 the run was interrupted (simulated crash).
@@ -40,7 +41,8 @@ def main(argv=None) -> int:
     s.add_argument("--out")
     s = sub.add_parser("validate")
     s.add_argument("manifest")
-    for name in ("run", "status", "review-template", "review", "retry", "reconcile", "pause", "resume", "cancel"):
+    for name in ("run", "status", "review-template", "review", "retry", "reconcile", "register-source", "pause",
+                 "resume", "cancel"):
         s = sub.add_parser(name)
         s.add_argument("manifest")
         s.add_argument("--store", required=True)
@@ -58,6 +60,10 @@ def main(argv=None) -> int:
         if name == "reconcile":
             s.add_argument("attempt")
             s.add_argument("--resolution", required=True, choices=["abandoned", "failed"])
+            s.add_argument("--note", required=True)
+        if name == "register-source":
+            s.add_argument("document_id")
+            s.add_argument("--by", required=True)
             s.add_argument("--note", required=True)
         if name in ("pause", "resume", "cancel"):
             s.add_argument("--note", default="")
@@ -97,6 +103,8 @@ def main(argv=None) -> int:
                 return 0 if ok else 1
             elif a.cmd == "retry":
                 print(json.dumps(c.retry(a.step, a.reason)))
+            elif a.cmd == "register-source":
+                print(json.dumps(c.register_source(a.document_id, a.by, a.note)))
             elif a.cmd == "reconcile":
                 print(json.dumps(c.reconcile(a.attempt, a.resolution, a.note)))
             else:

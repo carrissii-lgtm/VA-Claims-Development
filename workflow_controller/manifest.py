@@ -12,7 +12,7 @@ def validate(manifest: dict) -> list[str]:
     errors = []
     if manifest.get("manifest_format") != MANIFEST_FORMAT:
         errors.append(f"manifest_format must be {MANIFEST_FORMAT!r}.")
-    for key in ("workflow_id", "workflow_version", "steps"):
+    for key in ("workflow_id", "workflow_version", "case_id", "steps"):
         if not manifest.get(key):
             errors.append(f"Manifest is missing {key!r}.")
     if manifest.get("mode", "production") not in ("production", "development"):

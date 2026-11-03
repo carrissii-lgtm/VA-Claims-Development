@@ -326,7 +326,8 @@ class ReviewTests(Case):
         self.assertEqual(self.ctl.review_state("map_letter")["state"], "not_reviewed")
         ok, _ = self.ctl.review(ev)
         self.assertTrue(ok)
-        self.assertEqual(self.ctl.review_state("map_letter")["state"], "accepted")
+        state = self.ctl.review_state("map_letter")
+        self.assertEqual((state["state"], state["undecided"]), ("partially_reviewed", ["I2", "I3"]))
 
     def test_review_needs_validation_and_a_complete_attempt(self):
         self.ctl.run()
@@ -479,7 +480,7 @@ class IsolationTests(Case):
             socket.socket.connect, socket.create_connection = real
         self.assertEqual(attempts, [])
         self.assertEqual(result["executor_calls"], [("map_letter", 1), ("extract_facts", 1), ("extract_facts", 2),
-                                                    ("extract_facts", 3)])
+                                                    ("extract_facts", 3), ("extract_facts", 4)])
         with no_network():
             with self.assertRaises(NetworkBlocked):
                 socket.create_connection(("example.invalid", 443))
@@ -498,6 +499,166 @@ class IsolationTests(Case):
         self.ctl.store.events_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         self.assertFalse(self.ctl.store.chain_intact())
         self.assertFalse(self.ctl.status()["chain_intact"])
+
+
+class Answer1AutomaticValidationTests(Case):
+    def test_validation_runs_once_per_completed_parseable_attempt(self):
+        self.to_extraction()
+        targets = [a["claim"]["bindings"]["target_attempt"] for a in self.ctl.attempts("validate_facts")]
+        self.assertEqual(targets, ["extract_facts#3"])  # not for the truncated #1 or the crashed #2
+        self.fresh(owner="restart").run()
+        self.assertEqual(len(self.ctl.attempts("validate_facts")), 1)  # a restart repeats nothing
+        self.assertIsNone(self.ctl.accepted_items("extract_facts"))  # validation is not acceptance
+        a1 = self.ctl.attempts("extract_facts")[0]
+        self.assertEqual(a1["state"], "incomplete")
+        self.assertEqual(self.ctl.store.get_text(a1["terminal"]["output_artifact"]),
+                         read_json(self.case / "mock_responses.json")["extract_facts"]["1"]["text"])
+
+
+class Answer2UpstreamFindingsTests(Case):
+    def test_only_declared_accepted_findings_with_source_versions_and_no_notes(self):
+        self.ctl.run()
+        ok, why = self.review("map_letter", {"I1": ("accept", "NOTE-MARKER-alpha reviewer reasoning"),
+                                             "I2": ("reject", "NOTE-MARKER-beta"), "I3": ("accept", "fine")})
+        self.assertTrue(ok, why)
+        self.ctl.run()
+        req = self.ctl.store.get_json(self.ctl.latest("extract_facts")["claim"]["request_artifact"])
+        user = req["messages"][1]["content"]
+        block = user[user.index("<<<BEGIN ACCEPTED FINDINGS from step map_letter"):]
+        found = json.loads(block.split("\n", 1)[1].split("\n<<<END ACCEPTED FINDINGS")[0])
+        self.assertEqual([f["issue_id"] for f in found], ["I1", "I3"])  # the rejected I2 is not passed on
+        for f in found:
+            self.assertEqual(f["case_id"], "sample-case-0001")
+            self.assertEqual(f["source_version"]["document_id"], "letter-2026")
+            self.assertEqual(f["source_version"]["version"], 1)
+            self.assertIn("accepted_by_review", f)
+        self.assertNotIn("NOTE-MARKER", user)
+        self.assertNotIn('"approved"', user)
+
+    def test_a_run_store_never_mixes_cases(self):
+        self.ctl.run()
+        self.edit_json("workflow.json", lambda m: m.update(case_id="another-case"))
+        with self.assertRaises(ControllerError):
+            self.fresh()
+
+
+class Answer3PartialReviewTests(Case):
+    def test_decisions_accumulate_and_undecided_items_block_the_final_handoff(self):
+        self.to_extraction()
+        self.review("checklist", {"exam-2025::instability": ("approve_exclusion", "no complaint")})
+        ok, _ = self.review("extract_facts", {"F1": ("accept", "ok"), "F2": ("reject", "wrong field")})
+        self.assertTrue(ok)
+        st = self.ctl.review_state("extract_facts")
+        self.assertEqual((st["state"], st["undecided"]), ("partially_reviewed", ["F3", "F4", "F5"]))
+        self.assertEqual([i["finding_id"] for i in self.ctl.accepted_items("extract_facts")], ["F1"])
+        run = self.ctl.run()
+        self.assertEqual(run["steps"]["handoff"]["execution"], "waiting")
+        self.assertIn("undecided required items: F3, F4, F5", " ".join(run["steps"]["handoff"]["blockers_or_waiting"]))
+        self.review("extract_facts", {"F3": ("accept", "ok"), "F4": ("reject", "not supplied"),
+                                      "F5": ("accept", "ok")})
+        self.review("extract_facts", {"F1": ("reject", "second look: changed my mind")})  # a later decision wins
+        st = self.ctl.review_state("extract_facts")
+        self.assertEqual(st["state"], "accepted")
+        self.assertEqual(next(d for d in st["decisions"] if d["item_id"] == "F1")["decision"], "reject")
+        self.assertEqual(self.ctl.run()["steps"]["handoff"]["execution"], "written")
+
+    def test_blanket_verified_and_failing_checks_cannot_accept(self):
+        self.to_extraction()
+        blanket = demo.signed_review(self.ctl, "extract_facts", "R", {"F1": ("accept", "ok")})
+        blanket["verified"] = True
+        ok, problems = self.ctl.review(blanket)
+        self.assertFalse(ok)
+        self.assertIn("decides nothing", problems[0])
+        ok, problems = self.review("extract_facts", {"F4": ("accept", "trust me")})
+        self.assertFalse(ok)
+        self.assertTrue(any("F4 has failing or pending validation checks (record_supplied)" in p for p in problems))
+        self.assertEqual(self.ctl.review_state("extract_facts")["state"], "not_reviewed")
+
+
+class Answer4CatalogueExclusionTests(Case):
+    def test_out_of_scope_stays_a_visible_proposal_until_reviewed_for_that_item(self):
+        self.ctl.run()
+        items = self.ctl.review_template("checklist")["items"]
+        entry = items["exam-2025::instability"]
+        self.assertEqual(entry["status"], "proposed_exclusion_pending_review")
+        self.assertEqual(entry["catalog_decision_evidence"]["state"], "approved")  # preserved, not applied
+        self.assertEqual(self.ctl.review_state("checklist")["undecided"], ["exam-2025::instability"])
+        self.assertFalse(any(e["status"] != "not_applicable_by_definition" and e["item_id"].startswith("rom")
+                             for e in items.values() if e["document_id"] == "treatment-2025"))
+        handoff = self.to_handoff_doc()
+        excluded = handoff["checklist"]["excluded_by_review"]
+        self.assertEqual([e["entry_id"] for e in excluded], ["exam-2025::instability"])
+        self.assertEqual(excluded[0]["catalog_decision_evidence"]["proposal_id"], "P0004")
+
+    def to_handoff_doc(self):
+        self.to_handoff()
+        return self.ctl.store.get_json(self.ctl._events("handoff_written")[-1]["artifact"])
+
+
+class Answer5ReRegistrationTests(Case):
+    def test_changed_source_needs_explicit_registration_and_runs_nothing(self):
+        self.to_handoff()
+        manifest_before = (self.case / "sources.json").read_bytes()
+        original = (FIX / "sources" / "va_exam.txt").read_text(encoding="utf-8")
+        exam = self.case / "sources" / "va_exam.txt"
+        exam.write_text(original.replace("0 to 40", "0 to 45"), encoding="utf-8")
+        self.ctl.retry("extract_facts", "changed")
+        st = self.ctl.run()
+        self.assertEqual(st["steps"]["extract_facts"]["blockers_or_waiting"][0]["code"], "source_changed")
+        calls = list(self.ctl.executor.calls)
+        reg = self.ctl.register_source("exam-2025", "Clerk (sample)", "corrected report")
+        self.assertEqual((reg["previous_version"], reg["version"]), (1, 2))
+        with self.assertRaises(ControllerError):
+            self.ctl.register_source("exam-2025", "Clerk (sample)", "again, unchanged")
+        self.assertEqual(self.ctl.executor.calls, calls)  # registration ran nothing
+        self.assertEqual((self.case / "sources.json").read_bytes(), manifest_before)  # input manifest untouched
+        st = self.ctl.status()["steps"]
+        self.assertEqual(st["extract_facts"]["review"]["state"], "stale")  # not re-approved
+        self.assertEqual(st["map_letter"]["review"]["state"], "accepted")  # unaffected work kept
+        old = self.ctl.attempts("extract_facts")[2]["claim"]["bindings"]["source_copies"]["exam-2025"]
+        self.assertEqual(self.ctl.store.get_text(old), original)  # the earlier version is preserved
+        self.assertEqual(self.ctl.store.get_text(reg["copy_artifact"]), exam.read_text(encoding="utf-8"))
+        self.ctl.run()
+        self.assertEqual(self.ctl.executor.calls, calls)  # a retry requested before registration does not start it
+        self.assertEqual(self.ctl.status()["steps"]["extract_facts"]["needs"],
+                         "explicit retry (inputs changed; the earlier result and its review stay in the history)")
+
+    def test_explicit_retry_after_registration_is_not_accepted_automatically(self):
+        self.to_handoff()
+        exam = self.case / "sources" / "va_exam.txt"
+        exam.write_text(exam.read_text(encoding="utf-8").replace("0 to 40", "0 to 45"), encoding="utf-8")
+        self.ctl.register_source("exam-2025", "Clerk (sample)", "corrected report")
+        self.ctl.retry("extract_facts", "use version 2")
+        st = self.ctl.run()["steps"]
+        a = self.ctl.latest("extract_facts")
+        self.assertEqual((a["attempt"], a["claim"]["bindings"]["source_versions"]["exam-2025"]), (4, 2))
+        self.assertEqual(st["extract_facts"]["review"]["state"], "not_reviewed")
+        self.assertEqual(st["validate_facts"]["execution"], "complete")
+        self.assertEqual(st["handoff"]["execution"], "stale")
+        self.assertEqual(len(self.ctl._events("handoff_written")), 1)  # the earlier handoff stays in history
+
+
+class Answer6ReviewerVerificationTests(Case):
+    def test_missing_unauthorized_invalid_and_stale_approvals_fail(self):
+        self.to_extraction()
+        decisions = {"F1": ("accept", "ok")}
+        no_authority = self.fresh()
+        no_authority.authority = None
+        ok, problems = no_authority.review(demo.signed_review(self.ctl, "extract_facts", "R", decisions))
+        self.assertEqual((ok, problems), (False, ["No review authority is configured."]))
+        ok, _ = self.ctl.review(demo.signed_review(self.ctl, "extract_facts", "R", decisions,
+                                                   "auditor-b (sample)", "audit"))
+        self.assertFalse(ok)
+        forged = demo.signed_review(self.ctl, "extract_facts", "R", decisions)
+        forged["signature"] = "0" * 64
+        self.assertFalse(self.ctl.review(forged)[0])
+        prepared = demo.signed_review(self.ctl, "extract_facts", "R", decisions)  # signed for the current content
+        exam = self.case / "sources" / "va_exam.txt"
+        exam.write_text(exam.read_text(encoding="utf-8") + "\nAddendum (sample).", encoding="utf-8")
+        ok, problems = self.ctl.review(prepared)  # the content changed before submission
+        self.assertFalse(ok)
+        self.assertTrue(any("stale" in p for p in problems))
+        self.assertIn("FICTIONAL", self.ctl.authority.label)
 
 
 class DeliverableTests(unittest.TestCase):

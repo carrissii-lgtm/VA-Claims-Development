@@ -57,7 +57,15 @@
      "va_exam"
     ]
    },
-   "catalog_status": "out_of_scope"
+   "catalog_status": "out_of_scope",
+   "catalog_decision": {
+    "proposal_id": "P0004",
+    "state": "approved",
+    "kind": "not_applicable",
+    "reviewer": "catalog-reviewer (sample)",
+    "catalog_version": "2026.11-1",
+    "note": "Kept as evidence only; the controller needs its own review."
+   }
   },
   {
    "item_id": "examiner-specialty",

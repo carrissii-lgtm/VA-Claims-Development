@@ -38,6 +38,7 @@ python -m workflow_controller sign-review EVENT.json --reviewers KEYS.json     #
 python -m workflow_controller review MANIFEST --store DIR EVENT.json --reviewers KEYS.json
 python -m workflow_controller retry MANIFEST --store DIR STEP --reason TEXT
 python -m workflow_controller reconcile MANIFEST --store DIR ATTEMPT_ID --resolution abandoned|failed --note TEXT
+python -m workflow_controller register-source MANIFEST --store DIR DOCUMENT_ID --by NAME --note TEXT
 python -m workflow_controller pause|resume|cancel MANIFEST --store DIR [--note TEXT]
 ```
 
@@ -59,7 +60,7 @@ python -m workflow_controller pause|resume|cancel MANIFEST --store DIR [--note T
 - **Execution:** `not_started`, `waiting`, `blocked`, `complete`, `incomplete`, `failed`, `abandoned`, `cancelled`, or
   `uncertain`.
 - **Validation:** the parse result and the validator report.
-- **Review:** `not_reviewed`, `accepted`, `rejected`, `stale`, or `not_required`.
+- **Review:** `not_reviewed`, `partially_reviewed`, `accepted`, `rejected`, `stale`, or `not_required`.
 
 A complete response, valid JSON, or an exact quotation never means accepted.
 
@@ -69,7 +70,15 @@ A complete response, valid JSON, or an exact quotation never means accepted.
 - The reviewer is not a model or the executor.
 - It is bound to the attempt's exact request, raw output, parsed output, validation reports, sources, and skill.
 
-`"approved": true` in model output or in an unsigned file counts for nothing. Refused reviews are recorded.
+Decisions are per item and accumulate across reviews of an attempt; a later decision on an item replaces an earlier
+one.
+
+- **Undecided required items** (every finding, and every proposed catalogue exclusion) stay unresolved and block the
+  final handoff.
+- **Blanket fields** such as `"verified": true` are refused.
+- **Failing validation:** an item whose validation checks fail cannot be accepted.
+- **Approval flags:** `"approved": true` in model output or in an unsigned file counts for nothing.
+- **Refused reviews** are recorded.
 
 **No hidden retries.** A run never repeats an attempt:
 - An incomplete or failed attempt waits for `retry`, which creates a new numbered attempt.
@@ -83,6 +92,17 @@ A complete response, valid JSON, or an exact quotation never means accepted.
 - an upstream acceptance.
 
 The history is never deleted; re-running takes an explicit retry.
+
+**Changed sources.** A changed source is used only after explicit re-registration (`register-source`):
+- It records a new version and hash in the event log. The source manifest file is not edited.
+- The run store keeps a copy of every source version it used or registered, so the earlier version is preserved.
+- Registration approves nothing and runs nothing. A retry requested before registration does not start work
+  afterward.
+- Unaffected steps keep their reviews.
+
+**One case per store.** A run store holds one `case_id`, so findings never cross cases. Accepted findings passed to
+a later step carry their source document, version, and hash, the case, and the accepting review. They never carry
+reviewer notes, answer keys, secrets, or raw earlier responses.
 
 ## Contracts
 
@@ -126,5 +146,5 @@ reviewer keys.
   need another mechanism.
 - **Text sources only.** Sources must be UTF-8 text with form-feed page breaks. Unit boundaries come from the source
   manifest and are not detected.
-- **Re-registration is outside this build.** After a source changes, the source manifest must be updated (registered
-  again) by a person before a new attempt can run.
+- **Re-registration is manual.** A person decides when a changed source is re-registered; the controller never
+  accepts a change on its own.

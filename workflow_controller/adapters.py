@@ -62,6 +62,8 @@ def checklist(catalog_path, docs: dict[str, dict]) -> dict:
                             "document_type": dtype, "item_id": item["item_id"],
                             "requirement": item.get("requirement"), "status": status, "reason": why,
                             "unresolved": item.get("unresolved", []),
+                            # The catalogue's own decision is kept as evidence; it is not this controller's approval.
+                            "catalog_decision_evidence": item.get("catalog_decision"),
                             "unsupported_mappings": item.get("unsupported_mappings", [])})
     return {"adapter": CATALOG_ADAPTER, "catalog_id": cat.get("catalog_id"),
             "catalog_version": cat.get("catalog_version"), "entries": entries,

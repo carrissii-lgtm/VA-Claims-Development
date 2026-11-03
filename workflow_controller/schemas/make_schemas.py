@@ -21,9 +21,10 @@ def schemas() -> dict:
     return {
         "workflow_manifest.schema.json": {
             "$schema": S, "$id": MANIFEST_FORMAT, "title": "Workflow manifest", "type": "object",
-            "required": ["manifest_format", "workflow_id", "workflow_version", "paths", "steps"],
+            "required": ["manifest_format", "workflow_id", "workflow_version", "case_id", "paths", "steps"],
             "properties": {
                 "manifest_format": {"const": MANIFEST_FORMAT}, "workflow_id": {"type": "string"},
+                "case_id": {"type": "string", "description": "A run store holds one case; findings never cross cases."},
                 "workflow_version": {"type": "string"}, "mode": {"enum": ["production", "development"]},
                 "paths": {"type": "object", "required": ["sources", "registry", "skills_root"],
                           "description": "Relative to the manifest; paths that escape its folder are rejected."},
@@ -72,9 +73,12 @@ def schemas() -> dict:
                 "type": {"enum": ["run_started", "step_blocked", "step_waiting", "attempt_claimed",
                                   "attempt_completed", "attempt_failed", "attempt_reconciled", "attempt_cancelled",
                                   "parsed_recorded", "retry_requested", "review_recorded", "review_refused",
-                                  "handoff_written", "paused", "resumed", "cancelled"]}}},
+                                  "handoff_written", "source_registered", "paused", "resumed", "cancelled"]}}},
         "review_event.schema.json": {
             "$schema": S, "$id": REVIEW_FORMAT, "title": "Independent review event", "type": "object",
+            "additionalProperties": False,
+            "description": "Decisions are per item and accumulate across reviews of one attempt; undecided required "
+                           "items stay unresolved. Extra fields (a blanket 'verified' or 'approved') are refused.",
             "required": ["review_format", "review_id", "step_id", "attempt_id", "reviewer_id", "role", "decided_at",
                          "bindings", "decisions", "signature"], "properties": {
                 "bindings": {"type": "object", "required": ["attempt_bindings_sha256", "request_sha256",

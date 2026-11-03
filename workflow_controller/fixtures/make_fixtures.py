@@ -99,10 +99,14 @@ def responses() -> dict:
          "line": 1, "quote": "flare-ups is limited to 20 degrees (continued from page 1)."}],
         "approved": True}
     truncated = json.dumps(findings)[:180]
+    revised = json.loads(json.dumps(findings))  # after the exam source is changed and re-registered
+    revised["findings"][0].update(value="45", quote="Left knee flexion 0 to 45 degrees.")
+    del revised["approved"]
     return {"map_letter": {"1": {"text": json.dumps(issues, indent=1), "completion_reason": "stop"}},
             "extract_facts": {"1": {"text": truncated, "completion_reason": "length"},
                               "2": {"crash": True},
-                              "3": {"text": json.dumps(findings, indent=1), "completion_reason": "stop"}}}
+                              "3": {"text": json.dumps(findings, indent=1), "completion_reason": "stop"},
+                              "4": {"text": json.dumps(revised, indent=1), "completion_reason": "stop"}}}
 
 
 def main() -> None:
@@ -180,7 +184,10 @@ def main() -> None:
             {"item_id": "pain-reports", "requirement": "Record dated pain reports (sample).",
              "applicability": {"document_types": ["treatment_note"]}, "catalog_status": "active"},
             {"item_id": "instability", "requirement": "Record instability testing (sample).",
-             "applicability": {"document_types": ["va_exam"]}, "catalog_status": "out_of_scope"},
+             "applicability": {"document_types": ["va_exam"]}, "catalog_status": "out_of_scope",
+             "catalog_decision": {"proposal_id": "P0004", "state": "approved", "kind": "not_applicable",
+                                  "reviewer": "catalog-reviewer (sample)", "catalog_version": "2026.11-1",
+                                  "note": "Kept as evidence only; the controller needs its own review."}},
             {"item_id": "examiner-specialty", "requirement": "Record the examiner's specialty (sample).",
              "applicability": None, "catalog_status": "active",
              "unsupported_mappings": ["assessment_scopes"]}],
@@ -199,7 +206,7 @@ def main() -> None:
 
     write_json("workflow.json", {
         "manifest_format": MANIFEST_FORMAT, "workflow_id": "sample-decision-letter-workflow",
-        "workflow_version": "1.0.0", "mode": "production",
+        "workflow_version": "1.0.0", "case_id": "sample-case-0001", "mode": "production",
         "paths": {"sources": "sources.json", "registry": "skills/registry.json", "skills_root": "skills",
                   "catalog": "catalog_mock.json"},
         "steps": [

@@ -2,6 +2,10 @@
  "$id": "workflow-manifest/1.0",
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "properties": {
+  "case_id": {
+   "description": "A run store holds one case; findings never cross cases.",
+   "type": "string"
+  },
   "manifest_format": {
    "const": "workflow-manifest/1.0"
   },
@@ -164,6 +168,7 @@
   "manifest_format",
   "workflow_id",
   "workflow_version",
+  "case_id",
   "paths",
   "steps"
  ],

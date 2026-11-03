@@ -2,6 +2,7 @@
  "manifest_format": "workflow-manifest/1.0",
  "workflow_id": "sample-decision-letter-workflow",
  "workflow_version": "1.0.0",
+ "case_id": "sample-case-0001",
  "mode": "production",
  "paths": {
   "sources": "sources.json",

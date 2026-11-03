@@ -30,6 +30,10 @@ Mapping gaps (unsupported, not invented):
 A real adapter would need these supplied by the extraction skill. The controller would then treat the candidate's
 `verified` as a validation result, not as acceptance, because acceptance stays a separate review event.
 
+Owner decision 1: validation runs once per completed, parseable attempt. Owner decision 3: an item with failing or
+pending validation checks cannot be accepted by a review, so a real adapter's failed or pending results would block
+acceptance of that item in the same way.
+
 ## Requirements catalogue (`requirements_catalog/`, PR #22)
 
 The mock adapter is `mock-requirements-catalog-adapter/0.1`. It reads a simplified catalogue export:
@@ -46,10 +50,18 @@ The real catalogue exports a definitions file and a review ledger, and its examp
 
 | Point | How the controller handles it |
 | --- | --- |
-| "Out of scope" | A catalogue label (mock) or report entry (real) becomes `proposed_exclusion_pending_review`. Only a verified review in this controller excludes an item, so the catalogue's own reviewer signatures are not reused. Atlas to decide whether a catalogue-verified exclusion should count. |
+| "Out of scope" | A catalogue label (mock) or report entry (real) becomes `proposed_exclusion_pending_review`. Only a verified review in this controller excludes an item, for that item in that document (owner decision 4). The catalogue's own decision is preserved as `catalog_decision_evidence` and is not applied as approval. |
 | Document scope | Items apply by document type, so examination items are `not_applicable_by_definition` for treatment notes and listed with the reason. |
 | Unresolved and unsupported | Preserved verbatim into the checklist entries and the handoff. |
 | Version | `catalog_version` is bound into the checklist attempt. A change makes its review and the handoff stale. The real catalogue identifies versions by snapshot number and `snapshot_sha256`; a real adapter should bind those. |
+
+## Source versions and cases
+
+- **Owner decision 5:** a changed source is used only after `register-source`, which records a new version and hash.
+  Earlier versions stay preserved in the run store.
+- **Owner decision 2:** accepted findings passed to later steps carry their source document, version, and hash, plus
+  the case ID. A real validator or catalogue adapter should bind those versions the same way.
+- A run store holds exactly one case.
 
 ## Benchmark review viewer (`benchmark_review_viewer/`, PR #23)
 
@@ -64,6 +76,7 @@ already be text.
 ## Not implemented
 
 - A production model executor.
-- Production reviewer authentication: the `ReviewAuthority` protocol is the seam.
+- Production reviewer authentication. Owner decision 6: `ReviewAuthority.verify(event)` is the future integration
+  point. Only fictional test identities exist, and missing, unauthorized, invalid, and stale approvals fail.
 - Dashboard integration.
 - Multi-machine locking.

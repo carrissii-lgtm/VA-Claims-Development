@@ -19,6 +19,7 @@ from . import CONTROLLER_VERSION
 from . import adapters, assembly, manifest as manifest_mod
 from .contracts import HANDOFF_FORMAT, ControllerError, read_json, safe_join, sha256
 from .executor import no_network
+from .review import SIGNED_FIELDS
 from .skills import Registry
 from .sources import Sources
 from .store import Store
@@ -41,6 +42,11 @@ class Controller:
         self.owner = owner or f"controller-{os.getpid()}"
         self.mode = self.manifest.get("mode", "production")
         self.steps = {s["step_id"]: s for s in manifest_mod.order(self.manifest)}
+        self.case_id = self.manifest.get("case_id")
+        cases = {e.get("case_id") for e in self.store.events() if e["type"] == "run_started"}
+        if cases and cases != {self.case_id}:
+            raise ControllerError(f"This run store belongs to case {sorted(map(str, cases))}; the manifest is for "
+                                  f"{self.case_id!r}. Findings from different cases are never mixed.")
 
     # ----- event-derived views -----------------------------------------------------------------------------------
     def _events(self, etype=None, **match):
@@ -77,7 +83,12 @@ class Controller:
         return bool(flags) and flags[-1]["type"] == "paused"
 
     # ----- inputs and staleness ----------------------------------------------------------------------------------
+    def _refresh_registrations(self) -> None:
+        self.sources.registered = {e["document_id"]: (e["version"], e["sha256"])
+                                   for e in self.store.events() if e["type"] == "source_registered"}
+
     def _load_docs(self, step: dict) -> tuple[dict, list[dict], list[dict]]:
+        self._refresh_registrations()
         docs, blockers, missing = {}, [], []
         inputs = step.get("inputs") or {}
         for ref in inputs.get("sources") or []:
@@ -105,7 +116,7 @@ class Controller:
     def accepted_items(self, step_id: str) -> list[dict] | None:
         """The accepted items of a step's latest attempt under its latest current review, or None."""
         st = self.review_state(step_id)
-        if st["state"] != "accepted":
+        if st["state"] not in ("accepted", "partially_reviewed") or not st["accepted_items"]:
             return None
         return st["accepted_items"]
 
@@ -132,6 +143,7 @@ class Controller:
 
     def _current_bindings(self, step: dict, docs: dict, skill: dict | None, upstream: list[dict]) -> dict:
         b = {"sources": {d: docs[d]["sha256"] for d in sorted(docs)},
+             "source_versions": {d: docs[d]["version"] for d in sorted(docs)},
              "units": {d: sorted(docs[d]["units"]) for d in sorted(docs)},
              "skill": {k: skill[k] for k in ("skill_id", "version", "fingerprint", "status")} if skill else None,
              "catalog_version": None, "upstream": {}}
@@ -194,29 +206,57 @@ class Controller:
                 "validation_reports": validations}
 
     def review_state(self, step_id: str) -> dict:
+        """Decisions accumulate item by item across verified reviews of the latest attempt; a later decision on an
+        item replaces an earlier one. Undecided required items stay unresolved. Any change to the attempt's inputs or
+        validation reports makes every decision on it stale."""
         step = self.steps[step_id]
         a = self.latest(step_id)
         if not (step.get("review") or {}).get("required"):
             return {"state": "not_required"}
-        if a is None:
-            return {"state": "not_reviewed", "detail": "no result yet"}
-        reviews = [e for e in self.store.events() if e["type"] == "review_recorded"
+        if a is None or a["state"] != "complete" or not (a["parsed"] or {}).get("ok"):
+            return {"state": "not_reviewed", "detail": "no reviewable result yet",
+                    "attempt_id": a["attempt_id"] if a else None}
+        reviews = [e["review"] for e in self.store.events() if e["type"] == "review_recorded"
                    and e["attempt_id"] == a["attempt_id"]]
-        if not reviews:
-            return {"state": "not_reviewed", "attempt_id": a["attempt_id"]}
-        r = reviews[-1]
-        stale = self.stale_reasons(step_id, a)
-        if r["review"]["bindings"] != self.expected_bindings(step_id, a):
-            stale.append("the attempt's validation reports changed after the review")
-        decisions = r["review"]["decisions"]
         items = self._items(step_id, a)
-        accepted = [dict(items[d["item_id"]], review_id=r["review"]["review_id"])
-                    for d in decisions if d["decision"] in ("accept", "approve_exclusion")]
-        out = {"attempt_id": a["attempt_id"], "review_id": r["review"]["review_id"],
-               "reviewer_id": r["review"]["reviewer_id"], "decisions": decisions, "accepted_items": accepted}
+        required = self._required_items(step_id, items)
+        if not reviews:
+            return {"state": "not_reviewed", "attempt_id": a["attempt_id"], "undecided": sorted(required)}
+        latest = {}
+        for r in reviews:
+            for d in r["decisions"]:
+                latest[d["item_id"]] = {**d, "review_id": r["review_id"], "reviewer_id": r["reviewer_id"]}
+        decisions = [latest[k] for k in sorted(latest)]
+        stale = self.stale_reasons(step_id, a)
+        if any(r["bindings"] != self.expected_bindings(step_id, a) for r in reviews):
+            stale.append("the attempt's validation reports changed after a review")
+        bind = a["claim"]["bindings"]
+        accepted = []
+        for d in decisions:
+            if d["decision"] in ("accept", "approve_exclusion"):
+                item = dict(items[d["item_id"]])
+                doc = item.get("document_id")
+                if doc in bind["sources"]:
+                    item["source_version"] = {"document_id": doc, "version": bind["source_versions"].get(doc),
+                                              "sha256": bind["sources"][doc]}
+                item.update(accepted_by_review=d["review_id"], case_id=self.case_id)
+                accepted.append(item)
+        undecided = sorted(set(required) - set(latest))
+        out = {"attempt_id": a["attempt_id"], "review_ids": [r["review_id"] for r in reviews],
+               "review_id": reviews[-1]["review_id"], "decisions": decisions, "undecided": undecided,
+               "accepted_items": accepted}
         if stale:
             return {**out, "state": "stale", "stale_reasons": stale}
+        if undecided:
+            return {**out, "state": "partially_reviewed"}
         return {**out, "state": "accepted" if accepted else "rejected"}
+
+    def _required_items(self, step_id: str, items: dict) -> list[str]:
+        """Items that need a decision before a final handoff: every finding of a model step; every proposed
+        exclusion of a checklist. Open checklist items are carried forward as open, not decided here."""
+        if self.steps[step_id]["kind"] == "catalog":
+            return [k for k, e in items.items() if e.get("status") == "proposed_exclusion_pending_review"]
+        return list(items)
 
     def _items(self, step_id: str, attempt: dict) -> dict:
         parsed = self.store.get_json(attempt["parsed"]["parsed_artifact"])["data"]
@@ -231,7 +271,8 @@ class Controller:
         mhash = sha256(self.manifest)
         starts = self._events("run_started")
         if not starts or starts[-1]["manifest_sha256"] != mhash:
-            self.store.append("run_started", manifest_sha256=mhash, workflow_id=self.manifest["workflow_id"],
+            self.store.append("run_started", manifest_sha256=mhash, case_id=self.case_id,
+                              workflow_id=self.manifest["workflow_id"],
                               workflow_version=self.manifest["workflow_version"], mode=self.mode,
                               controller_version=CONTROLLER_VERSION, owner=self.owner)
 
@@ -260,7 +301,13 @@ class Controller:
             return 1
         if a["state"] == "uncertain":
             return None
-        if retries and retries[-1]["seq"] > a["claim"]["seq"]:
+        # A retry counts only if it was requested after the attempt and after any re-registration of a source this
+        # step reads: registering a source never starts work by itself, even if a retry was requested earlier.
+        used = {r["document_id"] for key in ("sources", "optional_sources")
+                for r in (step.get("inputs") or {}).get(key) or []}
+        registered = [e["seq"] for e in self.store.events()
+                      if e["type"] == "source_registered" and e["document_id"] in used]
+        if retries and retries[-1]["seq"] > max([a["claim"]["seq"], *registered]):
             return a["attempt"] + 1
         if step["kind"] == "validation" and a["state"] == "complete":
             target = self.latest(step["validates"])
@@ -298,6 +345,8 @@ class Controller:
             return False
         bindings = self._current_bindings(step, docs, skill, upstream)
         bindings["missing_optional_records"] = missing
+        # Keep a copy of every source version used, so earlier versions survive later edits of the files.
+        bindings["source_copies"] = {d: self.store.put(f"source-{d}", docs[d]["text"])[0] for d in sorted(docs)}
         request = None
         if step["kind"] == "model":
             forbidden = self._forbidden_texts(sid)
@@ -437,6 +486,10 @@ class Controller:
         if self.authority is None:
             return ["No review authority is configured."]
         problems = []
+        extra = sorted(set(event) - {*SIGNED_FIELDS, "signature"})
+        if extra:
+            problems.append(f"Unexpected fields {extra}: a blanket label such as 'verified' or 'approved' decides "
+                            "nothing; record a decision for each item.")
         if "signature" not in event:
             problems.append("Unsigned: an approval flag or an unsigned file is not a review.")
         if event.get("reviewer_id") in ("model", getattr(self.executor, "name", None)) or \
@@ -469,7 +522,11 @@ class Controller:
         if stale:
             problems.append("The attempt is stale: " + "; ".join(stale))
         items = self._items(sid, a)
+        failing = self._failing_checks(sid, a)
         for d in event.get("decisions") or []:
+            if d.get("decision") == "accept" and failing.get(d.get("item_id")):
+                problems.append(f"{d['item_id']} has failing or pending validation checks "
+                                f"({', '.join(failing[d['item_id']])}); it cannot be accepted until they pass.")
             if d.get("item_id") not in items:
                 problems.append(f"Decision names unknown item {d.get('item_id')!r}.")
             elif d.get("decision") not in ("accept", "reject", "approve_exclusion", "reject_exclusion"):
@@ -482,6 +539,47 @@ class Controller:
         if not event.get("decisions"):
             problems.append("A review must record at least one decision.")
         return problems
+
+    def _failing_checks(self, step_id: str, attempt: dict) -> dict[str, list[str]]:
+        """Item -> validator checks that failed for this attempt (from every validation step that checks it)."""
+        out = {}
+        for s in self.steps.values():
+            if s["kind"] == "validation" and s.get("validates") == step_id:
+                v = next((x for x in reversed(self.attempts(s["step_id"]))
+                          if x["claim"]["bindings"].get("target_attempt") == attempt["attempt_id"]
+                          and x["state"] == "complete"), None)
+                if v is None:
+                    continue
+                report = self.store.get_json(v["parsed"]["parsed_artifact"])["data"]
+                for r in report.get("results", []):
+                    bad = [c["check"] for c in r["checks"] if c["result"] != "pass"]
+                    if bad:
+                        out.setdefault(r["finding_id"], []).extend(bad)
+        return out
+
+    def register_source(self, document_id: str, registered_by: str, note: str) -> dict:
+        """Explicitly register the current content of a changed source as a new version. The earlier version stays
+        preserved (the run store holds a copy of every version it used or registered) and its history stays in the
+        log. Registration approves nothing and runs nothing; affected results stay stale until explicitly retried
+        and reviewed."""
+        self.store.init()
+        self._refresh_registrations()
+        d = self.sources.docs.get(document_id)
+        if d is None:
+            raise ControllerError(f"{document_id!r} is not in the source manifest.")
+        if not registered_by or not note:
+            raise ControllerError("Registration needs the registering person and a note.")
+        path = safe_join(self.sources.root, d["path"])
+        if not path.is_file():
+            raise ControllerError(f"{document_id}: {d['path']} was not found.")
+        version, expected = self.sources.expected(document_id)
+        data = path.read_bytes()
+        if sha256(data) == expected:
+            raise ControllerError(f"{document_id} is unchanged from registered version {version}.")
+        copy_rel, copy_sha = self.store.put(f"source-{document_id}", data.decode("utf-8"))
+        return self.store.append("source_registered", document_id=document_id, version=version + 1,
+                                 previous_version=version, previous_sha256=expected, sha256=copy_sha,
+                                 copy_artifact=copy_rel, registered_by=registered_by, note=note)
 
     # ----- handoff -----------------------------------------------------------------------------------------------
     def _ancestors(self, step_id: str) -> list[str]:
@@ -503,9 +601,10 @@ class Controller:
             d = self.steps[dep]
             if (d.get("review") or {}).get("required"):
                 st = self.review_state(dep)
-                if st["state"] != "accepted":
-                    out.append(f"{dep}: review is {st['state']}" + (f" ({'; '.join(st['stale_reasons'])})"
-                                                                     if st.get("stale_reasons") else ""))
+                if st["state"] not in ("accepted", "rejected"):
+                    why = "; ".join(st.get("stale_reasons") or []) or \
+                        (f"undecided required items: {', '.join(st['undecided'])}" if st.get("undecided") else "")
+                    out.append(f"{dep}: review is {st['state']}" + (f" ({why})" if why else ""))
             else:
                 a = self.latest(dep)
                 if not a or a["state"] != "complete":
@@ -543,10 +642,12 @@ class Controller:
                     "review_id": st.get("review_id")}
             if d["kind"] == "model":
                 decided = {x["item_id"]: x for x in st.get("decisions", [])}
+                accepted = {i.get("finding_id") or i.get("issue_id"): i for i in st.get("accepted_items", [])}
                 for item_id, item in self._items(dep, a).items():
                     dec = decided.get(item_id)
                     if dec and dec["decision"] == "accept":
-                        doc["accepted_findings"].append({**item, "provenance": prov})
+                        # with its source version, case, and the review that accepted it
+                        doc["accepted_findings"].append({**accepted[item_id], "provenance": prov})
                     else:
                         doc["rejected" if dec else "unresolved"].append(
                             {"step_id": dep, "item_id": item_id,
@@ -619,7 +720,10 @@ class Controller:
         return {"workflow_id": self.manifest["workflow_id"], "mode": self.mode, "paused": self._flag("paused"),
                 "cancelled": self._flag("cancelled"), "events": len(events), "chain_intact": self.store.chain_intact(),
                 "steps": steps,
-                "referenced_records_not_supplied": self.sources.data.get("referenced_not_supplied", [])}
+                "referenced_records_not_supplied": self.sources.data.get("referenced_not_supplied", []),
+                "source_registrations": [{k: e[k] for k in ("document_id", "version", "previous_version", "sha256",
+                                                            "registered_by", "note")}
+                                         for e in events if e["type"] == "source_registered"]}
 
     def review_template(self, step_id: str) -> dict:
         """The exact bindings a reviewer must sign for the latest attempt, plus the items to decide."""

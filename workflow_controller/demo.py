@@ -106,23 +106,39 @@ def run(workdir: str | Path, echo=print) -> dict:
         f"({', '.join(c['check'] + '=' + c['result'] for c in f2['checks'])}). Valid is not accepted.")
     say(f"   Validator unresolved: {[u['issue'] + ' (' + u['finding_id'] + ')' for u in report['unresolved']]}")
 
-    say("6. Independent reviews of the extraction and the checklist:")
-    ok, _ = ctl.review(signed_review(ctl, "extract_facts", "R2", {
+    say("6. Independent reviews, item by item:")
+    ok, why = ctl.review(signed_review(ctl, "extract_facts", "R2a", {
+        "F4": ("accept", "Trying to accept a finding whose record was never supplied.")}))
+    say(f"   accepting F4 while its validation fails -> accepted={ok}: {why[0]}")
+    ok, _ = ctl.review(signed_review(ctl, "extract_facts", "R2b", {
         "F1": ("accept", "Initial flexion 40 degrees, page 1 line 4."),
         "F2": ("reject", "Exact quote, wrong field: 30 degrees is after three repetitions, not initial flexion."),
         "F3": ("accept", "Pain report, treatment note line 3."),
-        "F4": ("reject", "Cites service treatment records that were not supplied; cannot be verified."),
         "F5": ("accept", "Flare-up estimate continues across the page break; whole encounter checked.")}))
-    say(f"   extraction review accepted={ok}")
+    rs = ctl.review_state("extract_facts")
+    say(f"   partial review recorded={ok}: state {rs['state']}, undecided {rs['undecided']}")
+    blanket = signed_review(ctl, "extract_facts", "R2c", {"F1": ("accept", "ok")})
+    blanket["verified"] = True
+    ok, why = ctl.review(blanket)
+    say(f"   review with a blanket \"verified\": true -> accepted={ok}: {why[0]}")
     t = ctl.review_template("checklist")
     exam_instability = "exam-2025::instability"
-    say(f"   catalogue labels {exam_instability} out of scope -> status {t['items'][exam_instability]['status']}")
+    item = t["items"][exam_instability]
+    say(f"   catalogue labels {exam_instability} out of scope -> status {item['status']}; the catalogue's own "
+        f"decision is kept as evidence: {item['catalog_decision_evidence']['state']} by "
+        f"{item['catalog_decision_evidence']['reviewer']}")
     note_items = sorted(e["item_id"] for e in t["items"].values() if e["document_id"] == "treatment-2025"
                         and e["status"] != "not_applicable_by_definition")
     say(f"   items applied to the treatment note: {note_items} (examination requirements are not imposed on it)")
     ok, _ = ctl.review(signed_review(ctl, "checklist", "R3", {
-        exam_instability: ("approve_exclusion", "No instability complaint or finding in the file (sample).")}))
+        exam_instability: ("approve_exclusion", "No instability complaint or finding in this file (sample).")}))
     say(f"   checklist review accepted={ok}")
+    st = ctl.run()
+    say(f"   run: handoff {st['steps']['handoff']['execution']}: "
+        f"{[w for w in st['steps']['handoff']['blockers_or_waiting'] if w.startswith('extract_facts')][0]}")
+    ok, _ = ctl.review(signed_review(ctl, "extract_facts", "R2d", {
+        "F4": ("reject", "Cites service treatment records that were not supplied; cannot be verified.")}))
+    say(f"   F4 decided (rejected) -> extraction review state {ctl.review_state('extract_facts')['state']}")
 
     say("7. Run: the accepted handoff is written.")
     st = ctl.run()
@@ -130,20 +146,35 @@ def run(workdir: str | Path, echo=print) -> dict:
     handoff = ctl.store.get_json(ctl._events("handoff_written")[-1]["artifact"])
     say(f"   accepted findings: {[f['finding_id'] for f in handoff['accepted_findings']]}; "
         f"rejected: {[r['item_id'] for r in handoff['rejected']]}")
+    f1 = handoff["accepted_findings"][0]
+    say(f"   F1 carries its source version: {f1['source_version']['document_id']} version "
+        f"{f1['source_version']['version']}, case {f1['case_id']}")
     say(f"   unresolved carried forward: {sorted({u.get('issue') for u in handoff['unresolved']})}")
 
     say("8. A source changes after review (the copy of the exam is edited):")
     exam = case / "sources" / "va_exam.txt"
     exam.write_text(exam.read_text(encoding="utf-8").replace("0 to 40", "0 to 45"), encoding="utf-8")
     st = ctl.status()
-    for sid in ("extract_facts", "validate_facts", "checklist", "handoff"):
+    for sid in ("map_letter", "extract_facts", "validate_facts", "checklist", "handoff"):
         say(line(st, sid) + (f" ({st['steps'][sid]['stale_reasons'][0]})" if st["steps"][sid]["stale_reasons"]
                              else ""))
     ctl.retry("extract_facts", "The examination record changed.")
     st = ctl.run()
     blocked = st["steps"]["extract_facts"]["blockers_or_waiting"]
-    say(f"   explicit retry -> {st['steps']['extract_facts']['execution']}: {blocked[0]['code']} "
-        "(the source manifest's fingerprint no longer matches; nothing is reconstructed until it is re-registered)")
+    say(f"   explicit retry before re-registration -> {blocked[0]['code']}: nothing runs on an unregistered change")
+    calls_before = list(ctl.executor.calls)
+    reg = ctl.register_source("exam-2025", "Records clerk (sample)", "Corrected examination report received.")
+    say(f"   explicit re-registration: exam-2025 version {reg['previous_version']} -> {reg['version']}; the earlier "
+        f"version stays in the history and in the run store")
+    st = ctl.status()
+    say(f"   after registration: no model call ({ctl.executor.calls == calls_before}); extraction review "
+        f"{st['steps']['extract_facts']['review']['state']}; map_letter review "
+        f"{st['steps']['map_letter']['review']['state']} (unaffected work stays usable)")
+    ctl.retry("extract_facts", "Re-run on registered exam version 2.")
+    st = ctl.run()
+    say(f"   explicit retry -> attempt {ctl.latest('extract_facts')['attempt']} {st['steps']['extract_facts']['execution']}"
+        f", validated automatically ({st['steps']['validate_facts']['execution']}), review "
+        f"{st['steps']['extract_facts']['review']['state']}; handoff {st['steps']['handoff']['execution']}")
     say(f"   history kept: {st['events']} events, hash chain intact={st['chain_intact']}")
 
     say("9. Pause and cancel:")

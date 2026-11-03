@@ -21,6 +21,13 @@ class Sources:
             raise ControllerError(f"sources_format must be {SOURCES_FORMAT!r}.")
         self.root = (self.path.parent / self.data.get("source_root", ".")).resolve()
         self.docs = {d["document_id"]: d for d in self.data.get("documents", [])}
+        # Explicit re-registrations (from the run store's event log): document_id -> (version, sha256). The source
+        # manifest file itself is never edited; version 1 is what it lists.
+        self.registered: dict[str, tuple[int, str]] = {}
+
+    def expected(self, document_id: str) -> tuple[int, str | None]:
+        d = self.docs.get(document_id) or {}
+        return self.registered.get(document_id, (1, d.get("sha256")))
 
     def current_fingerprint(self, document_id: str) -> str | None:
         d = self.docs.get(document_id)
@@ -43,9 +50,11 @@ class Sources:
             return None, [{"code": "source_missing", "detail": f"{document_id}: {d['path']} was not found."}]
         data = path.read_bytes()
         current = sha256(data)
-        if current != d.get("sha256"):
+        version, expected = self.expected(document_id)
+        if current != expected:
             return None, [{"code": "source_changed", "detail": f"{document_id}: the file's fingerprint differs from "
-                           "the source manifest; it changed after it was registered."}]
+                           f"registered version {version}; it changed after registration. Re-register it explicitly "
+                           "to use the new version."}]
         pages = [p.split("\n") for p in data.decode("utf-8").split("\f")]
         units, blockers = {}, []
         for u in d.get("units") or [{"unit_id": "whole", "kind": "document",
@@ -58,7 +67,8 @@ class Sources:
             else:
                 units[u["unit_id"]] = {**u, "lines": lines}
         return {"document_id": document_id, "title": d.get("title"), "document_type": d.get("document_type"),
-                "role": d.get("role"), "sha256": current, "units": units}, blockers
+                "role": d.get("role"), "sha256": current, "version": version, "text": data.decode("utf-8"),
+                "units": units}, blockers
 
 
 def _unit_lines(pages: list[list[str]], unit: dict) -> list[dict] | None:
