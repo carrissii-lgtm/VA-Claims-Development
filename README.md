@@ -29,6 +29,7 @@ especially case law, before relying on it in a filing.
 | Rebuttal memo | `vaclaims/rebuttal.py` | Point-by-point rebuttal of a denial or negative exam: overlooked evidence by page, records VA never obtained, an exam VA owed, surgical residuals, exam defects, binding favorable findings (§ 3.104(c)), and benefit of the doubt, formatted for a Supplemental Claim, Higher-Level Review, or Board appeal |
 | Document intake | `vaclaims/intake.py` | Classifies an uploaded document (decision letter, VA notice, C&P exam, private opinion, DD-214, personnel record, service treatment record, lay statement, treatment record, literature), attaches it to the claim elements it bears on, and gives it a starting weight with reasons, running the matching review |
 | Evidence inventory | `vaclaims/inventory.py` | Per claim element: the uploaded documents and their weights, the element's status, and what to get next, including records VA must help obtain (§ 3.159(c)) and the § 3.304(f)(5) alternative evidence for personal-assault PTSD |
+| Filing package | `vaclaims/package.py` | Evidence index, cover memo, the forms the claim likely needs, and a pre-submission check: every element supported, no unfilled doctor or writer items, statements certified, nexus letters passing review, a review option still open |
 | Board examples | `vaclaims/bva.py` | 937 Board reasoning sentences from 75 decisions, searchable by rubric factor |
 | Whole claim | `vaclaims/claim.py` | Runs one claim file through every step: the nexus letter review feeds the evidence assessment, gaps become review-option problems, and the diagnostic code drives the C&P prep sheet and a what-if combined rating; writes a report with next steps and deadlines |
 | Change tracking | `vaclaims/changes.py` | Snapshot of every section; reports which sections changed in a new edition and which features depend on them |
@@ -62,6 +63,7 @@ python -m vaclaims exam examples/exam_report_sample.txt --theory secondary   # d
 python -m vaclaims rebuttal examples/rebuttal_input_sample.json --out rebuttal.txt   # rebuttal memo
 python -m vaclaims intake private/*.txt --theory secondary --onset 2015   # classify and weigh uploaded documents
 python -m vaclaims inventory private/*.txt --theory secondary --out inventory.md   # what's in hand and what to get
+python -m vaclaims package examples/claim_sleep_apnea.json --docs private/*.txt --out-dir private/package   # file-ready check
 python -m vaclaims prep 5260 --out prep.md          # C&P exam prep sheet for a diagnostic code
 python -m vaclaims options --notice-date 2026-03-01 --problem weak_medical_opinion   # best review option after a denial
 python -m vaclaims cue "rated under the wrong code" --final --outcome-changes --undebatable   # CUE screen

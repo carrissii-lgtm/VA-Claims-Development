@@ -452,6 +452,19 @@ def cmd_inventory(args):
         print(text)
 
 
+def cmd_package(args):
+    from .package import build, write
+
+    pkg = build(args.claim, args.docs or [], args.tdiu, args.aid_attendance, args.records_release)
+    for path in write(pkg, args.out_dir):
+        print(f"Wrote {path}")
+    print(f"\n{'Ready to file' if pkg.ready else 'Not ready yet'}: "
+          f"{sum(c.passed for c in pkg.checks)} of {len(pkg.checks)} checks pass.")
+    for c in pkg.checks:
+        if not c.passed:
+            print(_wrap(f"- {c.item}" + (f": {c.detail}" if c.detail else ""), "", "  "))
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -617,6 +630,15 @@ def main(argv=None):
     s.add_argument("--personal-assault", action="store_true", help="PTSD stressor is an in-service personal assault")
     s.add_argument("--out")
     s.set_defaults(func=cmd_inventory)
+
+    s = sub.add_parser("package", help="filing package: evidence index, cover memo, forms, pre-submission check")
+    s.add_argument("claim", help="claim JSON file (see examples/)")
+    s.add_argument("--docs", nargs="*", help="documents to include (text files)")
+    s.add_argument("--out-dir", required=True)
+    s.add_argument("--tdiu", action="store_true")
+    s.add_argument("--aid-attendance", action="store_true")
+    s.add_argument("--records-release", action="store_true", help="private records VA should request")
+    s.set_defaults(func=cmd_package)
 
     s = sub.add_parser("prep", help="C&P exam prep sheet for a diagnostic code")
     s.add_argument("code")

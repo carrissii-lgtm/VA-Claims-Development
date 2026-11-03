@@ -15,7 +15,7 @@ CourtListener connector) before they ship.
    do: PDF and scanned-image input (text extraction, OCR, or the optional Claude reader) and page-level source tracing.
 4. ~~**Condition discovery from service history** (B1).~~ Done: `vaclaims/discovery.py`.
 5. ~~**Evidence inventory and records requests** (C1, C2, C3).~~ Done: `vaclaims/inventory.py`.
-6. **Filing package builder** (D1-D3).
+6. ~~**Filing package builder** (D1-D3).~~ Done: `vaclaims/package.py` (form numbers to confirm on va.gov).
 7. **Separate ratings without pyramiding** (F2) and **rating protection** (G2).
 8. **Failure-to-report warning** (E1).
 9. **Decision-letter AI mode** (F1).

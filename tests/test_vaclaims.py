@@ -661,5 +661,23 @@ class InventoryTests(unittest.TestCase):
             self.assertTrue(default_cfr().exists(cite), cite)
 
 
+class PackageTests(unittest.TestCase):
+    def test_pre_submission_check_catches_problems(self):
+        import tempfile
+
+        from vaclaims.package import build, write
+
+        docs = [EXAMPLES / n for n in ("nexus_letter_strong.txt", "statement_spouse_memo.txt", "nexus_draft_secondary.txt")]
+        pkg = build(EXAMPLES / "claim_sleep_apnea.json", docs, records_release=True)
+        failed = {c.item for c in pkg.checks if not c.passed}
+        self.assertFalse(pkg.ready)
+        self.assertTrue(any("nexus_draft_secondary.txt" in f and "DOCTOR" in f for f in failed))
+        self.assertTrue(any("statement_spouse_memo.txt" in f and "WRITER" in f for f in failed))
+        self.assertTrue(any("21-4142" in f for f, _ in pkg.forms))
+        with tempfile.TemporaryDirectory() as tmp:
+            names = {p.name for p in write(pkg, tmp)}
+        self.assertEqual(names, {"evidence_index.md", "cover_memo.txt", "pre_submission_check.md"})
+
+
 if __name__ == "__main__":
     unittest.main()
