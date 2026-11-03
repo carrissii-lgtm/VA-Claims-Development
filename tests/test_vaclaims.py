@@ -892,5 +892,25 @@ class StrengthTests(unittest.TestCase):
         self.assertIn("not a prediction", text)
 
 
+class DeidTests(unittest.TestCase):
+    def test_redact_and_restore(self):
+        from vaclaims.deid import deidentify, leftovers, reidentify
+
+        text = ("Veteran: John Q. Sample, SSN 999-99-9999, VA file number 00000000, DOB: 01/01/1900. "
+                "Lives at 1 Main Street, Anytown, ZZ 00000. Phone (000) 000-0000, email vet@example.com. "
+                "Mr. Sample's spouse Jane Sample saw the episodes.")
+        red, key = deidentify(text, ["John Q. Sample", "Jane Sample"])
+        for value in ("999-99-9999", "00000000", "01/01/1900", "1 Main Street", "vet@example.com", "Sample"):
+            self.assertNotIn(value, red)
+        self.assertEqual(leftovers(red), [])
+        self.assertEqual(reidentify(red, key), text)
+
+    def test_same_value_same_placeholder(self):
+        from vaclaims.deid import deidentify
+
+        red, key = deidentify("Doe saw Doe.", ["Doe"])
+        self.assertEqual(red, "[[NAME_1]] saw [[NAME_1]].")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -587,6 +587,23 @@ def cmd_strength(args):
     print(to_json(result) if args.json else markdown(result))
 
 
+def cmd_deid(args):
+    from .deid import Key, deidentify, leftovers, reidentify
+
+    text = Path(args.file).read_text(encoding="utf-8")
+    key = Key.load(args.key)
+    if args.action == "redact":
+        out, key = deidentify(text, args.name or [], key)
+        key.save(args.key)
+        remaining = leftovers(out)
+        if remaining:
+            print("Check these, which still look like identifiers: " + "; ".join(remaining))
+    else:
+        out = reidentify(text, key)
+    Path(args.out).write_text(out, encoding="utf-8")
+    print(f"Wrote {args.out}. The key stays in {args.key}; never send or commit it. Read the result before sending.")
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -814,6 +831,14 @@ def main(argv=None):
     s.add_argument("--docs", nargs="*", help="documents in the file (text)")
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=cmd_strength)
+
+    s = sub.add_parser("deid", help="remove identifiers before sending a document to an AI, and restore them after")
+    s.add_argument("action", choices=["redact", "restore"])
+    s.add_argument("file")
+    s.add_argument("--out", required=True)
+    s.add_argument("--key", default="private/deid_key.json", help="local key file (keep it in private/)")
+    s.add_argument("--name", action="append", help="a person's name to remove (repeatable)")
+    s.set_defaults(func=cmd_deid)
 
     s = sub.add_parser("prep", help="C&P exam prep sheet for a diagnostic code")
     s.add_argument("code")

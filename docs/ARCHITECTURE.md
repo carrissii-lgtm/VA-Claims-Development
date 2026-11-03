@@ -109,7 +109,7 @@ CLI: `python -m vaclaims strength claim.json --docs private/*.txt [--json]`.
 
 Each entry gives where it plugs in, its interface, the rules it must keep, and what has to be true before it ships.
 
-### 3.1 Removing identifiers before AI
+### 3.1 Removing identifiers before AI (built: `vaclaims/deid.py`)
 
 - **Plugs in:** one function every AI handoff passes through: the `prompts/` workflows and the `--ai` options.
 - **Interface:** `deidentify(text) -> (clean_text, key)` and `reidentify(text, key)`; the key stays local in
