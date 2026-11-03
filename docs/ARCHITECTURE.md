@@ -144,7 +144,7 @@ Each entry gives where it plugs in, its interface, the rules it must keep, and w
 - **Scope:** dependency and indemnity compensation and service-connected cause of death (§ 3.5; § 3.312).
 - **Plugs in:** new theory entries in `service_connection.THEORIES`; reuses evidence weighing and statements.
 
-### 3.6 Accuracy evaluation on real cases
+### 3.6 Accuracy evaluation on real cases (framework built: `vaclaims/evaluate.py`; real cases still needed)
 
 - **Interface:** a folder of de-identified real decision letters, exams, and records with expected results; a
   command that reports how often intake, the letter reader, and the exam review get them right.

@@ -1,0 +1,8 @@
+{
+ "document": "../statement_spouse_memo.txt",
+ "kind": "intake",
+ "theory": "secondary",
+ "expected": {
+  "type": "lay_statement"
+ }
+}

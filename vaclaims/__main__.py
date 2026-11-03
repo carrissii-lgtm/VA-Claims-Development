@@ -604,6 +604,12 @@ def cmd_deid(args):
     print(f"Wrote {args.out}. The key stays in {args.key}; never send or commit it. Read the result before sending.")
 
 
+def cmd_evaluate(args):
+    from .evaluate import report, run
+
+    print(report(run(args.folder)))
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -839,6 +845,10 @@ def main(argv=None):
     s.add_argument("--key", default="private/deid_key.json", help="local key file (keep it in private/)")
     s.add_argument("--name", action="append", help="a person's name to remove (repeatable)")
     s.set_defaults(func=cmd_deid)
+
+    s = sub.add_parser("evaluate", help="measure reader accuracy on cases with recorded correct results")
+    s.add_argument("folder", nargs="?", default="examples/eval", help="case folder (real cases: private/eval)")
+    s.set_defaults(func=cmd_evaluate)
 
     s = sub.add_parser("prep", help="C&P exam prep sheet for a diagnostic code")
     s.add_argument("code")

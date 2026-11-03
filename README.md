@@ -36,6 +36,7 @@ especially case law, before relying on it in a filing.
 | Symptom diary | `vaclaims/diary.py` | Dated entries of the veteran's own observations, summarized as the rates the code's criteria use (attacks per month, episodes per year, weeks incapacitated) beside those criteria, with a certification for submission |
 | Claim strength | `vaclaims/strength.py` | Three headline meters (will it be granted, what is it worth, is it ready) over element meters for the claim's theory and meters for weight and credibility, rating, effective date, review option, and readiness; each with its regulation and next step; never a percentage of winning |
 | Identifier removal | `vaclaims/deid.py` | Replaces Social Security and VA file numbers, birth dates, addresses, phone numbers, emails, and listed names with placeholders before a document goes to an AI, and restores them afterward; the key stays local. Does not catch city names or unlisted names; read before sending |
+| Accuracy evaluation | `vaclaims/evaluate.py` | Runs the letter reader, intake, and exam review on cases with recorded correct results and reports how often they agree; fictional format samples in `examples/eval/`, real de-identified cases in `private/eval/` |
 | Board examples | `vaclaims/bva.py` | 937 Board reasoning sentences from 75 decisions, searchable by rubric factor |
 | Whole claim | `vaclaims/claim.py` | Runs one claim file through every step: the nexus letter review feeds the evidence assessment, gaps become review-option problems, and the diagnostic code drives the C&P prep sheet and a what-if combined rating; writes a report with next steps and deadlines |
 | Change tracking | `vaclaims/changes.py` | Snapshot of every section; reports which sections changed in a new edition and which features depend on them |
@@ -77,6 +78,7 @@ python -m vaclaims rebuttal-session start --input examples/rebuttal_input_sample
 python -m vaclaims diary summary examples/diary_migraine_sample.json   # symptom log against the criteria (new / add / summary)
 python -m vaclaims strength examples/claim_sleep_apnea.json --docs examples/nexus_letter_strong.txt   # strength meters
 python -m vaclaims deid redact private/letter.txt --name "John Doe" --out private/letter.redacted.txt   # before ChatGPT
+python -m vaclaims evaluate private/eval       # reader accuracy on real de-identified cases
 python -m vaclaims prep 5260 --out prep.md          # C&P exam prep sheet for a diagnostic code
 python -m vaclaims options --notice-date 2026-03-01 --problem weak_medical_opinion   # best review option after a denial
 python -m vaclaims cue "rated under the wrong code" --final --outcome-changes --undebatable   # CUE screen

@@ -928,5 +928,24 @@ class SurvivorTests(unittest.TestCase):
         self.assertIn("former prisoner of war", cfr.quote("3.22(a)(2)"))
 
 
+class EvaluateTests(unittest.TestCase):
+    def test_sample_cases_pass_and_misses_are_reported(self):
+        import json
+        import tempfile
+
+        from vaclaims.evaluate import report, run, run_case
+
+        results = run(EXAMPLES / "eval")
+        self.assertEqual(len(results), 5)
+        self.assertTrue(all(r.passed for r in results), report(results))
+        with tempfile.TemporaryDirectory() as tmp:
+            case = Path(tmp) / "wrong.json"
+            case.write_text(json.dumps({"document": str(EXAMPLES / "str_sample.txt"), "kind": "intake",
+                                        "expected": {"type": "dd214"}}))
+            result = run_case(case)
+        self.assertFalse(result.passed)
+        self.assertIn("expected 'dd214'", report([result]))
+
+
 if __name__ == "__main__":
     unittest.main()
