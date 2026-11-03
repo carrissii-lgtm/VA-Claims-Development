@@ -16,7 +16,9 @@ it, and re-check before relying on any of them in a filing.
 | Nieves-Rodriguez v. Peake | 22 Vet. App. 295 (2008) | A medical opinion's value lies in its reasoning; the report must contain clear conclusions and supporting data | `evidence.py`, `nexus.py` | Verified |
 | Reonal v. Brown | 5 Vet. App. 458 (1993) | An opinion based on an inaccurate factual premise has no probative value | `evidence.py`, `nexus.py` | Verified |
 | Stefl v. Nicholson | 21 Vet. App. 120 (2007) | A medical opinion must support its conclusion with analysis; adequacy of examinations | `evidence.py`, `nexus.py` | Verified |
-| Sharp v. Shulkin | 29 Vet. App. 26 (2017) | Examiners must estimate functional loss during flare-ups from the record and the veteran's account, or explain why they cannot | `cp_prep.py` | Verified |
+| Sharp v. Shulkin | 29 Vet. App. 26 (2017) | Examiners must estimate functional loss during flare-ups from the record and the veteran's account, or explain why they cannot | `cp_prep.py`, `decision_audit.py` | Verified |
+| Fenderson v. West | 12 Vet. App. 119 (1999) | When an initial rating is appealed, separate ratings may be assigned for separate periods based on the facts found (staged ratings) | `decision_audit.py` | Verified (Board decisions and case summaries) |
+| Hart v. Mansfield | 21 Vet. App. 505 (2007) | Staged ratings also apply to increased-rating claims when the facts show distinct periods with symptoms warranting different ratings | `decision_audit.py` | Verified (Board decisions and case summaries; some Board decisions misprint the volume) |
 | Lynch v. McDonough | 21 F.4th 776 (Fed. Cir. 2021) (en banc) | The benefit of the doubt applies when the evidence is in approximate balance; a claim fails only when the evidence persuasively favors the other side | `evidence.py` | **Not verified**: not checked in this pass |
 | Bloom v. West | 12 Vet. App. 185 (1999) | Opinions phrased as "could" or "may" are speculative | `evidence.py`, `nexus.py` | **Not verified**: no source confirmed the citation or holding; check before relying on it |
 
