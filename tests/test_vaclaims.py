@@ -546,5 +546,14 @@ class DiscoveryTests(unittest.TestCase):
         self.assertIn("on or after September 19, 2001", cfr.quote("3.320(a)(5)"))
 
 
+class CaseLawTests(unittest.TestCase):
+    def test_every_cited_case_is_listed(self):
+        root = Path(__file__).resolve().parent.parent
+        listed = (root / "CASE_LAW.md").read_text(encoding="utf-8")
+        for path in (root / "vaclaims").glob("*.py"):
+            for case in re.findall(r"\b([A-Z][A-Za-z-]+ v\. [A-Z][A-Za-z]+)\b", path.read_text(encoding="utf-8")):
+                self.assertIn(case, listed, f"{case} in {path.name}")
+
+
 if __name__ == "__main__":
     unittest.main()

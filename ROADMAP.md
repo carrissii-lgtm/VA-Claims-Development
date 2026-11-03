@@ -102,6 +102,6 @@ Build notes:
 | Fillable VA forms | The original fillable PDFs (the uploaded ones are flattened) | va.gov forms pages |
 | Compensation rate tables | Yearly dollar rates, for back pay estimates | VA's published rates, updated each December |
 | Statute text | 38 U.S.C. (for example §§ 1116, 1154, 5103A, 7266) so statute citations can be verified like regulations | govinfo U.S. Code bulk data |
-| Case law verification | Check every case citation in `evidence.py`, `nexus.py`, `statements.py`, and `cp_prep.py` | CourtListener or another legal database |
+| Case law verification | Done for 10 of 12 cases (see `CASE_LAW.md`); Bloom v. West and Lynch v. McDonough still unverified | CourtListener or another legal database |
 | M21-1 manual | VA's internal procedures manual, which raters follow day to day | VA Knowledge Management portal (not binding law; label as guidance) |
 | Larger Board corpus | More decisions, including grants and denials across conditions, to tune the rubric weights | Board decision search |

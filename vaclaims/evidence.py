@@ -2,7 +2,7 @@
 
 The factors restate how the Board and the courts describe probative value. The numeric weights and the
 "persuasively outweighs" margin are this project's own heuristics, not law: they rank evidence and flag gaps,
-they do not predict a decision. Case citations should be checked before they are relied on in a filing.
+they do not predict a decision. Case citations and their verification status are listed in CASE_LAW.md.
 """
 
 from dataclasses import dataclass, field
@@ -32,7 +32,7 @@ FACTORS: dict[str, Factor] = {f.key: f for f in (
            "Ask the clinician to explain why, citing the records and medical principles relied on."),
     Factor("certainty", "Does it reach the \"at least as likely as not\" (50 percent) level or higher, rather than "
            "\"may,\" \"possibly,\" or \"could\"?",
-           ("Bloom v. West, 12 Vet. App. 185 (1999)",),
+           ("Bloom v. West, 12 Vet. App. 185 (1999) (not verified; see CASE_LAW.md)",),
            "Ask for an opinion stated at the \"at least as likely as not\" standard."),
     Factor("consistency", "Is it consistent internally and with the rest of the record?",
            ("Caluza v. Brown, 7 Vet. App. 498 (1995)",),

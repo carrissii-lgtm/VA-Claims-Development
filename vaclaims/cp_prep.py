@@ -53,7 +53,7 @@ PREP_BY_SECTION: dict[str, tuple[str, ...]] = {
         "Describe pain, weakness, fatigue, and loss of coordination, and when they start during movement (§§ 4.40, 4.45).",
         "Describe flare-ups: how often, how long they last, what brings them on, and what you cannot do during one. "
         "Examiners are expected to estimate the motion lost during flare-ups (Sharp v. Shulkin, 29 Vet. App. 26 "
-        "(2017); verify before relying on it).",
+        "(2017)).",
         "Mention any brace, cane, or other device you use and who prescribed it.",
     ),
     "4.73": ("Describe weakness, fatigue, and loss of power or coordination in the injured muscles (§ 4.56).",),

@@ -25,8 +25,8 @@ decisions. The output helps veterans and their representatives; it is not legal 
 - Every legal rule in code must cite the paragraph it comes from, and the citation must resolve in the Title 38
   data. Tests check this; add a test when you add a citation.
 - Quotes from regulations must match the text exactly. Never invent or paraphrase a citation as a quote.
-- Statute and case-law citations are not in the data. Keep them marked as needing verification, and do not add new
-  ones without saying so.
+- Statute and case-law citations are not in the data. Every case the code cites must be listed in `CASE_LAW.md` with
+  its verification status (a test checks this); add new cases there, marked unverified until checked.
 - Never store or generate Social Security numbers, VA file numbers, or other identifiers. Leave them for the person
   to write by hand.
 - `[DOCTOR: ...]` and `[WRITER: ...]` placeholders mark what only the clinician or the statement's author may supply.
