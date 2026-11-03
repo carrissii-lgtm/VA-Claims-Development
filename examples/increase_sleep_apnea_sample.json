@@ -1,0 +1,14 @@
+{
+ "claim_type": "increased_rating",
+ "condition": "Obstructive sleep apnea (sample)",
+ "diagnostic_code": "6847",
+ "current_rating": 30,
+ "last_decision_date": "2025-06-01",
+ "claim_date": "2026-10-01",
+ "evidence": [
+  {"description": "Sleep study report prescribing a CPAP machine (sample)", "kind": "medical", "date": "2026-03-10",
+   "shows": ["worsening", "criteria"], "rating_shown": 50},
+  {"description": "Spouse statement on falling asleep at work (sample)", "kind": "lay", "date": "2026-09-01",
+   "shows": ["worsening", "function"]}
+ ]
+}

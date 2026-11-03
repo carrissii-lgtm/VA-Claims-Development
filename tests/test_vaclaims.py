@@ -892,6 +892,54 @@ class StrengthTests(unittest.TestCase):
         self.assertIn("not a prediction", text)
 
 
+class IncreaseAndTdiuStrengthTests(unittest.TestCase):
+    def test_increase_meters(self):
+        from vaclaims.strength import markdown, measure_file
+
+        s = measure_file(EXAMPLES / "increase_sleep_apnea_sample.json", [], date(2026, 11, 3))
+        meters = {m.key: m for m in s.meters}
+        self.assertEqual(s.claim_type, "increased_rating")
+        self.assertEqual(meters["element:worsening"].level, "strong")
+        self.assertEqual(meters["element:criteria"].level, "strong")
+        self.assertIn("50%", meters["element:criteria"].detail)
+        self.assertEqual(meters["element:function"].level, "adequate")  # lay statement only
+        self.assertEqual(meters["effective_date"].level, "strong")
+        self.assertEqual(s.headline["worth"]["target_rating"], "50%")
+        self.assertIn("not a prediction", markdown(s))
+
+    def test_increase_without_evidence(self):
+        from vaclaims.strength import measure_increase
+
+        s = measure_increase({"diagnostic_code": "6847", "current_rating": 30}, date(2026, 11, 3))
+        self.assertEqual(s.headline["granted"], "missing")
+        self.assertEqual(s.headline["ready"], "adequate")  # last decision date missing
+
+    def test_tdiu_meters(self):
+        from vaclaims.strength import measure_file, measure_tdiu
+
+        s = measure_file(EXAMPLES / "tdiu_sample.json", [], date(2026, 11, 3))
+        meters = {m.key: m for m in s.meters}
+        self.assertEqual(meters["element:percentage"].level, "weak")  # 50, 20, 10: no 40% plus 70% combined
+        self.assertIn("4.16(b)", meters["element:percentage"].authority[0])
+        self.assertEqual(meters["element:unemployability"].level, "strong")
+        self.assertEqual(meters["element:employment_history"].level, "adequate")
+        self.assertEqual(s.headline["granted"], "weak")  # capped below the percentages
+        self.assertEqual(s.headline["ready"], "weak")  # 21-8940 not done
+        met = measure_tdiu({"disabilities": [{"name": "x", "rating": 70}], "evidence": [
+            {"kind": "medical_opinion", "shows": ["unemployability", "service_connected_cause"]},
+            {"kind": "employer_statement", "shows": ["employment_history"]}], "forms": {"21-8940": True}})
+        self.assertEqual(met.headline["granted"], "strong")
+
+    def test_strength_citations_exist(self):
+        from vaclaims.strength import measure_file
+
+        cfr = default_cfr()
+        for name in ("increase_sleep_apnea_sample.json", "tdiu_sample.json"):
+            for m in measure_file(EXAMPLES / name, [], date(2026, 11, 3)).meters:
+                for a in m.authority:
+                    cfr.quote(a.removeprefix("38 C.F.R. § "))
+
+
 class DeidTests(unittest.TestCase):
     def test_redact_and_restore(self):
         from vaclaims.deid import deidentify, leftovers, reidentify

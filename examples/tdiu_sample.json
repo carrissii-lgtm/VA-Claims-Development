@@ -1,0 +1,13 @@
+{
+ "claim_type": "tdiu",
+ "disabilities": [{"name": "PTSD (sample)", "rating": 50}, {"name": "Left knee (sample)", "rating": 20},
+                  {"name": "Tinnitus (sample)", "rating": 10}],
+ "one_common_cause": false,
+ "evidence": [
+  {"description": "Psychologist's opinion on work limits from PTSD alone (sample)", "kind": "medical_opinion",
+   "date": "2026-08-15", "shows": ["unemployability", "service_connected_cause"]},
+  {"description": "Veteran's statement on leaving the last job (sample)", "kind": "lay", "date": "2026-08-20",
+   "shows": ["employment_history"]}
+ ],
+ "forms": {"21-8940": false}
+}

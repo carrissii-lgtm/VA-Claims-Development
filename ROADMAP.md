@@ -33,7 +33,7 @@ CourtListener connector) before they ship.
 - **Claim strength meters** (section 2): three headline meters (granted, worth, ready) over element meters that
   switch with the claim type, plus shared meters for weight and credibility, rating level, effective date,
   review-option eligibility, and file readiness. Built: `vaclaims/strength.py` (claim types covered: the
-  service-connection theories; increased-rating and TDIU element meters still to add).
+  service-connection theories, increased ratings, and TDIU).
 - **Scaffolding** (section 3). Built: identifier removal (`vaclaims/deid.py`), symptom diary (`vaclaims/diary.py`),
   survivor benefits (§§ 3.312, 3.22 theories), accuracy evaluation (`vaclaims/evaluate.py`; real de-identified
   cases still needed in `private/eval/`), and a monthly regulation check (`.github/workflows/regulation-check.yml`).
@@ -52,7 +52,6 @@ Each item below waits on something the repository cannot supply by itself.
 | Hosted service for ChatGPT | A host and an account to run it |
 | Compliance review | An accredited attorney or agent to review outputs and disclaimers |
 | Accuracy on real documents | Real, de-identified cases in `private/eval/` |
-| Increased-rating and TDIU strength meters | Design decision only; buildable when scheduled |
 
 ## A. Upload and intake: classify each document and weigh it
 

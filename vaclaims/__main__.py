@@ -581,9 +581,9 @@ def cmd_diary(args):
 
 
 def cmd_strength(args):
-    from .strength import markdown, measure, to_json
+    from .strength import markdown, measure_file, to_json
 
-    result = measure(args.claim, args.docs or [])
+    result = measure_file(args.claim, args.docs or [])
     print(to_json(result) if args.json else markdown(result))
 
 
@@ -833,8 +833,8 @@ def main(argv=None):
     s.set_defaults(func=cmd_diary)
 
     s = sub.add_parser("strength", help="claim strength meters: granted, worth, ready, and the meters behind them")
-    s.add_argument("claim", help="claim JSON file")
-    s.add_argument("--docs", nargs="*", help="documents in the file (text)")
+    s.add_argument("claim", help="claim JSON file (claim_type increased_rating or tdiu, or a service-connection claim)")
+    s.add_argument("--docs", nargs="*", help="documents in the file (text; service-connection claims)")
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=cmd_strength)
 
