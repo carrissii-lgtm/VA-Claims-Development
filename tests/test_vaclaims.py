@@ -830,5 +830,16 @@ class ChatGPTTests(unittest.TestCase):
         self.assertIn("Never confirm a point on your own judgment", (prompts / "rebuttal_session.md").read_text())
 
 
+class ArchitectureDocTests(unittest.TestCase):
+    def test_every_regulation_cited_resolves(self):
+        root = Path(__file__).resolve().parent.parent
+        cfr = default_cfr()
+        for name in ("docs/ARCHITECTURE.md", "ROADMAP.md"):
+            text = (root / name).read_text(encoding="utf-8")
+            for group in re.findall(r"§§? ((?:\d+\.\d+[a-z]?(?:\([a-z0-9]+\))*(?:, )?)+)", text):
+                for cite in re.findall(r"\d+\.\d+[a-z]?(?:\([a-z0-9]+\))*", group):
+                    self.assertTrue(cfr.exists(cite), f"{cite} in {name}")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -26,6 +26,16 @@ CourtListener connector) before they ship.
     the user before they enter the memo).
 11. ~~**Citation list**~~ Done: `vaclaims/citations.py` (`python -m vaclaims citations`).
 
+## Planned, not built
+
+`docs/ARCHITECTURE.md` holds the design for the next features so they can be picked up without redesigning:
+
+- **Claim strength meters** (section 2): three headline meters (granted, worth, ready) over element meters that
+  switch with the claim type, plus shared meters for weight and credibility, rating level, effective date,
+  review-option eligibility, and file readiness. Next to build.
+- **Scaffolding** (section 3): removing identifiers before AI, a hosted service for ChatGPT, a compliance review,
+  a symptom diary, survivor benefits, accuracy evaluation on real cases, and the data still missing.
+
 ## A. Upload and intake: classify each document and weigh it
 
 When a veteran uploads a document, identify its type, extract what it shows, attach it to the claim elements it
