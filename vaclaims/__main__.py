@@ -11,6 +11,7 @@ from pathlib import Path
 from . import bva, changes, nexus, schedule
 from .cfr import CFR, DATA_DIR, DEFAULT_XML, default_cfr, parse_citation
 from .evidence import FACTORS, Evidence
+from .documents import load_text
 from .ratings import Disability, combined_rating
 from .service_connection import THEORIES, assess, find_presumptions
 
@@ -145,7 +146,7 @@ def cmd_nexus_checklist(args):
 def cmd_nexus_review(args):
     from .evidence import weigh
 
-    result = nexus.review(Path(args.file).read_text(encoding="utf-8"), args.theory)
+    result = nexus.review(load_text(args.file), args.theory)
     stance = {True: "favorable", False: "unfavorable", None: "no clear conclusion found"}[result.favorable]
     print(f"Nexus letter review ({args.theory}): opinion is {stance}\n")
     for f in result.findings:
@@ -278,7 +279,7 @@ def cmd_statement_draft(args):
 def cmd_statement_review(args):
     from .statements import weigh_statement
 
-    text = Path(args.file).read_text(encoding="utf-8")
+    text = load_text(args.file)
     weighed = weigh_statement(text, args.element, args.on_form, args.onset)
     result = weighed.review
     print(f"Statement review: {len(result.problems)} issue(s)\n")
@@ -302,7 +303,12 @@ def cmd_read_letter(args):
     from .decision_letter import ai_read, read
     from .review_options import Situation, choose, cue_hint
 
-    text = Path(args.file).read_text(encoding="utf-8")
+    from .documents import load
+
+    document = load(args.file)
+    text = document.text
+    if document.summary():
+        print(document.summary() + "".join(f"\n{n}" for n in document.notes) + "\n")
     try:
         if args.reading:
             import json as _json
@@ -319,7 +325,7 @@ def cmd_read_letter(args):
         print(f"  - {i.text}: {i.outcome}" + (f" ({i.percent}%)" if i.percent is not None else ""))
     print("\nFavorable findings (binding on later reviews unless clearly and unmistakably wrong, § 3.104(c)):")
     for f in reading.favorable_findings or ["none found"]:
-        print(_wrap(f, "  - ", "    "))
+        print(_wrap(f + document.cite(f), "  - ", "    "))
     print("\nProblems identified for review: " + (", ".join(reading.problems) or "none found"))
     if reading.decision_date and any(i.outcome == "denied" for i in reading.issues):
         from datetime import datetime
@@ -423,7 +429,15 @@ def cmd_rebuttal(args):
 def cmd_exam(args):
     from .exam_review import review_exam
 
-    defects = review_exam(Path(args.file).read_text(encoding="utf-8"), args.theory, args.section)
+    from .documents import load
+
+    document = load(args.file)
+    defects = review_exam(document.text, args.theory, args.section)
+    if document.summary():
+        print(document.summary() + "".join(f"\n{n}" for n in document.notes))
+    opinion_page = document.page_of_pattern(r"(?:at least|more|less) likely than not") if len(document.pages) > 1 else None
+    if opinion_page:
+        print(f"The opinion is on page {opinion_page}.")
     if not defects:
         print("No likely defects found by the text scan.")
     for d in defects:
@@ -740,7 +754,7 @@ def main(argv=None):
     n.add_argument("--ai", action="store_true", help="polish the draft with Claude (needs anthropic package and API key)")
     n.add_argument("--out", help="write the draft to this file")
     n.set_defaults(func=cmd_nexus_draft)
-    n = nsub.add_parser("review", help="flag gaps in a draft letter (plain text file)")
+    n = nsub.add_parser("review", help="flag gaps in a draft letter (text, PDF, or scanned image)")
     n.add_argument("file")
     n.add_argument("--theory", choices=nexus.ALL, required=True)
     n.set_defaults(func=cmd_nexus_review)
@@ -877,7 +891,7 @@ def main(argv=None):
     s.set_defaults(func=cmd_strength)
 
     s = sub.add_parser("audit", help="overall audit of a decision letter: was each rule applied, and which review fits")
-    s.add_argument("letter", help="decision letter (text)")
+    s.add_argument("letter", help="decision letter (text, PDF, or scanned image)")
     s.add_argument("--context", help="JSON with what was claimed and submitted, dates, ratings, work status")
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=cmd_audit)
@@ -969,7 +983,10 @@ def main(argv=None):
     s.set_defaults(func=cmd_changes)
 
     args = p.parse_args(argv)
-    args.func(args)
+    try:
+        args.func(args)
+    except RuntimeError as e:  # a missing optional library (PDF or OCR) explains how to install it
+        sys.exit(str(e))
 
 
 if __name__ == "__main__":

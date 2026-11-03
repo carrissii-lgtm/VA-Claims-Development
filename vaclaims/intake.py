@@ -96,14 +96,22 @@ def classify(text: str) -> tuple[DocType | None, list[str]]:
 
 
 def intake(path: str | Path, theory: str, record_onset: str = "") -> IntakeResult:
-    text = Path(path).read_text(encoding="utf-8", errors="replace")
+    from .documents import load
+
+    document = load(path)
+    text = document.text
     doc, hits = classify(text)
     name = Path(path).name
+    read_notes = [n for n in (document.summary(), *document.notes) if n]
     if doc is None:
-        return IntakeResult(name, None, [], [], None, None, ["Could not identify the document type; classify it by hand."])
+        return IntakeResult(name, None, [], [], None, None,
+                            ["Could not identify the document type; classify it by hand."] + read_notes)
     keys = [e.key for e in THEORIES[theory].elements]
     elements = [e for e in doc.elements if e in keys]
-    notes = [doc.weighing + (f" ({'; '.join('§ ' + a for a in doc.authority)})" if doc.authority else "")]
+    notes = [doc.weighing + (f" ({'; '.join('§ ' + a for a in doc.authority)})" if doc.authority else "")] + read_notes
+    page = document.page_of_pattern("|".join(hits)) if len(document.pages) > 1 else None
+    if page:
+        notes.append(f"Identified from page {page}.")
     evidence = None
     per_element: dict[str, Evidence] = {}
     if doc.key == "decision_letter":

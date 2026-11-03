@@ -5,7 +5,9 @@ decisions. The output helps veterans and their representatives; it is not legal 
 
 ## Setup and checks
 
-- Python 3.10+; no third-party packages (the optional `--ai` letter polish needs `pip install anthropic`).
+- Python 3.10+; no third-party packages for the core. Optional: `pip install pypdf` to read PDFs; `pip install
+  pytesseract pillow` plus the Tesseract program and `pdftoppm` (poppler-utils) to read scans; `pip install anthropic`
+  for the `--ai` options. Tests that need these skip when they are missing.
 - Run before every commit: `python -m unittest discover -s tests`, `python -m pyflakes vaclaims tests scripts`, and
   `python scripts/privacy_scan.py $(git diff --cached --name-only)`.
 - Step-by-step procedures for common tasks are in `.claude/skills/*/SKILL.md`; any agent can follow them.

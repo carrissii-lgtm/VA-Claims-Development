@@ -1085,6 +1085,137 @@ class SkillsTests(unittest.TestCase):
         self.assertEqual(scan(["examples/statement_spouse_memo.txt", "vaclaims/deid.py"]), [])
 
 
+def _make_pdf(pages: list[str]) -> bytes:
+    """A minimal PDF with one line of Helvetica text per page; an empty string makes a page with no text layer."""
+    objs = ["<< /Type /Catalog /Pages 2 0 R >>", None, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+    kids = []
+    for text in pages:
+        stream = f"BT /F1 12 Tf 72 720 Td ({text}) Tj ET" if text else ""
+        objs.append(f"<< /Length {len(stream)} >>\nstream\n{stream}\nendstream")
+        objs.append(f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents {len(objs)} 0 R "
+                    "/Resources << /Font << /F1 3 0 R >> >> >>")
+        kids.append(f"{len(objs)} 0 R")
+    objs[1] = f"<< /Type /Pages /Kids [{' '.join(kids)}] /Count {len(kids)} >>"
+    out, offsets = b"%PDF-1.4\n", []
+    for n, body in enumerate(objs, 1):
+        offsets.append(len(out))
+        out += f"{n} 0 obj\n{body}\nendobj\n".encode("latin-1")
+    xref = len(out)
+    out += f"xref\n0 {len(objs) + 1}\n0000000000 65535 f \n".encode()
+    out += "".join(f"{o:010d} 00000 n \n" for o in offsets).encode()
+    out += f"trailer\n<< /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    return out
+
+
+class DocumentsTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_text_pages_split_on_form_feed(self):
+        from vaclaims.documents import load
+
+        path = self.dir / "letter.txt"
+        path.write_text("Page one text.\fWe found that you have a current diagnosis of tinnitus.", encoding="utf-8")
+        doc = load(path)
+        self.assertEqual((doc.method, len(doc.pages)), ("text", 2))
+        self.assertEqual(doc.page_of("current   diagnosis of tinnitus"), 2)
+        self.assertEqual(doc.cite("We found that you have a current diagnosis of tinnitus."), " (p. 2)")
+        self.assertEqual(load(EXAMPLES / "decision_letter_sample.txt").text,
+                         (EXAMPLES / "decision_letter_sample.txt").read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(__import__("importlib").util.find_spec("pypdf"), "pypdf not installed")
+    def test_pdf_pages_and_tracing(self):
+        from vaclaims.documents import load
+        from vaclaims.intake import intake
+
+        path = self.dir / "letter.pdf"
+        path.write_bytes(_make_pdf(["SAMPLE What We Decided: service connection is granted.",
+                                    "Favorable Findings: We found that you were injured in service."]))
+        doc = load(path)
+        self.assertEqual((doc.method, len(doc.pages)), ("pdf", 2))
+        self.assertEqual(doc.page_of("We found that you were injured in service"), 2)
+        self.assertIn("2 page(s)", doc.summary())
+        result = intake(path, "direct")
+        self.assertEqual(result.doc_type.key, "decision_letter")
+        self.assertTrue(any("Read from PDF" in n for n in result.notes))
+
+    @unittest.skipUnless(__import__("importlib").util.find_spec("pypdf"), "pypdf not installed")
+    def test_scanned_pdf_page_without_ocr_says_how_to_install(self):
+        from vaclaims.documents import load, ocr_available
+
+        if ocr_available():
+            self.skipTest("OCR is installed; this checks the message when it is not")
+        path = self.dir / "scan.pdf"
+        path.write_bytes(_make_pdf(["SAMPLE first page has a text layer.", ""]))
+        doc = load(path)
+        self.assertEqual(doc.ocr_pages, [])
+        self.assertTrue(any("Page 2 has no text layer" in n and "pytesseract" in n for n in doc.notes))
+
+    def test_image_without_ocr_raises_with_instructions(self):
+        from vaclaims.documents import load, ocr_available
+
+        if ocr_available():
+            self.skipTest("OCR is installed")
+        path = self.dir / "scan.png"
+        path.write_bytes(b"not really an image")
+        with self.assertRaises(RuntimeError) as ctx:
+            load(path)
+        self.assertIn("tesseract", str(ctx.exception).lower())
+
+    def test_wrapped_reason_is_not_a_second_issue(self):
+        from vaclaims.decision_letter import read
+
+        letter = ("What We Decided\n2. Service connection for tinnitus is denied.\nReasons for Decision\n"
+                  "Tinnitus: Service connection for tinnitus is denied\nbecause the evidence does not show a link.")
+        self.assertEqual([(i.text, i.outcome) for i in read(letter).issues],
+                         [("Service connection for tinnitus", "denied")])
+
+    @unittest.skipUnless(__import__("importlib").util.find_spec("pypdf"), "pypdf not installed")
+    def test_ocr_scanned_pdf_end_to_end(self):
+        import shutil
+
+        from vaclaims.documents import load, ocr_available
+
+        if not (ocr_available() and shutil.which("pdftoppm")):
+            self.skipTest("Tesseract OCR or pdftoppm not installed")
+        from PIL import Image, ImageDraw, ImageFont
+
+        path = self.dir / "scan.pdf"
+        image = Image.new("RGB", (2550, 3300), "white")
+        try:
+            font = ImageFont.truetype("DejaVuSans.ttf", 40)
+        except OSError:
+            font = ImageFont.load_default(size=40)
+        ImageDraw.Draw(image).text((150, 200), "SAMPLE We found that you have a current diagnosis of tinnitus.",
+                                   fill="black", font=font)
+        image.save(path, resolution=300)
+        doc = load(path)
+        self.assertEqual((doc.method, doc.ocr_pages), ("ocr", [1]))
+        self.assertIn("diagnosis of tinnitus", doc.text)
+        self.assertEqual(doc.cite("current diagnosis of tinnitus"), " (p. 1, OCR)")
+
+    def test_ocr_reads_an_image(self):
+        from vaclaims.documents import load, ocr_available
+
+        if not ocr_available():
+            self.skipTest("Tesseract OCR not installed")
+        from PIL import Image, ImageDraw
+
+        path = self.dir / "scan.png"
+        image = Image.new("RGB", (1200, 200), "white")
+        ImageDraw.Draw(image).text((20, 80), "SAMPLE LEFT KNEE SPRAIN", fill="black")
+        image.resize((3600, 600)).save(path)
+        doc = load(path)
+        self.assertEqual(doc.method, "ocr")
+        self.assertIn("KNEE", doc.text.upper())
+
+
 class DeidTests(unittest.TestCase):
     def test_redact_and_restore(self):
         from vaclaims.deid import deidentify, leftovers, reidentify
