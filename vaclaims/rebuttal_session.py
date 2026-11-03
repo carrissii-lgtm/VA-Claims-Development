@@ -195,3 +195,9 @@ def call_tool(s: Session, name: str, args: dict) -> str:
     except ValueError as e:
         return json.dumps({"error": str(e)})
     return json.dumps({"error": f"Unknown tool {name}"})
+
+
+def openai_tools() -> list[dict]:
+    """The same tools in the function-calling format ChatGPT and OpenAI-compatible models use."""
+    return [{"type": "function", "function": {"name": t["name"], "description": t["description"],
+                                              "parameters": t["input_schema"]}} for t in TOOLS]

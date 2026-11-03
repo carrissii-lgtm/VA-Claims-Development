@@ -304,7 +304,14 @@ def cmd_read_letter(args):
 
     text = Path(args.file).read_text(encoding="utf-8")
     try:
-        reading = ai_read(text) if args.ai else read(text)
+        if args.reading:
+            import json as _json
+
+            from .decision_letter import verify_reading
+
+            reading = verify_reading(text, _json.loads(Path(args.reading).read_text(encoding="utf-8")))
+        else:
+            reading = ai_read(text) if args.ai else read(text)
     except ImportError:
         sys.exit("The AI reader needs the anthropic package: pip install anthropic")
     print(f"Decision date: {reading.decision_date or 'not found'}\n\nIssues decided:")
@@ -324,7 +331,7 @@ def cmd_read_letter(args):
             print(f"\nBest-fitting review option: {best.name} ({best.form}). {best.deadline}")
         if cue_hint(situation):
             print(_wrap(cue_hint(situation)))
-    print("\n" + ("AI reading, checked against the letter's text" if args.ai else "Pattern matching only")
+    print("\n" + ("AI reading, checked against the letter's text" if args.ai or args.reading else "Pattern matching only")
           + ": read the letter to confirm.")
 
 
@@ -522,6 +529,11 @@ def cmd_rebuttal_session(args):
     from .rebuttal import RebuttalInput
     from .rebuttal_session import Session, call_tool, start
 
+    if args.action == "tools":
+        from .rebuttal_session import TOOLS, openai_tools
+
+        print(_json.dumps(openai_tools() if args.format == "openai" else TOOLS, indent=1))
+        return
     if args.action == "start":
         session = start(RebuttalInput.from_json(args.input))
         session.save(args.session)
@@ -651,6 +663,8 @@ def main(argv=None):
     s.add_argument("file")
     s.add_argument("--decision", default="initial", choices=["initial", "supplemental", "higher_level_review", "board"])
     s.add_argument("--ai", action="store_true", help="read with Claude (needs anthropic package and API key)")
+    s.add_argument("--reading", help="JSON reading produced by another AI such as ChatGPT (see prompts/); it is checked "
+                                     "against the letter")
     s.set_defaults(func=cmd_read_letter)
 
     s = sub.add_parser("special", help="screen for TDIU, temporary 100%, extraschedular, and SMC")
@@ -692,7 +706,8 @@ def main(argv=None):
     s.set_defaults(func=cmd_rebuttal)
 
     s = sub.add_parser("rebuttal-session", help="interactive rebuttal: confirm points one question at a time")
-    s.add_argument("action", choices=["start", "next", "answer", "add", "render"])
+    s.add_argument("action", choices=["start", "next", "answer", "add", "render", "tools"])
+    s.add_argument("--format", choices=["anthropic", "openai"], default="openai", help="tool format, for tools")
     s.add_argument("--session", default="private/rebuttal_session.json", help="session file (keep it in private/)")
     s.add_argument("--input", help="rebuttal input JSON, for start")
     s.add_argument("--id", help="point id, for answer")
