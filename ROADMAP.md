@@ -27,6 +27,7 @@ CourtListener connector) before they ship.
 11. ~~**Citation list**~~ Done: `vaclaims/citations.py` (`python -m vaclaims citations`).
 13. ~~**Decision audit**~~ Done: `vaclaims/decision_audit.py` (`python -m vaclaims audit`); feeds the review-option
     chooser and points to the rebuttal session.
+15. ~~**What-if planner and secondary conditions**~~ Done: `vaclaims/whatif.py`, `vaclaims/secondary.py`.
 14. ~~**Chat tools for the new features**~~ Done: `vaclaims/chat_tools.py` (`python -m vaclaims chat-tools`) and
     `prompts/decision_audit.md`.
 

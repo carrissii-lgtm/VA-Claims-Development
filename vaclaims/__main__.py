@@ -602,6 +602,29 @@ def cmd_chat_tools(args):
     print(_json.dumps(openai_tools() if args.format == "openai" else all_tools(), indent=1))
 
 
+def cmd_whatif(args):
+    from .whatif import markdown, plan
+
+    current = [_parse_disability(t) for t in args.current]
+    new = {}
+    for item in args.add or []:
+        label, _, token = item.rpartition("=")
+        d = _parse_disability(token)
+        new[label or f"new {len(new) + 1}"] = Disability(d.rating, label, d.side, d.extremity)
+    increases = {}
+    for item in args.raise_ or []:
+        index, _, rating = item.partition("=")
+        increases[int(index) - 1] = int(rating)
+    print(markdown(*plan(current, new, increases)))
+
+
+def cmd_secondary(args):
+    from .secondary import find, markdown
+
+    for code in args.codes:
+        print(markdown(find(code)))
+
+
 def cmd_deid(args):
     from .deid import Key, deidentify, leftovers, reidentify
 
@@ -862,6 +885,16 @@ def main(argv=None):
     s = sub.add_parser("chat-tools", help="tool definitions for ChatGPT or Claude: audit, strength, rebuttal session")
     s.add_argument("--format", choices=["anthropic", "openai"], default="openai")
     s.set_defaults(func=cmd_chat_tools)
+
+    s = sub.add_parser("whatif", help="which new claim or increase would raise the combined rating most")
+    s.add_argument("current", nargs="*", help="current ratings, as for combine (e.g. 50 30 10:left:leg)")
+    s.add_argument("--add", action="append", help="new condition and hoped-for rating, e.g. 'sleep apnea=50'")
+    s.add_argument("--raise", dest="raise_", action="append", help="raise a current rating: POSITION=RATING, e.g. 2=50")
+    s.set_defaults(func=cmd_whatif)
+
+    s = sub.add_parser("secondary", help="secondary and separately rated conditions the regulation names for a code")
+    s.add_argument("codes", nargs="+", help="diagnostic codes, e.g. 8045 5243")
+    s.set_defaults(func=cmd_secondary)
 
     s = sub.add_parser("deid", help="remove identifiers before sending a document to an AI, and restore them after")
     s.add_argument("action", choices=["redact", "restore"])

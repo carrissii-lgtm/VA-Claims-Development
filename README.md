@@ -37,6 +37,8 @@ especially case law, before relying on it in a filing.
 | Symptom diary | `vaclaims/diary.py` | Dated entries of the veteran's own observations, summarized as the rates the code's criteria use (attacks per month, episodes per year, weeks incapacitated) beside those criteria, with a certification for submission |
 | Claim strength | `vaclaims/strength.py` | Three headline meters (will it be granted, what is it worth, is it ready) over element meters for the claim's theory (service connection, increased rating, or TDIU) and meters for weight and credibility, rating, effective date, review option, and readiness; each with its regulation and next step; never a percentage of winning |
 | Decision audit | `vaclaims/decision_audit.py` | Overall check of a decision letter: notice contents (§ 3.103(f)), benefit of the doubt (§ 3.102), higher of two ratings (§ 4.7), staged ratings, evidence and lay statements considered, functional loss (§§ 4.40, 4.45, 4.59), duty to assist, favorable findings, undecided issues, effective date, pyramiding, combined math, and unemployability; each result points to the review that fits |
+| What-if planner | `vaclaims/whatif.py` | Which new claim or increase would raise the combined rating most (§ 4.25), with how far the combined value is from rounding up |
+| Secondary conditions | `vaclaims/secondary.py` | Conditions the regulation presumes follow an amputation or TBI (§ 3.310(c), (d)) and the schedule's directions to rate associated conditions separately; no guessed medical links |
 | Identifier removal | `vaclaims/deid.py` | Replaces Social Security and VA file numbers, birth dates, addresses, phone numbers, emails, and listed names with placeholders before a document goes to an AI, and restores them afterward; the key stays local. Does not catch city names or unlisted names; read before sending |
 | Accuracy evaluation | `vaclaims/evaluate.py` | Runs the letter reader, intake, and exam review on cases with recorded correct results and reports how often they agree; fictional format samples in `examples/eval/`, real de-identified cases in `private/eval/` |
 | Board examples | `vaclaims/bva.py` | 937 Board reasoning sentences from 75 decisions, searchable by rubric factor |
@@ -79,6 +81,8 @@ python -m vaclaims hearing --right 30,45,60,65,88 --left 25,70,75,80,76   # hear
 python -m vaclaims rebuttal-session start --input examples/rebuttal_input_sample.json   # then next / answer / add / render
 python -m vaclaims diary summary examples/diary_migraine_sample.json   # symptom log against the criteria (new / add / summary)
 python -m vaclaims audit examples/decision_letter_sample.txt --context examples/audit_context_sample.json   # decision audit
+python -m vaclaims whatif 50 30 10 --add "sleep apnea=50" --raise 2=50   # what would raise the combined rating most
+python -m vaclaims secondary 8045 5243   # secondary and separately rated conditions from the regulation
 python -m vaclaims strength examples/claim_sleep_apnea.json --docs examples/nexus_letter_strong.txt   # strength meters
 python -m vaclaims strength examples/increase_sleep_apnea_sample.json   # increased rating (also examples/tdiu_sample.json)
 python -m vaclaims deid redact private/letter.txt --name "John Doe" --out private/letter.redacted.txt   # before ChatGPT
