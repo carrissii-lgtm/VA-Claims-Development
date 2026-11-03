@@ -501,6 +501,21 @@ def cmd_protect(args):
                     f"amputation at DC {args.amputation_code} (§ 4.68)."))
 
 
+def cmd_hearing(args):
+    from .hearing import Ear, rate
+
+    def ear(spec):
+        if not spec:
+            return None
+        parts = [float(x) for x in spec.split(",")]
+        return Ear(dict(zip((1000, 2000, 3000, 4000), parts[:4])), parts[4] if len(parts) > 4 else None)
+
+    percent, steps = rate(ear(args.right), ear(args.left))
+    for step in steps:
+        print(_wrap(step, "", "  "))
+    print(f"\nDC 6100 rating: {percent}%")
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -684,6 +699,11 @@ def main(argv=None):
     s.add_argument("--extremity", help="ratings for one extremity, e.g. 30,20")
     s.add_argument("--amputation-code", help="amputation DC for the elective level, e.g. 5165")
     s.set_defaults(func=cmd_protect)
+
+    s = sub.add_parser("hearing", help="hearing loss rating (DC 6100) from audiogram results")
+    s.add_argument("--right", help="dB at 1000,2000,3000,4000 Hz, then speech discrimination %%, e.g. 30,45,60,65,88")
+    s.add_argument("--left", help="same for the left ear; omit an ear that is not service connected")
+    s.set_defaults(func=cmd_hearing)
 
     s = sub.add_parser("prep", help="C&P exam prep sheet for a diagnostic code")
     s.add_argument("code")

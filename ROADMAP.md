@@ -117,7 +117,7 @@ Build notes:
 
 | Gap | What is needed | Source |
 | --- | --- | --- |
-| Hearing-loss tables (DC 6100) | Tables VI, VIa, VII as data, then compute ratings from audiograms | Transcribe from `data/govinfo/ECFR-title38-graphics.zip` and test against the published images |
+| ~~Hearing-loss tables (DC 6100)~~ | Done: `vaclaims/hearing.py`, transcribed from the eCFR images | `data/govinfo/ECFR-title38-graphics.zip` |
 | 16 diagnostic codes marked `needs_review` | Read each code's text and add its rating rule | `data/derived/diagnostic_codes.json` |
 | Fillable VA forms | The original fillable PDFs (the uploaded ones are flattened) | va.gov forms pages |
 | Compensation rate tables | Yearly dollar rates, for back pay estimates | VA's published rates, updated each December |

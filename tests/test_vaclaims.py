@@ -735,5 +735,31 @@ class LetterAITests(unittest.TestCase):
             ai_read(letter, client=_FakeClient("", stop_reason="refusal"))
 
 
+class HearingTests(unittest.TestCase):
+    def test_tables_are_complete_and_consistent(self):
+        from vaclaims.hearing import ROMAN, TABLE_VI, TABLE_VII, table_vi, table_via, table_vii
+
+        self.assertTrue(all(len(TABLE_VII[r]) == 11 - ROMAN.index(r) for r in TABLE_VII))
+        self.assertTrue(all(len(cells.split()) == 9 for _, cells in TABLE_VI))
+        for disc in (95, 86, 80, 70, 62, 55, 47, 40, 20):
+            numerals = [ROMAN.index(table_vi(p, disc)) for p in range(0, 110)]
+            self.assertEqual(numerals, sorted(numerals), disc)
+        self.assertEqual([table_vii("XI", "XI"), table_vii("I", "I"), table_vii("V", "II")], [100, 0, 10])
+        self.assertEqual(table_via(60), "IV")
+
+    def test_exceptional_patterns_and_unconnected_ear(self):
+        from vaclaims.hearing import Ear, designate, rate
+
+        flat = designate(Ear({1000: 60, 2000: 60, 3000: 65, 4000: 70}, 96))
+        self.assertEqual(flat.numeral, "V")  # Table VIa (V) beats Table VI (II) under § 4.86(a)
+        steep = designate(Ear({1000: 25, 2000: 70, 3000: 75, 4000: 80}, 76))
+        self.assertEqual(steep.numeral, "VI")  # average 62.5 rounds to 63: Table VIa V, raised one under § 4.86(b)
+        percent, steps = rate(Ear({1000: 70, 2000: 75, 3000: 80, 4000: 85}, 50), None)
+        self.assertIn("assigned I", " ".join(steps))
+        self.assertEqual(percent, 0)  # Table VII: IX in the poorer ear with I in the better ear is 0%
+        for cite in ("4.85(b)", "4.85(c)", "4.85(d)", "4.85(e)", "4.85(f)", "4.86(a)", "4.86(b)"):
+            self.assertTrue(default_cfr().exists(cite), cite)
+
+
 if __name__ == "__main__":
     unittest.main()

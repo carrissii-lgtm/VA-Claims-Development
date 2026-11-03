@@ -31,6 +31,7 @@ especially case law, before relying on it in a filing.
 | Evidence inventory | `vaclaims/inventory.py` | Per claim element: the uploaded documents and their weights, the element's status, and what to get next, including records VA must help obtain (§ 3.159(c)) and the § 3.304(f)(5) alternative evidence for personal-assault PTSD |
 | Filing package | `vaclaims/package.py` | Evidence index, cover memo, the forms the claim likely needs, and a pre-submission check: every element supported, no unfilled doctor or writer items, statements certified, nexus letters passing review, a review option still open |
 | Rating protection | `vaclaims/protection.py` | When ratings become protected (5-year stabilization § 3.344, 10-year service connection § 3.957, 20-year level § 3.951), deadlines after a proposed reduction (§ 3.105(e), (i)), double-counting under a shared formula (§ 4.14), and the amputation limit (§ 4.68) |
+| Hearing loss | `vaclaims/hearing.py` | DC 6100 ratings from audiogram results: § 4.85 Tables VI, VIa, and VII (transcribed from the eCFR images) and the § 4.86 exceptional patterns |
 | Board examples | `vaclaims/bva.py` | 937 Board reasoning sentences from 75 decisions, searchable by rubric factor |
 | Whole claim | `vaclaims/claim.py` | Runs one claim file through every step: the nexus letter review feeds the evidence assessment, gaps become review-option problems, and the diagnostic code drives the C&P prep sheet and a what-if combined rating; writes a report with next steps and deadlines |
 | Change tracking | `vaclaims/changes.py` | Snapshot of every section; reports which sections changed in a new edition and which features depend on them |
@@ -67,6 +68,7 @@ python -m vaclaims intake private/*.txt --theory secondary --onset 2015   # clas
 python -m vaclaims inventory private/*.txt --theory secondary --out inventory.md   # what's in hand and what to get
 python -m vaclaims package examples/claim_sleep_apnea.json --docs private/*.txt --out-dir private/package   # file-ready check
 python -m vaclaims protect --rating "PTSD:50:2013-01-01:2013-01-01:9411" --proposal-notice 2026-11-01   # protections
+python -m vaclaims hearing --right 30,45,60,65,88 --left 25,70,75,80,76   # hearing loss rating
 python -m vaclaims prep 5260 --out prep.md          # C&P exam prep sheet for a diagnostic code
 python -m vaclaims options --notice-date 2026-03-01 --problem weak_medical_opinion   # best review option after a denial
 python -m vaclaims cue "rated under the wrong code" --final --outcome-changes --undebatable   # CUE screen
@@ -90,8 +92,9 @@ Planned next steps are in [ROADMAP.md](ROADMAP.md).
 
 ## Known limits
 
-- Hearing-loss Tables VI, VIa and VII (§ 4.85, DC 6100) are published only as images, so DC 6100 explains the
-  method and points to the images rather than giving percentages.
+- Hearing-loss Tables VI, VIa and VII (§ 4.85, DC 6100) are published only as images; they are transcribed in
+  `vaclaims/hearing.py` (`python -m vaclaims hearing`), while the DC 6100 entry in the schedule data still points
+  to the images.
 - 16 diagnostic codes have no criteria or rating instruction that could be read from the text; they are marked
   `needs_review` in `data/derived/diagnostic_codes.json`.
 - The herbicide list in § 3.309(e) does not yet include hypertension and MGUS, which the PACT Act added to
