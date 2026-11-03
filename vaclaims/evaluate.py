@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .decision_letter import read
+from .documents import load_text
 from .exam_review import review_exam
 from .intake import intake
 
@@ -36,7 +37,7 @@ def run_case(path: Path) -> Result:
     doc = path.parent / case["document"]
     exp, kind, checks = case["expected"], case["kind"], []
     if kind == "decision_letter":
-        r = read(doc.read_text(encoding="utf-8"))
+        r = read(load_text(doc))
         if "decision_date" in exp:
             checks.append(_check("decision date", exp["decision_date"], r.decision_date))
         if "outcomes" in exp:
@@ -51,7 +52,7 @@ def run_case(path: Path) -> Result:
         if "elements" in exp:
             checks.append(_check("elements", sorted(exp["elements"]), sorted(r.elements)))
     elif kind == "exam":
-        defects = review_exam(doc.read_text(encoding="utf-8"), case.get("theory", "direct"), case.get("section"))
+        defects = review_exam(load_text(doc), case.get("theory", "direct"), case.get("section"))
         checks.append(_check("defects", sorted(exp["defects"]), sorted(d.key for d in defects)))
     else:
         raise ValueError(f"Unknown case kind {kind!r}")

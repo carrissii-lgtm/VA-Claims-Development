@@ -11,8 +11,8 @@ CourtListener connector) before they ship.
 1. ~~**Deadlines and effective dates.**~~ Done: `vaclaims/deadlines.py`.
 2. ~~**Rebuttal memo** (stage F4), with the **C&P exam adequacy review** (E2) it builds on.~~ Done:
    `vaclaims/rebuttal.py`, `vaclaims/exam_review.py`.
-3. ~~**Document intake and weighing** (stage A below).~~ Done for text documents: `vaclaims/intake.py`. Still to
-   do: PDF and scanned-image input (text extraction, OCR, or the optional Claude reader) and page-level source tracing.
+3. ~~**Document intake and weighing** (stage A below).~~ Done: `vaclaims/intake.py`, with PDF and scanned-image
+   input and page-level source tracing in `vaclaims/documents.py` (pypdf and Tesseract, both optional).
 4. ~~**Condition discovery from service history** (B1).~~ Done: `vaclaims/discovery.py`.
 5. ~~**Evidence inventory and records requests** (C1, C2, C3).~~ Done: `vaclaims/inventory.py`.
 6. ~~**Filing package builder** (D1-D3).~~ Done: `vaclaims/package.py` (form numbers to confirm on va.gov).
@@ -32,8 +32,9 @@ CourtListener connector) before they ship.
 14. ~~**Chat tools for the new features**~~ Done: `vaclaims/chat_tools.py` (`python -m vaclaims chat-tools`) and
     `prompts/decision_audit.md`.
 
-Next session: pick from "Remaining: needs an outside input" below; the first to unblock is likely PDF and OCR input
-(choose and approve a library), then the hosted service so ChatGPT can call the tools live.
+Next session: pick from "Remaining: needs an outside input" below; the next to unblock is the hosted service so
+ChatGPT can call the tools live (choose a host), then real de-identified cases in `private/eval/` to measure accuracy
+on real documents, including OCR'd scans.
 
 ## Planned, not built
 
@@ -53,7 +54,6 @@ Each item below waits on something the repository cannot supply by itself.
 
 | Item | What it waits on |
 | --- | --- |
-| PDF and scanned-image input | A PDF text library and an OCR engine (third-party packages) |
 | Fillable VA forms | The original fillable PDFs from va.gov |
 | Back pay estimates | VA's yearly compensation rate tables |
 | Statute citations verified like regulations | 38 U.S.C. text from govinfo |

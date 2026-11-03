@@ -34,6 +34,7 @@ especially case law, before relying on it in a filing.
 | Hearing loss | `vaclaims/hearing.py` | DC 6100 ratings from audiogram results: § 4.85 Tables VI, VIa, and VII (transcribed from the eCFR images) and the § 4.86 exceptional patterns |
 | Rebuttal session | `vaclaims/rebuttal_session.py` | Interactive rebuttal for a chat interface: proposes points from the documents, asks the user one question at a time, accepts the user's own disagreements, and renders a memo from confirmed points only; `TOOLS` gives the function definitions for Claude or ChatGPT tool use |
 | Chat tools | `vaclaims/chat_tools.py` | Function definitions and a dispatcher so ChatGPT or Claude can run the decision audit, the strength meters, and the rebuttal session |
+| Documents | `vaclaims/documents.py` | Reads text files, PDFs (pypdf), and scans or images (Tesseract OCR) page by page, so quotes carry their page number; used by intake, read-letter, audit, exam, nexus review, statement review, and evaluate. The libraries are optional |
 | Symptom diary | `vaclaims/diary.py` | Dated entries of the veteran's own observations, summarized as the rates the code's criteria use (attacks per month, episodes per year, weeks incapacitated) beside those criteria, with a certification for submission |
 | Claim strength | `vaclaims/strength.py` | Three headline meters (will it be granted, what is it worth, is it ready) over element meters for the claim's theory (service connection, increased rating, or TDIU) and meters for weight and credibility, rating, effective date, review option, and readiness; each with its regulation and next step; never a percentage of winning |
 | Decision audit | `vaclaims/decision_audit.py` | Overall check of a decision letter: notice contents (§ 3.103(f)), benefit of the doubt (§ 3.102), higher of two ratings (§ 4.7), staged ratings, evidence and lay statements considered, functional loss (§§ 4.40, 4.45, 4.59), duty to assist, favorable findings, undecided issues, effective date, pyramiding, combined math, and unemployability; each result points to the review that fits |
@@ -82,6 +83,7 @@ python -m vaclaims hearing --right 30,45,60,65,88 --left 25,70,75,80,76   # hear
 python -m vaclaims rebuttal-session start --input examples/rebuttal_input_sample.json   # then next / answer / add / render
 python -m vaclaims diary summary examples/diary_migraine_sample.json   # symptom log against the criteria (new / add / summary)
 python -m vaclaims audit examples/decision_letter_sample.txt --context examples/audit_context_sample.json   # decision audit
+python -m vaclaims read-letter private/decision.pdf   # PDFs and scans work wherever a document is read (pip install pypdf; OCR: pytesseract + Tesseract)
 python -m vaclaims whatif 50 30 10 --add "sleep apnea=50" --raise 2=50   # what would raise the combined rating most
 python -m vaclaims secondary 8045 5243   # secondary and separately rated conditions from the regulation
 python -m vaclaims strength examples/claim_sleep_apnea.json --docs examples/nexus_letter_strong.txt   # strength meters
@@ -163,6 +165,8 @@ meters, are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Known limits
 
+- OCR makes mistakes (for example, a lowercase letter read as a capital). Favorable findings quoted from an OCR page are tagged
+  "(p. N, OCR)"; check it against the page before relying on it. Handwriting is usually not readable.
 - Hearing-loss Tables VI, VIa and VII (§ 4.85, DC 6100) are published only as images; they are transcribed in
   `vaclaims/hearing.py` (`python -m vaclaims hearing`), while the DC 6100 entry in the schedule data still points
   to the images.

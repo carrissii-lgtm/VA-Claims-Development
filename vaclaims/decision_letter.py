@@ -51,6 +51,9 @@ def read(text: str) -> LetterReading:
         if "because" in m.group(0).lower():
             continue
         name = m.group("text").strip(" .:-,")
+        # A reason that begins "Tinnitus: Service connection ..." (its "because" wrapped to the next line) is not a
+        # second issue.
+        name = re.sub(r"^[A-Za-z ]{1,40}:\s+(?=.*(?:service connection|evaluation|rating|entitlement))", "", name, flags=re.I)
         pct = m.group("pct") or (re.search(r"(\d{1,3}) percent", name) or [None, None])[1]
         outcome = m.group("outcome").lower()
         if (name, outcome) not in seen:

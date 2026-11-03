@@ -96,7 +96,8 @@ def _mentioned(item: str, text: str) -> bool:
 
 
 def audit(text: str, context: dict | None = None, today: date | None = None,
-          reading: LetterReading | None = None) -> Audit:
+          reading: LetterReading | None = None, document=None) -> Audit:
+    """`document` (a vaclaims.documents.Document) adds page numbers to quotes from a PDF or scan."""
     ctx, today = context or {}, today or date.today()
     r = reading or read(text)
     denied = [i for i in r.issues if i.outcome == "denied"]
@@ -224,7 +225,7 @@ def audit(text: str, context: dict | None = None, today: date | None = None,
     # 9. Favorable findings (§ 3.104(c), § 3.103(f)(4)).
     if r.favorable_findings:
         status, detail = "ok", ("Favorable findings listed (binding later unless clearly and unmistakably wrong): "
-                                + " / ".join(r.favorable_findings))
+                                + " / ".join(f + (document.cite(f) if document else "") for f in r.favorable_findings))
     elif denied:
         status, detail = "check", "No favorable findings listed for a denial; check the enclosures."
     else:
@@ -327,6 +328,8 @@ def audit(text: str, context: dict | None = None, today: date | None = None,
         steps.append("Turn the problems into a signed rebuttal memo: `python -m vaclaims rebuttal-session start --input <rebuttal input JSON>` (format: examples/rebuttal_input_sample.json).")
     notes = ["Pattern matching on the letter; confirm each lead by reading the letter, its enclosures, and the file.",
              "This is a checklist for review, not legal advice; an accredited representative can confirm the path."]
+    if document is not None:
+        notes = [n for n in (document.summary(), *document.notes) if n] + notes
     return Audit(r.decision_date, final, checks, steps, notes, review_problems, best_review)
 
 
@@ -357,4 +360,7 @@ def to_json(a: Audit) -> str:
 
 def from_files(letter: str | Path, context: str | Path | None = None, today: date | None = None) -> Audit:
     ctx = json.loads(Path(context).read_text(encoding="utf-8")) if context else {}
-    return audit(Path(letter).read_text(encoding="utf-8"), ctx, today)
+    from .documents import load
+
+    document = load(letter)
+    return audit(document.text, ctx, today, document=document)
