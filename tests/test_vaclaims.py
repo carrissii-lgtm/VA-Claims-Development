@@ -573,5 +573,46 @@ class CitationListTests(unittest.TestCase):
         self.assertEqual(len(json.loads(to_json(items))["citations"]), len(items))
 
 
+class ExamAndRebuttalTests(unittest.TestCase):
+    def test_exam_defects(self):
+        from vaclaims.exam_review import DEFECTS, review_exam
+
+        keys = {d.key for d in review_exam((EXAMPLES / "exam_report_sample.txt").read_text(), "secondary")}
+        self.assertEqual(keys, {"no_rationale", "lay_evidence_ignored", "aggravation_not_addressed"})
+        joint = {d.key for d in review_exam("Flexion 90 degrees.", "direct", "4.71a")}
+        self.assertTrue({"no_flare_up_estimate", "no_repetitive_use_or_pain"} <= joint)
+        self.assertIn("speculation", {d.key for d in review_exam("An opinion cannot be provided without resort to speculation.")})
+        cfr = default_cfr()
+        for d in DEFECTS.values():
+            for a in d.authority:
+                if a.startswith("38 C.F.R."):
+                    self.assertTrue(cfr.exists(a.split("§ ")[1]), a)
+
+    def test_rebuttal_memo(self):
+        from vaclaims.rebuttal import RebuttalInput, memo
+
+        inp = RebuttalInput.from_json(EXAMPLES / "rebuttal_input_sample.json")
+        text = memo(inp)
+        self.assertIn("Favorable findings that bind VA", text)
+        self.assertIn("page 14", text)
+        self.assertIn("aggravation", text)
+        self.assertNotIn("3.159(c)(4)(i)", text)
+        inp.lane = "higher_level_review"
+        hlr = memo(inp)
+        self.assertIn("cannot consider new evidence", hlr)
+        self.assertNotIn("Private nexus opinion", hlr.split("[WRITER: before submitting")[0])
+
+    def test_exam_owed_and_surgery_points(self):
+        from vaclaims.rebuttal import RebuttalInput, build
+
+        inp = RebuttalInput.from_json(EXAMPLES / "rebuttal_input_sample.json")
+        inp.exam_report, inp.in_service_surgery = None, True
+        authorities = " ".join(a for p in build(inp)[1] for a in p.authority)
+        self.assertIn("3.159(c)(4)(i)", authorities)
+        self.assertIn("4.118", authorities)
+        for cite in ("3.159(c)(4)(i)", "3.159(c)(2)", "3.2601(f)", "3.2601(g)", "3.2601(h)", "3.2601(i)", "4.118", "3.2501"):
+            self.assertTrue(default_cfr().exists(cite), cite)
+
+
 if __name__ == "__main__":
     unittest.main()

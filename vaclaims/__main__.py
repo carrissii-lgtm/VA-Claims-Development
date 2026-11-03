@@ -396,6 +396,29 @@ def cmd_citations(args):
         print(output)
 
 
+def cmd_rebuttal(args):
+    from .rebuttal import RebuttalInput, memo
+
+    text = memo(RebuttalInput.from_json(args.file))
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+        print(f"Wrote {args.out}")
+    else:
+        print(text)
+    print("Review every point against the record before submitting; the exam checks are a text scan.")
+
+
+def cmd_exam(args):
+    from .exam_review import review_exam
+
+    defects = review_exam(Path(args.file).read_text(encoding="utf-8"), args.theory, args.section)
+    if not defects:
+        print("No likely defects found by the text scan.")
+    for d in defects:
+        print(_wrap(f"- {d.problem} {d.why} ({'; '.join(d.authority)})", "", "  "))
+        print(_wrap(f"Fix: {d.fix}", "  ", "  "))
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -535,6 +558,17 @@ def main(argv=None):
     s.add_argument("--format", choices=["md", "json"], default="md")
     s.add_argument("--out")
     s.set_defaults(func=cmd_citations)
+
+    s = sub.add_parser("rebuttal", help="rebuttal memo to a denial or negative exam, from an input JSON (see examples/)")
+    s.add_argument("file")
+    s.add_argument("--out")
+    s.set_defaults(func=cmd_rebuttal)
+
+    s = sub.add_parser("exam", help="adequacy review of a VA examination report (text)")
+    s.add_argument("file")
+    s.add_argument("--theory", default="direct")
+    s.add_argument("--section", help="Part 4 section of the rated code, e.g. 4.71a for joints and spine")
+    s.set_defaults(func=cmd_exam)
 
     s = sub.add_parser("prep", help="C&P exam prep sheet for a diagnostic code")
     s.add_argument("code")

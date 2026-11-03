@@ -9,7 +9,8 @@ CourtListener connector) before they ship.
 ## Priority order for the next sessions
 
 1. ~~**Deadlines and effective dates.**~~ Done: `vaclaims/deadlines.py`.
-2. **Rebuttal memo** (stage F4), with the **C&P exam adequacy review** (E2) it builds on. Requested by the owner.
+2. ~~**Rebuttal memo** (stage F4), with the **C&P exam adequacy review** (E2) it builds on.~~ Done:
+   `vaclaims/rebuttal.py`, `vaclaims/exam_review.py`.
 3. **Document intake and weighing** (stage A below). Every other step depends on knowing what evidence exists.
 4. ~~**Condition discovery from service history** (B1).~~ Done: `vaclaims/discovery.py`.
 5. **Evidence inventory and records requests** (C1, C2).

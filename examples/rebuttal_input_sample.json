@@ -1,0 +1,14 @@
+{
+  "veteran_name": "John Doe (sample)",
+  "claimed_issue": "obstructive sleep apnea, secondary to service-connected PTSD",
+  "lane": "supplemental",
+  "theory": "secondary",
+  "decision_letter": "decision_letter_sample.txt",
+  "exam_report": "exam_report_sample.txt",
+  "overlooked": [{"document": "VA treatment records (2015)", "page": "14", "shows": "a 45-pound weight gain after starting mirtazapine for PTSD"}],
+  "persistent_symptoms": true,
+  "enclosures": [
+    {"name": "Private nexus opinion (Jane Roe, M.D., sample)", "shows": "OSA at least as likely as not caused and aggravated by PTSD medication weight gain", "new": true},
+    {"name": "Spouse's certified statement (sample)", "shows": "nightly snoring and breathing pauses since 2015", "new": true}
+  ]
+}

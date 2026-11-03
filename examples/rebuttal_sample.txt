@@ -1,0 +1,48 @@
+REBUTTAL: OBSTRUCTIVE SLEEP APNEA, SECONDARY TO SERVICE-CONNECTED PTSD
+
+Format: Attachment to a Supplemental Claim (VA Form 20-0995), submitted with new and relevant evidence (38 C.F.R. § 3.2501)
+To: Department of Veterans Affairs, Evidence Intake Center, P.O. Box 4444, Janesville, WI 53547-4444
+Veteran: John Doe (sample)
+VA file number: [WRITER: write the VA file or claim number by hand on every page]
+Date: [WRITER: date]
+Re: obstructive sleep apnea, secondary to service-connected PTSD
+
+Favorable findings that bind VA
+These findings are binding on later adjudicators unless clear and unmistakable error is shown (38 C.F.R. § 3.104(c)). An element already conceded does not need to be proven again, and any medical opinion may treat it as established:
+- We found that you have a current diagnosis of obstructive sleep apnea.
+- We found that you are service connected for posttraumatic stress disorder.
+
+Errors in the decision
+
+1. What VA said: The decision does not address this evidence.
+   Why it is wrong: The record already contains VA treatment records (2015), page 14, which shows a 45-pound weight gain after starting mirtazapine for PTSD. This evidence was before VA and was not addressed.
+   Authority: 38 C.F.R. § 3.2601(f); 38 C.F.R. § 3.2601(i); 38 C.F.R. § 3.303(a)
+   Evidence: VA treatment records (2015), page 14
+
+2. What VA said: The VA examination: the opinion states a conclusion without explaining the medical reasoning behind it.
+   Why it is wrong: An opinion's probative value comes from its reasoning; a bare conclusion carries little weight. Ask for a new opinion with a full rationale, or submit a private opinion that supplies one.
+   Authority: Nieves-Rodriguez v. Peake, 22 Vet. App. 295 (2008); Stefl v. Nicholson, 21 Vet. App. 120 (2007)
+
+3. What VA said: The VA examination: the examiner did not address the veteran's or witnesses' statements.
+   Why it is wrong: Lay evidence is competent on what a person observed, and may not be rejected solely for lack of contemporaneous medical records. Point to the statements and ask that the opinion address them.
+   Authority: 38 C.F.R. § 3.159(a)(2); Buchanan v. Nicholson, 451 F.3d 1331 (Fed. Cir. 2006)
+
+4. What VA said: The VA examination: the opinion addresses causation but not aggravation.
+   Why it is wrong: Secondary service connection can rest on aggravation by a service-connected disability as well as causation. Ask for an opinion on aggravation, with the baseline severity.
+   Authority: 38 C.F.R. § 3.310(a); 38 C.F.R. § 3.310(b)
+
+Benefit of the doubt
+When the evidence is in approximate balance, the doubt is resolved in the veteran's favor. "Mere suspicion or doubt as to the truth of any statements submitted, as distinguished from impeachment or contradiction by evidence or known facts, is not justifiable basis for denying the application of the reasonable doubt doctrine." 38 C.F.R. § 3.102.
+
+Relief requested
+Grant service connection for obstructive sleep apnea, secondary to service-connected PTSD, or, at minimum, correct the errors above and obtain an adequate examination and opinion before deciding the claim again.
+
+Enclosed evidence
+- Private nexus opinion (Jane Roe, M.D., sample): OSA at least as likely as not caused and aggravated by PTSD medication weight gain
+- Spouse's certified statement (sample): nightly snoring and breathing pauses since 2015
+
+Certification
+I certify that the statements in this memorandum are true and correct to the best of my knowledge and belief.
+
+Signature: ______________________________    Date: ______________
+Printed name: [WRITER: name of the veteran or representative]
