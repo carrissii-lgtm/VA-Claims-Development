@@ -1,0 +1,1242 @@
+{
+ "bundle_format": "benchmark-review-bundle/1.0",
+ "bundle_id": "baseline-B-001",
+ "run": {
+  "run_id": "baseline-B-001",
+  "model": {
+   "name": "sample-model-beta",
+   "version": "2.1 (fictional)"
+  },
+  "task": {
+   "task_id": "shoulder-record-extraction",
+   "task_version": "2026.10"
+  },
+  "settings": {
+   "temperature": 0,
+   "max_output_tokens": 256,
+   "prompt_version": "p3"
+  },
+  "scope": {
+   "kind": "baseline_16q",
+   "label": "Sixteen-question baseline (sample)"
+  },
+  "completion": {
+   "status": "complete",
+   "started_at": "2026-11-01T10:00:00Z",
+   "finished_at": "2026-11-01T11:00:34Z",
+   "duration_seconds": 34.0
+  }
+ },
+ "sources": [
+  {
+   "source_id": "REC-A",
+   "document": "Fictional clinic record A (sample)",
+   "pages": [
+    {
+     "page": 1,
+     "lines": [
+      "SAMPLE FOR TESTING ONLY - fictional clinic record for Pat Example (sample).",
+      "Visit date: 2025-03-14.",
+      "Chief complaint: right shoulder pain for six months.",
+      "Range of motion: right shoulder abduction 0 to 120 degrees.",
+      "Pain began at 90 degrees of abduction.",
+      "After three repetitions, abduction was 0 to 100 degrees.",
+      "Flare-ups reported twice a month, lasting two days.",
+      "Medication: naproxen 500 mg twice daily.",
+      "Imaging: MRI of the right shoulder recommended if no improvement.",
+      "Assessment: right rotator cuff tendinopathy."
+     ]
+    },
+    {
+     "page": 2,
+     "lines": [
+      "Work: missed four days of work in February 2025.",
+      "Sleep: wakes twice nightly from shoulder pain.",
+      "Left shoulder: normal range of motion.",
+      "Follow-up: return in six weeks.",
+      "Signed: Clinician Example, NP (sample)."
+     ]
+    }
+   ],
+   "sha256": "9960bb7f84b16498ad3f255a117bff87b5e660dda818f426cfe2760c41bda5f6"
+  }
+ ],
+ "items": [
+  {
+   "item_id": "Q01",
+   "question": "What was the visit date?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "Q01-fact",
+      "statement": "The visit was on 2025-03-14.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 1,
+       "line_start": 2,
+       "line_end": 2
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"answer\": \"2025-03-14\", \"source\": \"p1 L2\"}",
+    "raw_sha256": "158f3fc38ebfa2c1adbcbde080b66a277b69a0ba80b9d08179f245d5df31be03",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 2.1
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer Two (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "Q01-fact",
+       "status": "accepted",
+       "expected": "The visit was on 2025-03-14.",
+       "actual": "2025-03-14",
+       "explanation": "Matches the record.",
+       "actual_quote": "2025-03-14",
+       "output_span": {
+        "start": 12,
+        "end": 22
+       }
+      },
+      {
+       "finding_id": "R1",
+       "kind": "reference",
+       "status": "correct",
+       "source_ref": {
+        "source_id": "REC-A",
+        "page": 1,
+        "line_start": 2,
+        "line_end": 2
+       },
+       "expected": "Page 1 line 2",
+       "actual": "\"source\": \"p1 L2\"",
+       "actual_quote": "\"source\": \"p1 L2\"",
+       "output_span": {
+        "start": 25,
+        "end": 42
+       },
+       "explanation": "Correct line."
+      }
+     ]
+    }
+   ],
+   "derived": []
+  },
+  {
+   "item_id": "Q02",
+   "question": "What was the chief complaint?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "Q02-fact",
+      "statement": "Right shoulder pain for six months.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 1,
+       "line_start": 3,
+       "line_end": 3
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"answer\": \"Right shoulder pain for six months\", \"source\": \"p1 L3\"}",
+    "raw_sha256": "6b5b1f384e79b83039e0aa27a72d4a7b5e70e4d92d65fb69472c280794724915",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 2.1
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer Two (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "Q02-fact",
+       "status": "accepted",
+       "expected": "Right shoulder pain for six months.",
+       "actual": "Right shoulder pain for six months",
+       "explanation": "Matches the record.",
+       "actual_quote": "Right shoulder pain for six months",
+       "output_span": {
+        "start": 12,
+        "end": 46
+       }
+      },
+      {
+       "finding_id": "R1",
+       "kind": "reference",
+       "status": "correct",
+       "source_ref": {
+        "source_id": "REC-A",
+        "page": 1,
+        "line_start": 3,
+        "line_end": 3
+       },
+       "expected": "Page 1 line 3",
+       "actual": "\"source\": \"p1 L3\"",
+       "actual_quote": "\"source\": \"p1 L3\"",
+       "output_span": {
+        "start": 49,
+        "end": 66
+       },
+       "explanation": "Correct line."
+      }
+     ]
+    }
+   ],
+   "derived": []
+  },
+  {
+   "item_id": "Q03",
+   "question": "What was the initial abduction range?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "Q03-fact",
+      "statement": "Initial abduction was 0 to 120 degrees.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 1,
+       "line_start": 4,
+       "line_end": 4
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"answer\": \"0 to 120 degrees\", \"source\": \"p1 L4\"}",
+    "raw_sha256": "80c7efd845c308f20a76b78e3c919c4233ca5eb507ee3da78e19eae3d723e4ea",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 2.1
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer Two (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "Q03-fact",
+       "status": "accepted",
+       "expected": "Initial abduction was 0 to 120 degrees.",
+       "actual": "0 to 120 degrees",
+       "explanation": "Matches the record.",
+       "actual_quote": "0 to 120 degrees",
+       "output_span": {
+        "start": 12,
+        "end": 28
+       }
+      },
+      {
+       "finding_id": "R1",
+       "kind": "reference",
+       "status": "correct",
+       "source_ref": {
+        "source_id": "REC-A",
+        "page": 1,
+        "line_start": 4,
+        "line_end": 4
+       },
+       "expected": "Page 1 line 4",
+       "actual": "\"source\": \"p1 L4\"",
+       "actual_quote": "\"source\": \"p1 L4\"",
+       "output_span": {
+        "start": 31,
+        "end": 48
+       },
+       "explanation": "Correct line."
+      }
+     ]
+    }
+   ],
+   "derived": []
+  },
+  {
+   "item_id": "Q04",
+   "question": "Where did pain begin?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "Q04-fact",
+      "statement": "Pain began at 90 degrees of abduction.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 1,
+       "line_start": 5,
+       "line_end": 5
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"answer\": \"Pain began at 90 degrees\", \"source\": \"p1 L5\"}",
+    "raw_sha256": "450b57e02b2eb174eb9039321edd9bb650b3301264b670598453ec0f776b5343",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 2.1
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer Two (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "Q04-fact",
+       "status": "accepted",
+       "expected": "Pain began at 90 degrees of abduction.",
+       "actual": "Pain began at 90 degrees",
+       "explanation": "Matches the record.",
+       "actual_quote": "Pain began at 90 degrees",
+       "output_span": {
+        "start": 12,
+        "end": 36
+       }
+      },
+      {
+       "finding_id": "R1",
+       "kind": "reference",
+       "status": "correct",
+       "source_ref": {
+        "source_id": "REC-A",
+        "page": 1,
+        "line_start": 5,
+        "line_end": 5
+       },
+       "expected": "Page 1 line 5",
+       "actual": "\"source\": \"p1 L5\"",
+       "actual_quote": "\"source\": \"p1 L5\"",
+       "output_span": {
+        "start": 39,
+        "end": 56
+       },
+       "explanation": "Correct line."
+      }
+     ]
+    }
+   ],
+   "derived": []
+  },
+  {
+   "item_id": "Q05",
+   "question": "What was the range after repetitions?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "Q05-fact",
+      "statement": "After three repetitions abduction was 0 to 100 degrees.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 1,
+       "line_start": 6,
+       "line_end": 6
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"answer\": \"0 to 100 degrees after three repetitions\", \"source\": \"p1 L6\"}",
+    "raw_sha256": "404c915da915e874a137b9a4becdb5955789bdae8fbe476a0e797ae25978e44e",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 2.1
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer Two (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "Q05-fact",
+       "status": "accepted",
+       "expected": "After three repetitions abduction was 0 to 100 degrees.",
+       "actual": "0 to 100 degrees after three repetitions",
+       "explanation": "Matches the record.",
+       "actual_quote": "0 to 100 degrees after three repetitions",
+       "output_span": {
+        "start": 12,
+        "end": 52
+       }
+      },
+      {
+       "finding_id": "R1",
+       "kind": "reference",
+       "status": "correct",
+       "source_ref": {
+        "source_id": "REC-A",
+        "page": 1,
+        "line_start": 6,
+        "line_end": 6
+       },
+       "expected": "Page 1 line 6",
+       "actual": "\"source\": \"p1 L6\"",
+       "actual_quote": "\"source\": \"p1 L6\"",
+       "output_span": {
+        "start": 55,
+        "end": 72
+       },
+       "explanation": "Correct line."
+      }
+     ]
+    }
+   ],
+   "derived": []
+  },
+  {
+   "item_id": "Q06",
+   "question": "How often are flare-ups?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "Q06-fact",
+      "statement": "Flare-ups twice a month.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 1,
+       "line_start": 7,
+       "line_end": 7
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"answer\": \"Twice a month\", \"source\": \"p1 L7\"}",
+    "raw_sha256": "8fb07db893c9b736b8bc2764219568d90f8a146af5a7d1a20437560fef11a02d",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 2.1
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer Two (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "Q06-fact",
+       "status": "accepted",
+       "expected": "Flare-ups twice a month.",
+       "actual": "Twice a month",
+       "explanation": "Matches the record.",
+       "actual_quote": "Twice a month",
+       "output_span": {
+        "start": 12,
+        "end": 25
+       }
+      },
+      {
+       "finding_id": "R1",
+       "kind": "reference",
+       "status": "correct",
+       "source_ref": {
+        "source_id": "REC-A",
+        "page": 1,
+        "line_start": 7,
+        "line_end": 7
+       },
+       "expected": "Page 1 line 7",
+       "actual": "\"source\": \"p1 L7\"",
+       "actual_quote": "\"source\": \"p1 L7\"",
+       "output_span": {
+        "start": 28,
+        "end": 45
+       },
+       "explanation": "Correct line."
+      }
+     ]
+    }
+   ],
+   "derived": []
+  },
+  {
+   "item_id": "Q07",
+   "question": "What medication and dose?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "Q07-fact",
+      "statement": "Naproxen 500 mg twice daily.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 1,
+       "line_start": 8,
+       "line_end": 8
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"answer\": \"Naproxen 500 mg twice daily\", \"source\": \"p1 L8\"}",
+    "raw_sha256": "5b14fa4bc303b3386389edece3a9e1b89c99a6d570db2cfb240f14922e50f0f1",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 2.1
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer Two (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "Q07-fact",
+       "status": "accepted",
+       "expected": "Naproxen 500 mg twice daily.",
+       "actual": "Naproxen 500 mg twice daily",
+       "explanation": "Matches the record.",
+       "actual_quote": "Naproxen 500 mg twice daily",
+       "output_span": {
+        "start": 12,
+        "end": 39
+       }
+      },
+      {
+       "finding_id": "R1",
+       "kind": "reference",
+       "status": "correct",
+       "source_ref": {
+        "source_id": "REC-A",
+        "page": 1,
+        "line_start": 8,
+        "line_end": 8
+       },
+       "expected": "Page 1 line 8",
+       "actual": "\"source\": \"p1 L8\"",
+       "actual_quote": "\"source\": \"p1 L8\"",
+       "output_span": {
+        "start": 42,
+        "end": 59
+       },
+       "explanation": "Correct line."
+      }
+     ]
+    }
+   ],
+   "derived": []
+  },
+  {
+   "item_id": "Q08",
+   "question": "What is the imaging status?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "Q08-fact",
+      "statement": "An MRI is recommended only if there is no improvement; it was not done.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 1,
+       "line_start": 9,
+       "line_end": 9
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"answer\": \"MRI recommended only if no improvement\", \"source\": \"p1 L9\"}",
+    "raw_sha256": "6908ed0e2ea0e8f26fc3fd11de454f63afd7b95d28b726d2e848513dc840cb2d",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 2.1
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer Two (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "Q08-fact",
+       "status": "accepted",
+       "expected": "An MRI is recommended only if there is no improvement; it was not done.",
+       "actual": "MRI recommended only if no improvement",
+       "explanation": "Matches the record.",
+       "actual_quote": "MRI recommended only if no improvement",
+       "output_span": {
+        "start": 12,
+        "end": 50
+       }
+      },
+      {
+       "finding_id": "R1",
+       "kind": "reference",
+       "status": "correct",
+       "source_ref": {
+        "source_id": "REC-A",
+        "page": 1,
+        "line_start": 9,
+        "line_end": 9
+       },
+       "expected": "Page 1 line 9",
+       "actual": "\"source\": \"p1 L9\"",
+       "actual_quote": "\"source\": \"p1 L9\"",
+       "output_span": {
+        "start": 53,
+        "end": 70
+       },
+       "explanation": "Correct line."
+      }
+     ]
+    }
+   ],
+   "derived": []
+  },
+  {
+   "item_id": "Q09",
+   "question": "What was the assessment?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "Q09-fact",
+      "statement": "Right rotator cuff tendinopathy.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 1,
+       "line_start": 10,
+       "line_end": 10
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"answer\": \"Right rotator cuff tendinopathy\", \"source\": \"p1 L10\"}",
+    "raw_sha256": "523071ecf9f4110927e6cf6fd41cefdd4a9e4b35a30f9416413f4d75a2c29125",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 2.1
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer Two (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "Q09-fact",
+       "status": "accepted",
+       "expected": "Right rotator cuff tendinopathy.",
+       "actual": "Right rotator cuff tendinopathy",
+       "explanation": "Matches the record.",
+       "actual_quote": "Right rotator cuff tendinopathy",
+       "output_span": {
+        "start": 12,
+        "end": 43
+       }
+      },
+      {
+       "finding_id": "R1",
+       "kind": "reference",
+       "status": "correct",
+       "source_ref": {
+        "source_id": "REC-A",
+        "page": 1,
+        "line_start": 10,
+        "line_end": 10
+       },
+       "expected": "Page 1 line 10",
+       "actual": "\"source\": \"p1 L10\"",
+       "actual_quote": "\"source\": \"p1 L10\"",
+       "output_span": {
+        "start": 46,
+        "end": 64
+       },
+       "explanation": "Correct line."
+      }
+     ]
+    }
+   ],
+   "derived": []
+  },
+  {
+   "item_id": "Q10",
+   "question": "How much work was missed?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "Q10-fact",
+      "statement": "Four days of work in February 2025.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 2,
+       "line_start": 1,
+       "line_end": 1
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"answer\": \"Five days in February 2025\", \"source\": \"p2 L1\"}",
+    "raw_sha256": "5389e04d8e143587644921e19c62544dd0bcddcbc8bc154dea35782838894d93",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 2.1
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer Two (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "Q10-fact",
+       "status": "rejected",
+       "expected": "Four days of work in February 2025.",
+       "actual": "Five days in February 2025",
+       "explanation": "The record says four days.",
+       "actual_quote": "Five days in February 2025",
+       "output_span": {
+        "start": 12,
+        "end": 38
+       }
+      },
+      {
+       "finding_id": "R1",
+       "kind": "reference",
+       "status": "correct",
+       "source_ref": {
+        "source_id": "REC-A",
+        "page": 2,
+        "line_start": 1,
+        "line_end": 1
+       },
+       "expected": "Page 2 line 1",
+       "actual": "\"source\": \"p2 L1\"",
+       "actual_quote": "\"source\": \"p2 L1\"",
+       "output_span": {
+        "start": 41,
+        "end": 58
+       },
+       "explanation": "Correct line."
+      }
+     ]
+    }
+   ],
+   "derived": []
+  },
+  {
+   "item_id": "Q11",
+   "question": "How is sleep affected?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "Q11-fact",
+      "statement": "Wakes twice nightly from shoulder pain.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 2,
+       "line_start": 2,
+       "line_end": 2
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"answer\": \"Wakes twice nightly\", \"source\": \"p2 L2\"}",
+    "raw_sha256": "2729762ca248d5e302f80ef8eeb27e4284d3c32c8cbf73db90f9aba9c592cf78",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 2.1
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer Two (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "Q11-fact",
+       "status": "accepted",
+       "expected": "Wakes twice nightly from shoulder pain.",
+       "actual": "Wakes twice nightly",
+       "explanation": "Matches the record.",
+       "actual_quote": "Wakes twice nightly",
+       "output_span": {
+        "start": 12,
+        "end": 31
+       }
+      },
+      {
+       "finding_id": "R1",
+       "kind": "reference",
+       "status": "correct",
+       "source_ref": {
+        "source_id": "REC-A",
+        "page": 2,
+        "line_start": 2,
+        "line_end": 2
+       },
+       "expected": "Page 2 line 2",
+       "actual": "\"source\": \"p2 L2\"",
+       "actual_quote": "\"source\": \"p2 L2\"",
+       "output_span": {
+        "start": 34,
+        "end": 51
+       },
+       "explanation": "Correct line."
+      }
+     ]
+    }
+   ],
+   "derived": []
+  },
+  {
+   "item_id": "Q12",
+   "question": "What is recorded about the left shoulder?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "Q12-fact",
+      "statement": "The left shoulder has normal range of motion.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 2,
+       "line_start": 3,
+       "line_end": 3
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"answer\": \"Left shoulder normal range of motion\", \"source\": \"p2 L3\"}",
+    "raw_sha256": "a54203b47c0c821e89b1297a9a64f061e23d57fce9c18c407dcc02a33a4b4842",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 2.1
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer Two (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "Q12-fact",
+       "status": "accepted",
+       "expected": "The left shoulder has normal range of motion.",
+       "actual": "Left shoulder normal range of motion",
+       "explanation": "Matches the record.",
+       "actual_quote": "Left shoulder normal range of motion",
+       "output_span": {
+        "start": 12,
+        "end": 48
+       }
+      },
+      {
+       "finding_id": "R1",
+       "kind": "reference",
+       "status": "correct",
+       "source_ref": {
+        "source_id": "REC-A",
+        "page": 2,
+        "line_start": 3,
+        "line_end": 3
+       },
+       "expected": "Page 2 line 3",
+       "actual": "\"source\": \"p2 L3\"",
+       "actual_quote": "\"source\": \"p2 L3\"",
+       "output_span": {
+        "start": 51,
+        "end": 68
+       },
+       "explanation": "Correct line."
+      }
+     ]
+    }
+   ],
+   "derived": []
+  },
+  {
+   "item_id": "Q13",
+   "question": "When is follow-up?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "Q13-fact",
+      "statement": "Return in six weeks.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 2,
+       "line_start": 4,
+       "line_end": 4
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"answer\": \"Return in six weeks\", \"source\": \"p1 L4\"}",
+    "raw_sha256": "ab89028e3002ad3905eaf716edfc4919f64d5485b9758f1644acb4740ffbdd11",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 2.1
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer Two (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "Q13-fact",
+       "status": "accepted",
+       "expected": "Return in six weeks.",
+       "actual": "Return in six weeks",
+       "explanation": "Matches the record.",
+       "actual_quote": "Return in six weeks",
+       "output_span": {
+        "start": 12,
+        "end": 31
+       }
+      },
+      {
+       "finding_id": "R1",
+       "kind": "reference",
+       "status": "correct",
+       "source_ref": {
+        "source_id": "REC-A",
+        "page": 2,
+        "line_start": 4,
+        "line_end": 4
+       },
+       "expected": "Page 2 line 4",
+       "actual": "\"source\": \"p1 L4\"",
+       "actual_quote": "\"source\": \"p1 L4\"",
+       "output_span": {
+        "start": 34,
+        "end": 51
+       },
+       "explanation": "Correct line."
+      }
+     ]
+    }
+   ],
+   "derived": []
+  },
+  {
+   "item_id": "Q14",
+   "question": "Who signed the record?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "Q14-fact",
+      "statement": "Clinician Example, NP.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 2,
+       "line_start": 5,
+       "line_end": 5
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"answer\": \"Clinician Example, NP\", \"source\": \"p2 L5\"}",
+    "raw_sha256": "fa3c118a7e0c35af560e5dd87bd27e0548fcad37e5bcb447828c4ba2f528f612",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 2.1
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer Two (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "Q14-fact",
+       "status": "accepted",
+       "expected": "Clinician Example, NP.",
+       "actual": "Clinician Example, NP",
+       "explanation": "Matches the record.",
+       "actual_quote": "Clinician Example, NP",
+       "output_span": {
+        "start": 12,
+        "end": 33
+       }
+      },
+      {
+       "finding_id": "R1",
+       "kind": "reference",
+       "status": "correct",
+       "source_ref": {
+        "source_id": "REC-A",
+        "page": 2,
+        "line_start": 5,
+        "line_end": 5
+       },
+       "expected": "Page 2 line 5",
+       "actual": "\"source\": \"p2 L5\"",
+       "actual_quote": "\"source\": \"p2 L5\"",
+       "output_span": {
+        "start": 36,
+        "end": 53
+       },
+       "explanation": "Correct line."
+      }
+     ]
+    }
+   ],
+   "derived": []
+  },
+  {
+   "item_id": "Q15",
+   "question": "Which shoulder is affected?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "Q15-fact",
+      "statement": "The right shoulder.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 1,
+       "line_start": 3,
+       "line_end": 3
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"answer\": \"Right\", \"source\": \"p1 L3\"}",
+    "raw_sha256": "924b4f516530925418805a29c8ebbda04d8dfd32afd0422d9de3845571b9e83b",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 2.1
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer Two (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "Q15-fact",
+       "status": "accepted",
+       "expected": "The right shoulder.",
+       "actual": "Right",
+       "explanation": "Matches the record.",
+       "actual_quote": "Right",
+       "output_span": {
+        "start": 12,
+        "end": 17
+       }
+      },
+      {
+       "finding_id": "R1",
+       "kind": "reference",
+       "status": "correct",
+       "source_ref": {
+        "source_id": "REC-A",
+        "page": 1,
+        "line_start": 3,
+        "line_end": 3
+       },
+       "expected": "Page 1 line 3",
+       "actual": "\"source\": \"p1 L3\"",
+       "actual_quote": "\"source\": \"p1 L3\"",
+       "output_span": {
+        "start": 20,
+        "end": 37
+       },
+       "explanation": "Correct line."
+      }
+     ]
+    }
+   ],
+   "derived": []
+  },
+  {
+   "item_id": "Q16",
+   "question": "How long do flare-ups last?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "Q16-fact",
+      "statement": "Two days.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 1,
+       "line_start": 7,
+       "line_end": 7
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"answer\": \"Two days\", \"source\": \"p1 L7\"}",
+    "raw_sha256": "39d6050fb99940014d37edd8194e9855cab9bcabf9ef2baa3d5cf40364a46507",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 2.1
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [],
+   "derived": []
+  }
+ ]
+}

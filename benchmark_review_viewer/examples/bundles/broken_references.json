@@ -1,0 +1,314 @@
+{
+ "bundle_format": "benchmark-review-bundle/1.0",
+ "bundle_id": "broken-001",
+ "run": {
+  "run_id": "broken-001",
+  "model": {
+   "name": "sample-model-alpha",
+   "version": "1.0 (fictional)"
+  },
+  "task": {
+   "task_id": "shoulder-record-extraction",
+   "task_version": "2026.10"
+  },
+  "settings": {
+   "temperature": 0,
+   "max_output_tokens": 256,
+   "prompt_version": "p3"
+  },
+  "scope": {
+   "kind": "baseline_16q",
+   "label": "Sixteen-question baseline (sample)"
+  },
+  "completion": {
+   "status": "complete",
+   "started_at": "2026-11-01T10:00:00Z",
+   "finished_at": "2026-11-01T10:00:21Z",
+   "duration_seconds": 21.0
+  }
+ },
+ "sources": [
+  {
+   "source_id": "REC-A",
+   "document": "Fictional clinic record A (sample)",
+   "pages": [
+    {
+     "page": 1,
+     "lines": [
+      "SAMPLE FOR TESTING ONLY - fictional clinic record for Pat Example (sample).",
+      "Visit date: 2025-03-14.",
+      "Chief complaint: right shoulder pain for six months.",
+      "Range of motion: right shoulder abduction 0 to 120 degrees.",
+      "Pain began at 90 degrees of abduction.",
+      "After three repetitions, abduction was 0 to 100 degrees.",
+      "Flare-ups reported twice a month, lasting two days.",
+      "Medication: naproxen 500 mg twice daily.",
+      "Imaging: MRI of the right shoulder recommended if no improvement.",
+      "Assessment: right rotator cuff tendinopathy."
+     ]
+    },
+    {
+     "page": 2,
+     "lines": [
+      "Work: missed four days of work in February 2025.",
+      "Sleep: wakes twice nightly from shoulder pain.",
+      "Left shoulder: normal range of motion.",
+      "Follow-up: return in six weeks.",
+      "Signed: Clinician Example, NP (sample)."
+     ]
+    }
+   ],
+   "sha256": "9960bb7f84b16498ad3f255a117bff87b5e660dda818f426cfe2760c41bda5f6"
+  },
+  {
+   "source_id": "REC-MISSING",
+   "document": "A file that is not there (sample)",
+   "path": "../sources/does_not_exist.txt",
+   "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "source_id": "REC-B",
+   "document": "Fictional record B, edited after the run (sample)",
+   "path": "../sources/fictional_record_B.txt",
+   "sha256": "98a8489396abb9d5c5c743547ad9459ec61231fc21737371d9e3bfefd7c127c5"
+  }
+ ],
+ "items": [
+  {
+   "item_id": "Q01",
+   "question": "What was the visit date?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "Q01-fact",
+      "statement": "The visit was on 2025-03-14.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 1,
+       "line_start": 40
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"answer\": \"2025-03-14\", \"source\": \"p1 L2\"}",
+    "raw_sha256": "158f3fc38ebfa2c1adbcbde080b66a277b69a0ba80b9d08179f245d5df31be03",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 1.2
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer One (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "Q01-fact",
+       "status": "accepted",
+       "expected": "The visit was on 2025-03-14.",
+       "actual": "2025-03-14",
+       "explanation": "Matches the record.",
+       "actual_quote": "2025-03-14",
+       "output_span": {
+        "start": 12,
+        "end": 22
+       }
+      },
+      {
+       "finding_id": "R1",
+       "kind": "reference",
+       "status": "correct",
+       "source_ref": {
+        "source_id": "REC-A",
+        "page": 1,
+        "line_start": 2,
+        "line_end": 2
+       },
+       "expected": "Page 1 line 2",
+       "actual": "\"source\": \"p1 L2\"",
+       "actual_quote": "\"source\": \"p1 L2\"",
+       "output_span": {
+        "start": 25,
+        "end": 42
+       },
+       "explanation": "Correct line."
+      }
+     ]
+    }
+   ],
+   "derived": []
+  },
+  {
+   "item_id": "Q02",
+   "question": "What was the chief complaint?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "Q02-fact",
+      "statement": "Right shoulder pain for six months.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 1,
+       "line_start": 3,
+       "line_end": 3
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"answer\": \"Right shoulder pain for six months\", \"source\": \"p1 L3\"} (edited after the run)",
+    "raw_sha256": "6b5b1f384e79b83039e0aa27a72d4a7b5e70e4d92d65fb69472c280794724915",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 1.2
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer One (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "no-such-fact",
+       "status": "accepted",
+       "expected": "Right shoulder pain for six months.",
+       "actual": "Right shoulder pain for six months",
+       "explanation": "Matches the record.",
+       "actual_quote": "Right shoulder pain for six months",
+       "output_span": {
+        "start": 12,
+        "end": 46
+       }
+      },
+      {
+       "finding_id": "R1",
+       "kind": "reference",
+       "status": "correct",
+       "source_ref": {
+        "source_id": "REC-A",
+        "page": 1,
+        "line_start": 3,
+        "line_end": 3
+       },
+       "expected": "Page 1 line 3",
+       "actual": "\"source\": \"p1 L3\"",
+       "actual_quote": "\"source\": \"p1 L3\"",
+       "output_span": {
+        "start": 49,
+        "end": 66
+       },
+       "explanation": "Correct line."
+      }
+     ]
+    }
+   ],
+   "derived": []
+  },
+  {
+   "item_id": "Q03",
+   "question": "What was the initial abduction range?",
+   "expected": {
+    "facts": [
+     {
+      "fact_id": "Q03-fact",
+      "statement": "Initial abduction was 0 to 120 degrees.",
+      "source_ref": {
+       "source_id": "REC-A",
+       "page": 1,
+       "line_start": 4,
+       "line_end": 4
+      }
+     }
+    ]
+   },
+   "response": {
+    "raw_output": "{\"answer\": \"0 to 100 degrees\", \"source\": \"p1 L6\"}",
+    "raw_sha256": "1cf2c7df08925c768315c98cf044102d88352a5a167004a6232efd3337492143",
+    "completion": "complete",
+    "format": "json",
+    "duration_seconds": 1.2
+   },
+   "auto_validation": {
+    "checks": [
+     {
+      "check_id": "json_valid",
+      "result": "pass",
+      "detail": "The output parses as JSON."
+     }
+    ]
+   },
+   "reviews": [
+    {
+     "reviewer": "Reviewer One (sample)",
+     "reviewed_at": "2026-11-02",
+     "findings": [
+      {
+       "finding_id": "F1",
+       "kind": "fact",
+       "fact_id": "Q03-fact",
+       "status": "rejected",
+       "expected": "Initial abduction was 0 to 120 degrees.",
+       "actual": "0 to 100 degrees",
+       "explanation": "Gave the value after three repetitions (line 6) as the initial range; the initial range is on line 4.",
+       "actual_quote": "0 to 100 degrees",
+       "output_span": {
+        "start": 12,
+        "end": 28
+       }
+      },
+      {
+       "finding_id": "R1",
+       "kind": "reference",
+       "status": "incorrect",
+       "source_ref": {
+        "source_id": "REC-A",
+        "page": 1,
+        "line_start": 6,
+        "line_end": 6
+       },
+       "expected": "Page 1 line 6",
+       "actual": "\"source\": \"p1 L6\"",
+       "actual_quote": "\"source\": \"p1 L6\"",
+       "output_span": {
+        "start": 31,
+        "end": 48
+       },
+       "explanation": "Cites line 6; the initial range is on line 4."
+      },
+      {
+       "finding_id": "F9",
+       "kind": "fact",
+       "fact_id": "Q03-fact",
+       "status": "omitted",
+       "expected": "x",
+       "actual_quote": "invented quote",
+       "explanation": "An omission that wrongly quotes the output."
+      }
+     ]
+    }
+   ],
+   "derived": []
+  }
+ ]
+}

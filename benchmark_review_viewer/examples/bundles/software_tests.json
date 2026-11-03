@@ -1,0 +1,74 @@
+{
+ "bundle_format": "benchmark-review-bundle/1.0",
+ "bundle_id": "software-tests-001",
+ "run": {
+  "run_id": "software-tests-001",
+  "model": null,
+  "task": {
+   "task_id": "reader-unit-tests",
+   "task_version": "2026.10"
+  },
+  "settings": {
+   "offline": true
+  },
+  "scope": {
+   "kind": "offline_software_test",
+   "label": "Offline software tests (sample)"
+  },
+  "completion": {
+   "status": "complete",
+   "duration_seconds": 3.4
+  }
+ },
+ "sources": [],
+ "items": [
+  {
+   "item_id": "T1",
+   "test_name": "test_parser_reads_pages",
+   "outcome": "pass",
+   "message": null,
+   "log": "ok",
+   "duration_seconds": 0.5
+  },
+  {
+   "item_id": "T2",
+   "test_name": "test_quote_exact",
+   "outcome": "pass",
+   "message": null,
+   "log": "ok",
+   "duration_seconds": 0.5
+  },
+  {
+   "item_id": "T3",
+   "test_name": "test_side_mismatch",
+   "outcome": "fail",
+   "message": "AssertionError: expected side_mismatch, got []",
+   "log": "AssertionError: expected side_mismatch, got []",
+   "duration_seconds": 0.5
+  },
+  {
+   "item_id": "T4",
+   "test_name": "test_dates",
+   "outcome": "pass",
+   "message": null,
+   "log": "ok",
+   "duration_seconds": 0.5
+  },
+  {
+   "item_id": "T5",
+   "test_name": "test_unicode_quotes",
+   "outcome": "skip",
+   "message": "Skipped: locale missing",
+   "log": "Skipped: locale missing",
+   "duration_seconds": 0.5
+  },
+  {
+   "item_id": "T6",
+   "test_name": "test_truncated_json",
+   "outcome": "error",
+   "message": "Traceback (most recent call last): ValueError: <unterminated>",
+   "log": "Traceback (most recent call last): ValueError: <unterminated>",
+   "duration_seconds": 0.5
+  }
+ ]
+}
