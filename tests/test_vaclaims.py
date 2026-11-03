@@ -467,5 +467,31 @@ class PrivacyTests(unittest.TestCase):
                     self.assertIn("(sample)", name, path)
 
 
+class LetterAndSpecialTests(unittest.TestCase):
+    def test_reads_sample_letter(self):
+        from vaclaims.decision_letter import read
+
+        r = read((EXAMPLES / "decision_letter_sample.txt").read_text())
+        self.assertEqual(r.decision_date, "March 1, 2026")
+        self.assertEqual([(i.outcome, i.percent) for i in r.issues], [("denied", None), ("continued", 50)])
+        self.assertEqual(len(r.favorable_findings), 2)
+        self.assertEqual(set(r.problems), {"missing_evidence", "inadequate_exam"})
+
+    def test_special_rating_screen(self):
+        from vaclaims.ratings import Disability
+        from vaclaims.special_ratings import Facts, screen
+
+        names = lambda f: {(l.name.split(":")[0], l.status) for l in screen(f)}
+        self.assertIn(("TDIU", "likely"), names(Facts([Disability(70), Disability(30)], unable_to_work=True)))
+        self.assertIn(("TDIU (extraschedular)", "possible"), names(Facts([Disability(50)], unable_to_work=True)))
+        self.assertIn(("SMC-K", "likely"), names(Facts([Disability(20)], losses=["loss_of_creative_organ"])))
+        self.assertIn(("SMC-S", "possible"), names(Facts([Disability(100), Disability(60)])))
+
+    def test_special_citations_exist(self):
+        cfr = default_cfr()
+        for cite in ("4.16(a)", "4.16(b)", "4.29", "4.30(a)", "3.321(b)(1)", "3.350(a)", "3.352(a)", "3.104(c)"):
+            self.assertTrue(cfr.exists(cite), cite)
+
+
 if __name__ == "__main__":
     unittest.main()

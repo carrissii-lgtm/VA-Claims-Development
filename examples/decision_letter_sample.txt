@@ -1,0 +1,17 @@
+SAMPLE FOR TESTING ONLY - fictional letter.
+
+March 1, 2026
+
+Dear John Doe (sample):
+
+What We Decided
+1. Service connection for obstructive sleep apnea is denied.
+2. Evaluation of posttraumatic stress disorder, which is currently 50 percent disabling, is continued.
+
+Favorable Findings
+We found that you have a current diagnosis of obstructive sleep apnea.
+We found that you are service connected for posttraumatic stress disorder.
+
+Reasons for Decision
+Service connection for obstructive sleep apnea is denied because the evidence does not show a link between your sleep apnea and your service-connected posttraumatic stress disorder.
+The VA examiner did not address whether your sleep apnea was aggravated by your PTSD medication.

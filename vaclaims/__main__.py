@@ -296,6 +296,48 @@ def cmd_statement_review(args):
     print("\nThis is a text scan; a person must confirm each flag.")
 
 
+def cmd_read_letter(args):
+    from datetime import date
+
+    from .decision_letter import read
+    from .review_options import Situation, choose, cue_hint
+
+    reading = read(Path(args.file).read_text(encoding="utf-8"))
+    print(f"Decision date: {reading.decision_date or 'not found'}\n\nIssues decided:")
+    for i in reading.issues:
+        print(f"  - {i.text}: {i.outcome}" + (f" ({i.percent}%)" if i.percent is not None else ""))
+    print("\nFavorable findings (binding on later reviews unless clearly and unmistakably wrong, § 3.104(c)):")
+    for f in reading.favorable_findings or ["none found"]:
+        print(_wrap(f, "  - ", "    "))
+    print("\nProblems identified for review: " + (", ".join(reading.problems) or "none found"))
+    if reading.decision_date and any(i.outcome == "denied" for i in reading.issues):
+        from datetime import datetime
+
+        notice = datetime.strptime(reading.decision_date, "%B %d, %Y").date()
+        situation = Situation(args.decision, notice, reading.problems, today=date.today())
+        best = next((o for o in choose(situation) if o.available), None)
+        if best:
+            print(f"\nBest-fitting review option: {best.name} ({best.form}). {best.deadline}")
+        if cue_hint(situation):
+            print(_wrap(cue_hint(situation)))
+    print("\nPattern matching only: read the letter to confirm.")
+
+
+def cmd_special(args):
+    from .special_ratings import SMC_K_TRIGGERS, Facts, screen
+
+    if args.list_losses:
+        for k, v in SMC_K_TRIGGERS.items():
+            print(f"{k:24} {v}")
+        return
+    facts = Facts([_parse_disability(t) for t in args.ratings], args.unable_to_work, args.one_common_cause,
+                  args.hospitalized, args.convalescence_months, args.unusual, args.housebound, args.aid_attendance,
+                  args.loss or [])
+    for lead in screen(facts):
+        print(_wrap(f"[{lead.status}] {lead.name} (§ {lead.citation}): {lead.reason}", "", "    "))
+    print("\nLeads to develop, not determinations.")
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -397,6 +439,24 @@ def main(argv=None):
     s.add_argument("file")
     s.add_argument("--out-dir", help="write report.md, cp_prep.md, and any nexus draft to this folder")
     s.set_defaults(func=cmd_claim)
+
+    s = sub.add_parser("read-letter", help="read a VA decision letter (text) and suggest the review option")
+    s.add_argument("file")
+    s.add_argument("--decision", default="initial", choices=["initial", "supplemental", "higher_level_review", "board"])
+    s.set_defaults(func=cmd_read_letter)
+
+    s = sub.add_parser("special", help="screen for TDIU, temporary 100%, extraschedular, and SMC")
+    s.add_argument("ratings", nargs="*", help="service-connected ratings, e.g. 70 30")
+    s.add_argument("--unable-to-work", action="store_true")
+    s.add_argument("--one-common-cause", action="store_true", help="disabilities share one cause (§ 4.16(a))")
+    s.add_argument("--hospitalized", action="store_true", help="hospitalized over 21 days for a service-connected disability")
+    s.add_argument("--convalescence-months", type=int, default=0)
+    s.add_argument("--unusual", action="store_true", help="the schedule does not capture the disability")
+    s.add_argument("--housebound", action="store_true")
+    s.add_argument("--aid-attendance", action="store_true")
+    s.add_argument("--loss", action="append", help="see --list-losses")
+    s.add_argument("--list-losses", action="store_true")
+    s.set_defaults(func=cmd_special)
 
     s = sub.add_parser("prep", help="C&P exam prep sheet for a diagnostic code")
     s.add_argument("code")
