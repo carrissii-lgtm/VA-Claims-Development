@@ -557,6 +557,29 @@ def cmd_rebuttal_session(args):
     print(result)
 
 
+def cmd_diary(args):
+    from .diary import Diary, Entry, markdown
+
+    path = Path(args.file)
+    if args.action == "new":
+        Diary(args.veteran, args.code).save(path)
+        print(f"Started {path} for DC {args.code}. Keep real diaries in private/.")
+        return
+    diary = Diary.load(path)
+    if args.action == "add":
+        diary.add(Entry(args.date, args.symptoms, args.prostrating, args.incapacitating, args.bed_rest,
+                        args.hours, args.missed_work_hours, args.treatment))
+        diary.save(path)
+        print(f"Added {args.date}; {len(diary.entries)} entries.")
+        return
+    text = markdown(diary)
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+        print(f"Wrote {args.out}")
+    else:
+        print(text)
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -762,6 +785,22 @@ def main(argv=None):
     s.add_argument("--right", help="dB at 1000,2000,3000,4000 Hz, then speech discrimination %%, e.g. 30,45,60,65,88")
     s.add_argument("--left", help="same for the left ear; omit an ear that is not service connected")
     s.set_defaults(func=cmd_hearing)
+
+    s = sub.add_parser("diary", help="symptom diary: log entries and summarize them against the code's criteria")
+    s.add_argument("action", choices=["new", "add", "summary"])
+    s.add_argument("file", help="diary JSON file (keep real ones in private/)")
+    s.add_argument("--veteran", default="", help="for new")
+    s.add_argument("--code", help="diagnostic code, for new")
+    s.add_argument("--date", help="YYYY-MM-DD, for add")
+    s.add_argument("--symptoms", help="what happened, in the veteran's own words")
+    s.add_argument("--prostrating", action="store_true", help="had to stop and lie down")
+    s.add_argument("--incapacitating", action="store_true")
+    s.add_argument("--bed-rest", action="store_true", help="bed rest prescribed by a physician")
+    s.add_argument("--hours", type=float, default=0, help="how long it lasted")
+    s.add_argument("--missed-work-hours", type=float, default=0)
+    s.add_argument("--treatment", default="")
+    s.add_argument("--out", help="write the summary here, for summary")
+    s.set_defaults(func=cmd_diary)
 
     s = sub.add_parser("prep", help="C&P exam prep sheet for a diagnostic code")
     s.add_argument("code")
