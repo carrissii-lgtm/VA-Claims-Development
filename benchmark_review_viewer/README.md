@@ -113,7 +113,7 @@ again gives byte-identical files.
 
 ## Tests
 
-Run `python -m unittest discover -s benchmark_review_viewer/tests -t .` from the repository root. There are 19 tests,
+Run `python -m unittest discover -s benchmark_review_viewer/tests -t .` from the repository root. There are 20 tests,
 all offline. They cover:
 - correct and incorrect results;
 - separate measures;
@@ -125,7 +125,7 @@ all offline. They cover:
 - incompatible experiment scopes and per-scope denominators;
 - input files unchanged, by hash;
 - folders refused, and inputs never overwritten;
-- reproducible fixtures;
+- reproducible fixtures, and the same report from any folder with no local paths embedded;
 - escaping of script-like text;
 - the Content-Security-Policy;
 - no HTML parsing or network calls in the viewer script;

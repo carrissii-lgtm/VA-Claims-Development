@@ -158,6 +158,21 @@ class InputPreservationTests(unittest.TestCase):
         self.assertEqual((EX / "demo_report.html").read_bytes(), demo)
 
 
+class PortabilityTests(unittest.TestCase):
+    def test_report_is_the_same_from_any_folder_and_embeds_no_local_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for sub in ("bundles", "sources"):
+                shutil.copytree(EX / sub, Path(tmp) / sub)
+            names = [p.name for p in sorted(BUNDLES.glob("*.json"))]
+            order = ["baseline_model_a.json", "baseline_model_b.json", "baseline_model_a_old_task.json",
+                     "diagnostic_three_records.json", "software_tests.json", "broken_references.json"]
+            self.assertEqual(sorted(order), names)
+            html = render([load(Path(tmp) / "bundles" / n) for n in order], NOW)
+        self.assertEqual(html.encode("utf-8"), (EX / "demo_report.html").read_bytes())
+        for local in (str(PKG.parent), tmp, "/home/", "/tmp/", "C:\\\\Users"):
+            self.assertNotIn(local, html)
+
+
 class SafetyTests(unittest.TestCase):
     def test_script_like_text_is_escaped_in_the_page(self):
         html = render([B("baseline_model_a.json")], NOW)

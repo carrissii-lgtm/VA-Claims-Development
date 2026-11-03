@@ -302,7 +302,9 @@ def embed_json(data) -> str:
 
 def data_for(bundles: list[Bundle], generated_at: str) -> dict:
     return {"viewer_version": VIEWER_VERSION, "generated_at": generated_at,
-            "bundles": [{"name": b.name, "path": b.path, "file_sha256": b.file_sha256,
+            # Only the file name is embedded: an absolute path would expose local folder names (such as a user name)
+            # in a shared report and make the same inputs give different reports on different machines.
+            "bundles": [{"name": b.name, "file_sha256": b.file_sha256,
                          "run_id": b.run.get("run_id"), "problems": [p.to_dict() for p in b.problems]}
                         for b in bundles],
             "comparison": compare(bundles), "entries": entries(bundles)}
