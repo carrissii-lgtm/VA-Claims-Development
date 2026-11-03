@@ -1,0 +1,40 @@
+import hashlib
+import os
+from werkzeug.utils import secure_filename
+from PyPDF2 import PdfReader
+
+UPLOAD_FOLDER = 'uploads/'
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+def generate_file_hash(file_path: str) -> str:
+    """Generates a SHA-256 hash for document provenance and integrity."""
+    sha256_hash = hashlib.sha256()
+    with open(file_path, "rb") as f:
+        # Read and update hash string value in blocks of 4K
+        for byte_block in iter(lambda: f.read(4096), b""):
+            sha256_hash.update(byte_block)
+    return sha256_hash.hexdigest()
+
+def process_uploaded_file(file) -> dict:
+    """Saves the file securely, generates a hash, and inventories physical pages."""
+    filename = secure_filename(file.filename)
+    file_path = os.path.join(UPLOAD_FOLDER, filename)
+    file.save(file_path)
+
+    file_hash = generate_file_hash(file_path)
+    page_count = 0
+
+    # Inventory physical pages if the document is a PDF
+    if filename.lower().endswith('.pdf'):
+        try:
+            reader = PdfReader(file_path)
+            page_count = len(reader.pages)
+        except Exception as e:
+            print(f"Error reading PDF {filename}: {e}")
+
+    return {
+        "filename": filename,
+        "filepath": file_path,
+        "hash_sha256": file_hash,
+        "page_count": page_count
+    }
