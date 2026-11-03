@@ -6,7 +6,7 @@ Not legal or medical advice. Generated from 38 C.F.R. and the evidence entered.
 
 **Not yet established.**
 
-- **current_disability** [established] (§ 3.303(a)): Favorable evidence (100) outweighs unfavorable evidence (0).
+- **current_disability** [established] (§ 3.303(a)): Favorable evidence (188) outweighs unfavorable evidence (0).
 - **service_connected** [established] (§ 3.310(a)): Favorable evidence (100) outweighs unfavorable evidence (0).
 - **causation_or_aggravation** [not established] (§ 3.310(a)): Unfavorable evidence (58) persuasively outweighs favorable evidence (12).
 - Caution: Aggravation requires medical evidence of the baseline level of severity before the aggravation (§ 3.310(b)).
@@ -41,6 +41,13 @@ Current combined rating: 50%.
 | 50% | 80% |
 | 30% | 70% |
 | 0% | 50% |
+
+## Statements
+
+- `statement_spouse_memo.txt` on current_disability: weight 88/100; no gaps found
+  - The statement's dates are consistent with the onset in the record (2015).
+  - The observations are dated, which helps place them in time.
+  - Lack of medical records from the same period is not, by itself, a reason to discount it (Buchanan v. Nicholson, 451 F.3d 1331 (Fed. Cir. 2006)).
 
 ## 5. After the decision: review options
 

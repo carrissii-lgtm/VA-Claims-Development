@@ -79,5 +79,11 @@
   "type": "initial",
   "notice_date": "2026-03-01",
   "problems": []
- }
+ },
+ "statements": [
+  {
+   "file": "statement_spouse_memo.txt",
+   "element": "current_disability"
+  }
+ ]
 }

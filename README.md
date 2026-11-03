@@ -17,6 +17,7 @@ especially case law, before relying on it in a filing.
 | Evidence rubric | `vaclaims/evidence.py` | Probative-weight scoring (competence, factual accuracy, rationale, certainty, consistency, timing, plausibility) and element weighing under the benefit-of-the-doubt rule, § 3.102 |
 | Nexus letters | `vaclaims/nexus.py` | A printable checklist for the clinician, tailored to the theory (ready-made in `examples/nexus_checklists/`), and a review of a draft letter that flags hedging, a missing standard or rationale, unanswered causation/aggravation, and more |
 | Letter drafts | `vaclaims/letter.py` | A draft nexus letter built from the veteran's intake for the clinician to edit and sign only if they agree; medical judgment, findings, and literature are left as `[DOCTOR: ...]` items. Optional Claude polish (`--ai`) |
+| Statements | `vaclaims/statements.py` | Drafts a veteran's statement in support (21-4138) or a lay/witness statement (21-10210) from first-hand facts, as a certified memo (no form required for evidence; § 3.200(b) certification) or laid out for the form, with an authority block citing the regulations and court decisions on lay evidence; reviews statements and weighs them per claim element (competence, consistency with the record, timing) |
 | Review options and CUE | `vaclaims/review_options.py` | After a decision: ranks Supplemental Claim, Higher-Level Review, and the three Board dockets by what went wrong, with forms, deadlines, and effective-date effects; screens alleged clear and unmistakable error against § 3.105(a) and § 20.1403; quotes the law as it read on the decision date |
 | C&P exam prep | `vaclaims/cp_prep.py` | For any diagnostic code: what each rating level requires, what the examiner must record (range of motion, METs, PFTs, episode counts…), the Part 4 exam rules that apply, and a checklist for the veteran |
 | Board examples | `vaclaims/bva.py` | 937 Board reasoning sentences from 75 decisions, searchable by rubric factor |
@@ -41,6 +42,8 @@ python -m vaclaims nexus checklist secondary --out checklist.md   # checklist to
 python -m vaclaims nexus draft examples/nexus_intake_secondary.json --out draft.txt   # draft a letter for the doctor
 python -m vaclaims nexus draft examples/nexus_intake_secondary.json --ai   # same, polished by Claude
 python -m vaclaims nexus review examples/nexus_letter_draft.txt --theory secondary   # flag gaps in a draft
+python -m vaclaims statement draft examples/statement_intake_spouse.json --out memo.txt   # certified memo
+python -m vaclaims statement review memo.txt --element current_disability --onset 2015   # gaps and weight
 python -m vaclaims prep 5260 --out prep.md          # C&P exam prep sheet for a diagnostic code
 python -m vaclaims options --notice-date 2026-03-01 --problem weak_medical_opinion   # best review option after a denial
 python -m vaclaims cue "rated under the wrong code" --final --outcome-changes --undebatable   # CUE screen
@@ -68,5 +71,7 @@ See [data/README.md](data/README.md) for sources and editions. `data/derived/` i
   `needs_review` in `data/derived/diagnostic_codes.json`.
 - The herbicide list in § 3.309(e) does not yet include hypertension and MGUS, which the PACT Act added to
   38 U.S.C. § 1116. The statute is not in this data.
+- `data/forms/` holds the July 2024 VA Forms 21-4138 and 21-10210 as flattened PDFs (no fillable fields), so
+  statements are produced as a memo or as a worksheet showing what goes where on the form.
 - Paragraph narrowing follows the regulation's (a)(1)(i)(A) labels; a few deeply nested sections (for example
   § 3.317(a)) are labeled inconsistently in the source, so quote the whole section when in doubt.

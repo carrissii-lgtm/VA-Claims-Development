@@ -1,0 +1,18 @@
+{
+  "form": "21-10210",
+  "author_name": "Jane Doe (sample)",
+  "veteran_name": "John Doe (sample)",
+  "claimed_issue": "obstructive sleep apnea, secondary to service-connected PTSD",
+  "relationship": "family_friend",
+  "relationship_detail": "spouse",
+  "known_since": "2010, and we have shared a bedroom since our marriage in 2012",
+  "observations": [
+    {"when": "early 2015", "where": "our home", "what": "I started hearing loud snoring every night, a few months after he began taking a new PTSD medication and gained weight"},
+    {"when": "mid-2015 onward", "where": "our home", "what": "I saw him stop breathing for several seconds and then gasp, several times a night"},
+    {"when": "March 2024", "what": "I recorded a video of the pauses in his breathing on my phone and he showed it to his doctor"}
+  ],
+  "before": "From 2010 to 2014 he slept quietly and woke up rested",
+  "after": "he wakes up exhausted, falls asleep while watching television, and has dozed off at red lights",
+  "frequency": "the snoring is nightly and I see the breathing pauses most nights",
+  "daily_impact": ["He no longer drives long distances because he gets drowsy", "He naps most afternoons and has missed work because of fatigue", "I sleep in another room several nights a week because of the noise"]
+}

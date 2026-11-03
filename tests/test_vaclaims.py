@@ -4,7 +4,7 @@ from datetime import date
 
 from pathlib import Path
 
-from vaclaims import bva, changes, claim, cp_prep, letter, nexus, review_options, schedule
+from vaclaims import bva, changes, claim, cp_prep, letter, nexus, review_options, schedule, statements
 from vaclaims.cfr import clean, default_cfr, paragraph_paths, parse_citation
 from vaclaims.evidence import Evidence, weigh, weigh_element
 from vaclaims.ratings import Disability, combine, combine_pair, combined_rating
@@ -398,6 +398,55 @@ class ClaimPipelineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             names = {p.name for p in claim.write(self.report, tmp)}
         self.assertEqual(names, {"report.md", "nexus_draft.txt", "nexus_checklist.md", "cp_prep.md"})
+
+
+class StatementTests(unittest.TestCase):
+    def setUp(self):
+        self.intake = statements.StatementIntake.from_json(EXAMPLES / "statement_intake_spouse.json")
+        self.text = statements.draft(self.intake)
+        self.memo = statements.memo(self.intake, self.text)
+
+    def test_regulation_quotes_match_the_text(self):
+        cfr = default_cfr()
+        for cite, text in statements.REGULATION_AUTHORITIES:
+            for quoted in re.findall(r'"([^"]+)"', text):
+                self.assertIn(quoted.rstrip(".,"), " ".join(cfr.quote(cite).split()), cite)
+
+    def test_memo_has_authority_certification_and_no_identifiers(self):
+        self.assertIn("Authority for considering this statement", self.memo)
+        self.assertIn(statements.CERTIFICATION, self.memo)
+        self.assertNotRegex(self.memo, r"\d{3}-\d{2}-\d{4}")
+        self.assertEqual(statements.review(self.memo).problems, [])
+
+    def test_uncertified_statement_is_not_counted(self):
+        weighed = statements.weigh_statement(self.text, "current_disability")
+        self.assertIsNone(weighed.evidence)
+        self.assertIn("3.200(b)", weighed.reasons[0])
+        self.assertIsNotNone(statements.weigh_statement(self.text, "current_disability", on_form=True).evidence)
+
+    def test_competence_depends_on_the_element(self):
+        lay = statements.weigh_statement(self.memo, "current_disability", record_onset="2015").weight
+        medical = statements.weigh_statement(self.memo, "causation_or_aggravation", record_onset="2015").weight
+        self.assertGreater(lay, medical)
+
+    def test_date_mismatch_lowers_weight(self):
+        match = statements.weigh_statement(self.memo, "current_disability", record_onset="2015")
+        mismatch = statements.weigh_statement(self.memo, "current_disability", record_onset="2019")
+        self.assertGreater(match.weight, mismatch.weight)
+        self.assertEqual(mismatch.evidence.ratings["factual_accuracy"], "weak")
+
+    def test_authority_years_do_not_count_as_observation_dates(self):
+        bare = statements.memo(self.intake, "Claimed issue: x\n\nI saw him snore.\n")
+        self.assertEqual(statements.weigh_statement(bare, "current_disability").evidence.ratings["contemporaneity"], "weak")
+
+    def test_weak_statement_is_flagged(self):
+        problems = {f.check.key for f in statements.review("He has PTSD caused by his service. He told me so.").problems}
+        self.assertTrue({"no_medical_conclusions", "hearsay", "firsthand", "specifics", "certification"} <= problems)
+
+    def test_veteran_form_rejects_witness(self):
+        with self.assertRaises(ValueError):
+            statements.StatementIntake(form="21-4138", author_name="a", veteran_name="b", claimed_issue="c",
+                                       relationship="family_friend")
 
 
 if __name__ == "__main__":

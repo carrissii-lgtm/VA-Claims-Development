@@ -248,6 +248,54 @@ def cmd_claim(args):
         print(markdown(report))
 
 
+def cmd_statement_draft(args):
+    from .statements import StatementIntake, draft, form_worksheet, memo, review
+
+    intake = StatementIntake.from_json(args.intake)
+    text = draft(intake)
+    output = (memo(intake, text, authorities=not args.no_authorities) if args.format == "memo"
+              else form_worksheet(intake, text))
+    if args.out:
+        Path(args.out).write_text(output, encoding="utf-8")
+        print(f"Wrote {args.out}\n")
+    else:
+        print(output)
+    result = review(output, on_form=args.format == "form")
+    if result.problems:
+        print("Still needed:")
+        for f in result.problems:
+            print(_wrap(f"[{f.status}] {f.check.ask} {f.detail}", "  - ", "    "))
+    if result.open_prompts:
+        print(f"\nOpen [WRITER: ...] items: {len(result.open_prompts)}")
+        for p in result.open_prompts:
+            print(_wrap(p, "  * ", "    "))
+    from .statements import AUTHORITY_NOTE
+
+    print("\n" + _wrap(AUTHORITY_NOTE))
+    print(f"\n{intake.author_name} must read, correct, sign, and date it before it is submitted.")
+
+
+def cmd_statement_review(args):
+    from .statements import weigh_statement
+
+    text = Path(args.file).read_text(encoding="utf-8")
+    weighed = weigh_statement(text, args.element, args.on_form, args.onset)
+    result = weighed.review
+    print(f"Statement review: {len(result.problems)} issue(s)\n")
+    for f in result.findings:
+        print(_wrap(f"[{f.status}] {f.check.ask}", "", "       "))
+        if f.status != "ok" and f.detail:
+            print(_wrap(f.detail, "       "))
+    counted = f"{weighed.weight}/100" if weighed.evidence is not None else "not counted"
+    print(f"\nProbative weight on {args.element.replace('_', ' ')}: {counted}")
+    for r in weighed.reasons:
+        print(_wrap(r, "  - ", "    "))
+    print("\nHow the Board has weighed lay statements:")
+    for s in bva.search(r"\blay (?:statement|evidence|testimony)|competent to (?:report|describe|testify)", limit=2):
+        print(_wrap(f"{s.citation}: {s.text}", "  ", "    "))
+    print("\nThis is a text scan; a person must confirm each flag.")
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -373,6 +421,23 @@ def main(argv=None):
     s.add_argument("--uses-later-evidence", action="store_true", help="relies on evidence or law from after the decision")
     s.add_argument("--list-kinds", action="store_true")
     s.set_defaults(func=cmd_cue)
+
+    s = sub.add_parser("statement", help="statements in support (21-4138) and lay/witness statements (21-10210)")
+    ssub = s.add_subparsers(dest="action", required=True)
+    n = ssub.add_parser("draft", help="draft a statement from an intake JSON file (see examples/)")
+    n.add_argument("intake")
+    n.add_argument("--format", choices=["memo", "form"], default="memo",
+                   help="memo: a certified memorandum (§ 3.200(b)); form: where each part goes on the VA form")
+    n.add_argument("--no-authorities", action="store_true", help="leave out the legal authority block")
+    n.add_argument("--out")
+    n.set_defaults(func=cmd_statement_draft)
+    n = ssub.add_parser("review", help="flag what weakens a written statement (plain text file)")
+    n.add_argument("file")
+    n.add_argument("--on-form", action="store_true", help="the text will go on the VA form, which has its own certification")
+    n.add_argument("--element", default="current_disability",
+                   help="the claim element it supports, e.g. in_service, current_disability, nexus")
+    n.add_argument("--onset", default="", help="symptom onset in the record, e.g. 2015, to check consistency")
+    n.set_defaults(func=cmd_statement_review)
 
     s = sub.add_parser("bva", help="Board reasoning sentences by rubric factor or pattern")
     g = s.add_mutually_exclusive_group(required=True)

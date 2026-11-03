@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-from . import cp_prep, letter, nexus, review_options, schedule
+from . import cp_prep, letter, nexus, review_options, schedule, statements
 from .evidence import Evidence, weigh
 from .ratings import Disability, combined_rating
 from .service_connection import THEORIES, TheoryAssessment, assess
@@ -27,6 +27,7 @@ class Claim:
     nexus_letter: str | None = None
     current_ratings: list = field(default_factory=list)
     decision: dict | None = None
+    statements: list = field(default_factory=list)
     base_dir: Path = Path(".")
 
     @classmethod
@@ -49,6 +50,7 @@ class ClaimReport:
     options: list[review_options.Option]
     notes: list[str]
     next_steps: list[str] = field(default_factory=list)
+    statement_reviews: list = field(default_factory=list)
 
 
 def _evidence(items: dict) -> dict[str, list[Evidence]]:
@@ -91,6 +93,15 @@ def run(claim: Claim, today: date | None = None) -> ClaimReport:
     if element and (claim.nexus_letter is None or weak_letter):
         letter_draft = letter.draft(letter.Intake(theory=claim.theory, **claim.intake))
 
+    statement_reviews = []
+    for item in claim.statements:
+        text = (claim.base_dir / item["file"]).read_text(encoding="utf-8")
+        weighed = statements.weigh_statement(text, item["element"], item.get("on_form", False),
+                                             claim.intake.get("symptom_onset", ""), f"Statement ({item['file']})")
+        statement_reviews.append((item, weighed))
+        if weighed.evidence is not None:
+            evidence.setdefault(item["element"], []).append(weighed.evidence)
+
     assessment = assess(claim.theory, evidence)
 
     prep, outlook, current = None, [], None
@@ -113,7 +124,8 @@ def run(claim: Claim, today: date | None = None) -> ClaimReport:
         for extra in (review_options.cue_hint(situation), review_options.court_note(situation)):
             if extra:
                 notes.append(extra)
-    report = ClaimReport(claim, assessment, letter_review, letter_draft, prep, outlook, current, problems, options, notes)
+    report = ClaimReport(claim, assessment, letter_review, letter_draft, prep, outlook, current, problems, options, notes,
+                         statement_reviews=statement_reviews)
     report.next_steps = _next_steps(report)
     return report
 
@@ -124,6 +136,16 @@ def _next_steps(report: ClaimReport) -> list[str]:
         if s.status != "established":
             steps.append(f"Strengthen {s.element.key.replace('_', ' ')} (§ {s.element.citation}): "
                          + "; ".join(s.element.evidence or ("evidence on this element",)) + ".")
+    for item, weighed in report.statement_reviews:
+        if weighed.evidence is None:
+            steps.append(f"Certify `{item['file']}`: add the certification, then sign and date it (§ 3.200(b)).")
+        elif weighed.review.problems:
+            steps.append(f"Strengthen `{item['file']}`: " + "; ".join(f.check.ask for f in weighed.review.problems))
+    lay_elements = [s for s in report.assessment.elements if s.status != "established"
+                    and any("statement" in e.lower() for e in s.element.evidence)]
+    if lay_elements and not report.statement_reviews:
+        steps.append("Get a lay/witness statement (a certified memo or VA Form 21-10210) from someone who saw it, for: "
+                     + ", ".join(s.element.key.replace("_", " ") for s in lay_elements) + ".")
     if report.letter_draft:
         why = "the current letter is weak" if report.letter_review else "there is no nexus letter yet"
         steps.append(f"Because {why}, give the clinician `nexus_checklist.md` and the draft in `nexus_draft.txt`.")
@@ -178,6 +200,13 @@ def markdown(report: ClaimReport) -> str:
                   f"Current combined rating: {report.current_combined}%.", "",
                   "| If this condition is rated | Combined rating would be |", "| --- | --- |"]
         lines += [f"| {r}% | {total}% |" for r, total in report.outlook]
+    if report.statement_reviews:
+        lines += ["", "## Statements", ""]
+        for item, weighed in report.statement_reviews:
+            gaps = "; ".join(f"[{f.status}] {f.check.key}" for f in weighed.review.problems) or "no gaps found"
+            counted = f"weight {weighed.weight}/100" if weighed.evidence is not None else "not counted"
+            lines.append(f"- `{item['file']}` on {item['element']}: {counted}; {gaps}")
+            lines += [f"  - {r}" for r in weighed.reasons]
     if report.options:
         lines += ["", "## 5. After the decision: review options", ""]
         if report.problems:
