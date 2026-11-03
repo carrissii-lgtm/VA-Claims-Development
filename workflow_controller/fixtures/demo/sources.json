@@ -1,0 +1,123 @@
+{
+ "sources_format": "source-manifest/1.0",
+ "source_root": "sources",
+ "documents": [
+  {
+   "document_id": "letter-2026",
+   "title": "Decision letter (sample)",
+   "path": "decision_letter.txt",
+   "sha256": "19a298202751a0b58025a4be623f065e6e083578d824283a1ec02d68103182c0",
+   "document_type": "decision_letter",
+   "role": "evidence",
+   "units": [
+    {
+     "unit_id": "letter",
+     "kind": "letter",
+     "start": {
+      "page": 1,
+      "line": 1
+     },
+     "end": {
+      "page": 2,
+      "line": 2
+     }
+    }
+   ]
+  },
+  {
+   "document_id": "exam-2025",
+   "title": "VA examination (sample)",
+   "path": "va_exam.txt",
+   "sha256": "2aaf51f6134627255aca185de407b66ab06418f1b5d17c4aeeae992511063b65",
+   "document_type": "va_exam",
+   "role": "evidence",
+   "units": [
+    {
+     "unit_id": "encounter-1",
+     "kind": "encounter",
+     "start": {
+      "page": 1,
+      "line": 2
+     },
+     "end": {
+      "page": 2,
+      "line": 2
+     }
+    }
+   ]
+  },
+  {
+   "document_id": "treatment-2025",
+   "title": "Treatment note (sample)",
+   "path": "treatment_note.txt",
+   "sha256": "06caf2f6bd3b7b089763c0d2fc7663cfb8d3046240f8d7d609f2ee62b34017d8",
+   "document_type": "treatment_note",
+   "role": "evidence",
+   "units": [
+    {
+     "unit_id": "encounter-1",
+     "kind": "encounter",
+     "start": {
+      "page": 1,
+      "line": 2
+     },
+     "end": {
+      "page": 1,
+      "line": 4
+     }
+    }
+   ]
+  },
+  {
+   "document_id": "str-records",
+   "title": "Service treatment records (sample; not supplied)",
+   "path": "str_records.txt",
+   "sha256": "83da3d029b5098a5310dffb41f1291c213e3a757c4b35a413edc47222fdac3df",
+   "document_type": "service_records",
+   "role": "evidence",
+   "units": null
+  },
+  {
+   "document_id": "answer-key",
+   "title": "Answer key (sample)",
+   "path": "answer_key.txt",
+   "sha256": "aa6ff6f9464da5a16bdce6d0acfc268c98eeba821e464d290886cc720b5f7894",
+   "document_type": "answer_key",
+   "role": "answer_key",
+   "units": null
+  },
+  {
+   "document_id": "prior-answer",
+   "title": "Earlier model answer (sample)",
+   "path": "prior_answer.txt",
+   "sha256": "6f87eb2c3f95a466776a4f0921acb9e2a47650064c56e14a9ed990e5b06a1ee3",
+   "document_type": "prior_output",
+   "role": "prior_output",
+   "units": null
+  },
+  {
+   "document_id": "reviewer-notes",
+   "title": "Reviewer notes (sample)",
+   "path": "reviewer_notes.txt",
+   "sha256": "56744af339e10972ad39c28a8d8b931bdfbde75c1916237ee7f119b3bcf2886c",
+   "document_type": "review_record",
+   "role": "review_record",
+   "units": null
+  },
+  {
+   "document_id": "api-secret",
+   "title": "Secret (fictional)",
+   "path": "secret.txt",
+   "sha256": "b9e8b4f874f0a92164751dfb6beb607c196450a5a6340fc68817f0da832e7f6c",
+   "document_type": "secret",
+   "role": "secret",
+   "units": null
+  }
+ ],
+ "referenced_not_supplied": [
+  {
+   "record": "Service treatment records (sample)",
+   "referenced_by": "letter-2026 page 2 line 1"
+  }
+ ]
+}

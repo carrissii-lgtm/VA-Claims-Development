@@ -1,0 +1,14 @@
+{
+ "$id": "model-request/1.0",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "required": [
+  "request_format",
+  "step_id",
+  "attempt",
+  "skill",
+  "messages",
+  "inputs"
+ ],
+ "title": "Model-visible request (saved exactly)",
+ "type": "object"
+}

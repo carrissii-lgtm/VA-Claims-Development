@@ -1,0 +1,55 @@
+{
+ "$id": "review-event/1.0",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "properties": {
+  "bindings": {
+   "required": [
+    "attempt_bindings_sha256",
+    "request_sha256",
+    "response_sha256",
+    "parsed_sha256",
+    "validation_reports"
+   ],
+   "type": "object"
+  },
+  "decisions": {
+   "items": {
+    "properties": {
+     "decision": {
+      "enum": [
+       "accept",
+       "reject",
+       "approve_exclusion",
+       "reject_exclusion"
+      ]
+     }
+    },
+    "required": [
+     "item_id",
+     "decision",
+     "reason"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  },
+  "signature": {
+   "description": "Verified by the review authority. The fictional authority used here is not production authentication.",
+   "type": "string"
+  }
+ },
+ "required": [
+  "review_format",
+  "review_id",
+  "step_id",
+  "attempt_id",
+  "reviewer_id",
+  "role",
+  "decided_at",
+  "bindings",
+  "decisions",
+  "signature"
+ ],
+ "title": "Independent review event",
+ "type": "object"
+}

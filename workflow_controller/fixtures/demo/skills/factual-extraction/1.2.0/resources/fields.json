@@ -1,0 +1,9 @@
+{
+ "fields": [
+  "initial_flexion",
+  "repetitions_flexion",
+  "flare_estimate_flexion",
+  "pain_report",
+  "in_service_injury"
+ ]
+}

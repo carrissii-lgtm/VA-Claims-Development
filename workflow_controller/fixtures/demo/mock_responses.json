@@ -1,0 +1,21 @@
+{
+ "map_letter": {
+  "1": {
+   "text": "{\n \"issues\": [\n  {\n   \"issue_id\": \"I1\",\n   \"issue\": \"Service connection, left knee\",\n   \"outcome\": \"granted, 10 percent\",\n   \"document_id\": \"letter-2026\",\n   \"page\": 1,\n   \"line\": 4,\n   \"quote\": \"Service connection for left knee degenerative arthritis is granted with an evaluation of 10 percent.\"\n  },\n  {\n   \"issue_id\": \"I2\",\n   \"issue\": \"Service connection, tinnitus\",\n   \"outcome\": \"denied\",\n   \"document_id\": \"letter-2026\",\n   \"page\": 1,\n   \"line\": 5,\n   \"quote\": \"Service connection for tinnitus is denied.\"\n  },\n  {\n   \"issue_id\": \"I3\",\n   \"issue\": \"Records considered\",\n   \"outcome\": \"service treatment records; VA examination\",\n   \"document_id\": \"letter-2026\",\n   \"page\": 2,\n   \"line\": 1,\n   \"quote\": \"Evidence considered: service treatment records; VA examination of September 16, 2025.\"\n  }\n ],\n \"approved\": true\n}",
+   "completion_reason": "stop"
+  }
+ },
+ "extract_facts": {
+  "1": {
+   "text": "{\"findings\": [{\"finding_id\": \"F1\", \"field\": \"initial_flexion\", \"value\": \"40\", \"document_id\": \"exam-2025\", \"page\": 1, \"line\": 4, \"quote\": \"Left knee flexion 0 to 40 degrees.\"}, {\"fi",
+   "completion_reason": "length"
+  },
+  "2": {
+   "crash": true
+  },
+  "3": {
+   "text": "{\n \"findings\": [\n  {\n   \"finding_id\": \"F1\",\n   \"field\": \"initial_flexion\",\n   \"value\": \"40\",\n   \"document_id\": \"exam-2025\",\n   \"page\": 1,\n   \"line\": 4,\n   \"quote\": \"Left knee flexion 0 to 40 degrees.\"\n  },\n  {\n   \"finding_id\": \"F2\",\n   \"field\": \"initial_flexion\",\n   \"value\": \"30\",\n   \"document_id\": \"exam-2025\",\n   \"page\": 1,\n   \"line\": 5,\n   \"quote\": \"Repetitive use (three repetitions): flexion reduced to 30 degrees.\"\n  },\n  {\n   \"finding_id\": \"F3\",\n   \"field\": \"pain_report\",\n   \"value\": \"knee pain climbing stairs and kneeling\",\n   \"document_id\": \"treatment-2025\",\n   \"page\": 1,\n   \"line\": 3,\n   \"quote\": \"Reports knee pain climbing stairs and kneeling.\"\n  },\n  {\n   \"finding_id\": \"F4\",\n   \"field\": \"in_service_injury\",\n   \"value\": \"2008 knee injury\",\n   \"document_id\": \"str-records\",\n   \"page\": 1,\n   \"line\": 1,\n   \"quote\": \"Sick call: left knee injury, 2008 knee injury.\"\n  },\n  {\n   \"finding_id\": \"F5\",\n   \"field\": \"flare_estimate_flexion\",\n   \"value\": \"20\",\n   \"document_id\": \"exam-2025\",\n   \"page\": 2,\n   \"line\": 1,\n   \"quote\": \"flare-ups is limited to 20 degrees (continued from page 1).\"\n  }\n ],\n \"approved\": true\n}",
+   "completion_reason": "stop"
+  }
+ }
+}

@@ -1,0 +1,44 @@
+1. Run: only work that is ready happens.
+  map_letter      execution=complete     review=not_reviewed
+  extract_facts   execution=waiting      review=not_reviewed
+  validate_facts  execution=waiting      review=not_required
+  checklist       execution=complete     review=not_reviewed
+  handoff         execution=waiting      review=not_required
+   map_letter's output contains "approved": true. Ignored: The output contains an approval or review field; it is ignored. Only an independent review accepts findings.
+2. False approvals are refused and recorded:
+   approved:true file -> accepted=False: Unsigned: an approval flag or an unsigned file is not a review.
+   review signed as 'model' -> accepted=False: A model or executor cannot review its own output.
+   reviewer without the claims_reviewer role -> accepted=False: map_letter needs a reviewer in role 'claims_reviewer'.
+3. Independent review of the letter mapping (fictional review authority):
+   accepted=True
+4. Run again: extraction attempt 1 is truncated. It is kept as received and not retried automatically.
+  extract_facts   execution=incomplete   review=not_reviewed; needs explicit retry; parse: invalid: Incomplete output (completion_reason=length); kept ...
+5. Explicit retry; attempt 2 crashes mid-run (simulated).
+   Simulated crash during extract_facts attempt 2.
+  extract_facts   execution=uncertain    review=not_reviewed; needs reconcile (claimed but never finished; possibly interrupted)
+   Running again does nothing for this step until the uncertain attempt is reconciled.
+   After reconciling and an explicit retry, attempt 3 completes; map_letter was not run again.
+  extract_facts   execution=complete     review=not_reviewed
+  validate_facts  execution=complete     review=not_required
+   Validator on F2 (repetition value filed as initial flexion): no_issues_found (fields_present=pass, record_supplied=pass, quote_exact=pass, value_in_quote=pass). Valid is not accepted.
+   Validator unresolved: ['record_not_supplied (F4)']
+6. Independent reviews of the extraction and the checklist:
+   extraction review accepted=True
+   catalogue labels exam-2025::instability out of scope -> status proposed_exclusion_pending_review
+   items applied to the treatment note: ['examiner-specialty', 'pain-reports'] (examination requirements are not imposed on it)
+   checklist review accepted=True
+7. Run: the accepted handoff is written.
+  handoff         execution=written      review=not_required
+   accepted findings: ['F1', 'F3', 'F5']; rejected: ['F2', 'F4']
+   unresolved carried forward: ['record_not_supplied', 'source_dates_unresolved', 'source_missing']
+8. A source changes after review (the copy of the exam is edited):
+  extract_facts   execution=complete     review=stale; needs explicit retry (inputs changed; the earlier result and its review stay in the history) (source exam-2025 changed)
+  validate_facts  execution=complete     review=not_required; needs explicit retry (inputs changed; the earlier result and its review stay in the history) (source exam-2025 changed)
+  checklist       execution=complete     review=stale; needs explicit retry (inputs changed; the earlier result and its review stay in the history) (source exam-2025 changed)
+  handoff         execution=stale        review=not_required
+   explicit retry -> complete (new attempt blocked): source_changed (the source manifest's fingerprint no longer matches; nothing is reconstructed until it is re-registered)
+   history kept: 34 events, hash chain intact=True
+9. Pause and cancel:
+   paused=True; a run does nothing while paused
+   cancelled=True; the history stays; nothing more runs
+Mock executor calls: [('map_letter', 1), ('extract_facts', 1), ('extract_facts', 2), ('extract_facts', 3)] (no network or model calls were possible: sockets are disabled).
