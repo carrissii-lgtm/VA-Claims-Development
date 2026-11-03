@@ -465,6 +465,37 @@ def cmd_package(args):
             print(_wrap(f"- {c.item}" + (f": {c.detail}" if c.detail else ""), "", "  "))
 
 
+def cmd_protect(args):
+    from datetime import date
+
+    from .protection import RatedDisability, amputation_cap, overlap_flags, protections, reduction_deadlines
+
+    today = date.today()
+    items = []
+    for spec in args.rating or []:
+        name, rating, since, sc_since, *code = spec.split(":")
+        items.append(RatedDisability(name, int(rating), date.fromisoformat(since), date.fromisoformat(sc_since),
+                                     code[0] if code else None))
+    for p in protections(items, today):
+        print(f"{p.name}:")
+        for s in p.status or ["no protection yet"]:
+            print(_wrap(s, "  - ", "    "))
+        for when, text, _ in p.upcoming:
+            print(_wrap(f"from {when:%B} {when.day}, {when.year}: {text}", "  - ", "    "))
+    if args.proposal_notice:
+        print("\nProposed reduction:")
+        for when, text, cite in reduction_deadlines(date.fromisoformat(args.proposal_notice)):
+            print(f"  - by {when:%B} {when.day}, {when.year}: {text} (§ {cite})")
+    codes = [i.code for i in items if i.code] + (args.code or [])
+    for flag in overlap_flags(codes):
+        print(_wrap(f"\nPossible double-counting, DCs {', '.join(flag.codes)}: {flag.reason} (§ {flag.citation})"))
+    if args.extremity and args.amputation_code:
+        combined, cap, over = amputation_cap([int(x) for x in args.extremity.split(",")], args.amputation_code)
+        verdict = "exceeds" if over else "is within"
+        print(_wrap(f"\nAmputation rule: this extremity's combined value {combined} {verdict} the {cap}% rating for "
+                    f"amputation at DC {args.amputation_code} (§ 4.68)."))
+
+
 def cmd_bva(args):
     found = bva.factor_examples(args.factor, args.limit) if args.factor else bva.search(args.pattern, limit=args.limit)
     if args.factor:
@@ -639,6 +670,14 @@ def main(argv=None):
     s.add_argument("--aid-attendance", action="store_true")
     s.add_argument("--records-release", action="store_true", help="private records VA should request")
     s.set_defaults(func=cmd_package)
+
+    s = sub.add_parser("protect", help="rating protections, reduction deadlines, double-counting and amputation checks")
+    s.add_argument("--rating", action="append", help="NAME:RATING:RATED_SINCE:SC_SINCE[:DC], dates YYYY-MM-DD")
+    s.add_argument("--proposal-notice", help="date of a proposed-reduction notice, YYYY-MM-DD")
+    s.add_argument("--code", action="append", help="another diagnostic code to check for double-counting")
+    s.add_argument("--extremity", help="ratings for one extremity, e.g. 30,20")
+    s.add_argument("--amputation-code", help="amputation DC for the elective level, e.g. 5165")
+    s.set_defaults(func=cmd_protect)
 
     s = sub.add_parser("prep", help="C&P exam prep sheet for a diagnostic code")
     s.add_argument("code")

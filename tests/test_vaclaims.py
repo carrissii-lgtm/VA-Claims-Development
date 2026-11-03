@@ -679,5 +679,28 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(names, {"evidence_index.md", "cover_memo.txt", "pre_submission_check.md"})
 
 
+class ProtectionTests(unittest.TestCase):
+    def test_protections_and_deadlines(self):
+        from vaclaims.protection import RatedDisability, protections, reduction_deadlines
+
+        p = protections([RatedDisability("PTSD", 50, date(2013, 1, 1), date(2013, 1, 1))], date(2026, 11, 3))[0]
+        self.assertEqual({c for c in ("3.344(c)", "3.957") if any(c in s for s in p.status)}, {"3.344(c)", "3.957"})
+        self.assertEqual(p.upcoming[0][:1], (date(2033, 1, 1),))
+        deadlines = reduction_deadlines(date(2026, 11, 1))
+        self.assertEqual([d for d, _, _ in deadlines], [date(2026, 12, 1), date(2026, 12, 31)])
+        cfr = default_cfr()
+        self.assertIn("within 30 days", cfr.quote("3.105(i)(1)"))
+        self.assertIn("60 days", cfr.quote("3.105(e)"))
+        for cite in ("3.344(c)", "3.957", "3.951(b)", "4.14", "4.68"):
+            self.assertTrue(cfr.exists(cite), cite)
+
+    def test_overlap_and_amputation(self):
+        from vaclaims.protection import amputation_cap, overlap_flags
+
+        self.assertEqual([f.codes for f in overlap_flags(["9411", "9434", "5260"])], [["9411", "9434"]])
+        self.assertEqual(amputation_cap([30, 20], "5165"), (44, 40, True))
+        self.assertIn("40 percent evaluation, diagnostic code 5165", " ".join(default_cfr().quote("4.68").split()))
+
+
 if __name__ == "__main__":
     unittest.main()
