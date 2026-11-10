@@ -56,6 +56,30 @@ class ClassifierTests(unittest.TestCase):
         self.assertIs(classify(s, AS_OF), Course.RESOLVED)
 
 
+class HandleDdxTests(unittest.TestCase):
+    def test_round_trip_from_json_payload(self):
+        from meddiff.api import handle_ddx
+
+        payload = {
+            "as_of": "2026-11-10",
+            "symptoms": [
+                {"name_key": "dizziness", "label": "Dizziness", "body_system": "neuro",
+                 "onset": "2026-09-10", "severity": 3},
+                {"name_key": "nausea", "label": "Nausea", "body_system": "gi",
+                 "onset": "2026-09-10", "severity": 3},
+            ],
+            "medications": [{"name": "Prozac", "dose": "40mg", "start": "2026-10-15"}],
+            "surgeries": [{"procedure": "Lap chole", "date": "2022-08-12", "body_system": "biliary"}],
+            "labs": [{"name_key": "sodium", "value": 132, "unit": "mEq/L",
+                      "date": "2026-10-02", "ref_low": 136, "ref_high": 145}],
+        }
+        out = handle_ddx(payload)
+        self.assertEqual(out["ranked"][0]["name"], "Drug-induced hyponatremia (SIADH)")
+        flagged = {f["symptom_key"] for f in out["drug_flags"]}
+        self.assertEqual(flagged, {"nausea", "dizziness"})
+        self.assertIn("disclaimer", out)
+
+
 class DdxEngineTests(unittest.TestCase):
     def test_sodium_and_fluoxetine_put_siadh_on_top_of_drug_candidates(self):
         ranked = score(_history(), AS_OF)
