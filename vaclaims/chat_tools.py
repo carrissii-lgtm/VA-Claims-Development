@@ -38,7 +38,14 @@ TOOLS = [
 
 
 def call_tool(name: str, args: dict, today: date | None = None) -> str:
-    """Run one tool call and return markdown (or a JSON error) for the chat model to show."""
+    """Run one tool call and return markdown (or a JSON error) for the chat model to show. The result is redacted
+    (`vaclaims.cloud_gate.scrub`) because the chat model may run in the cloud."""
+    from .cloud_gate import scrub
+
+    return scrub(_run_tool(name, args, today))
+
+
+def _run_tool(name: str, args: dict, today: date | None = None) -> str:
     try:
         if name == "audit_decision":
             context = {k: v for k, v in args.items() if k != "letter_text"}
