@@ -77,24 +77,28 @@ not infer, add, or correct anything. Return exactly this shape:
 Use "problems" only for reasons the letter states; leave it empty if none apply."""
 
 
-def ai_read(text: str, client=None, model: str = "claude-opus-5-5") -> LetterReading:
+def ai_read(text: str, client=None, model: str = "claude-opus-5-5",
+            names: list[str] | tuple[str, ...] = ()) -> LetterReading:
     """Read a letter with Claude, for wording the pattern matcher misses. Needs the anthropic package and credentials.
-    The result is checked: dates, findings, and reasons must appear in the letter, and problems must be known keys."""
+    The result is checked: dates, findings, and reasons must appear in the letter, and problems must be known keys.
+    Identifiers are redacted locally before sending (`vaclaims.cloud_gate`) and restored in the reply; pass `names`
+    (the veteran, family, clinicians) to redact names the patterns cannot recognize on their own."""
     import json
+
+    from . import cloud_gate
 
     if client is None:
         import anthropic
 
         client = anthropic.Anthropic()
-    response = client.beta.messages.create(
-        model=model, max_tokens=8000, betas=["server-side-fallback-2026-07-01"], fallbacks="default",
-        output_config={"effort": "medium"}, system=AI_SYSTEM,
-        messages=[{"role": "user", "content": f"Decision letter:\n\n{text}"}],
+    response, key = cloud_gate.send(
+        client, model=model, max_tokens=8000, betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+        output_config={"effort": "medium"}, system=AI_SYSTEM, user=f"Decision letter:\n\n{text}", names=names,
     )
     if response.stop_reason in ("refusal", "max_tokens"):
         raise RuntimeError(f"The AI reader stopped ({response.stop_reason}); use the pattern reader instead.")
     raw = "".join(b.text for b in response.content if b.type == "text").strip()
-    return verify_reading(text, json.loads(raw[raw.find("{"): raw.rfind("}") + 1]))
+    return verify_reading(text, cloud_gate.restore(json.loads(raw[raw.find("{"): raw.rfind("}") + 1]), key))
 
 
 def verify_reading(text: str, data: dict) -> LetterReading:

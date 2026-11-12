@@ -173,33 +173,36 @@ class DraftRefused(RuntimeError):
 
 
 def ai_draft(intake: Intake, client=None, model: str = MODEL) -> str:
-    """Polish the template draft with Claude. Requires the `anthropic` package and Anthropic credentials."""
+    """Polish the template draft with Claude. Requires the `anthropic` package and Anthropic credentials.
+    Identifiers and the veteran's name are redacted locally before sending (`vaclaims.cloud_gate`) and restored in
+    the reply; nothing is sent if any identifier remains."""
+    from . import cloud_gate
+
     if client is None:
         import anthropic
 
         client = anthropic.Anthropic()
     template = template_draft(intake)
     items = "\n".join(f"- {i.ask}" for i in checklist(intake.theory))
-    response = client.beta.messages.create(
+    response, key = cloud_gate.send(
+        client,
         model=model,
         max_tokens=16000,
         betas=["server-side-fallback-2026-07-01"],
         fallbacks="default",
         output_config={"effort": "high"},
         system=SYSTEM_PROMPT,
-        messages=[{
-            "role": "user",
-            "content": (f"Veteran intake (JSON):\n{json.dumps(asdict(intake), indent=1)}\n\n"
-                        f"What the finished letter must contain:\n{items}\n\n"
-                        f"Template draft to rewrite:\n{template}"),
-        }],
+        user=(f"Veteran intake (JSON):\n{json.dumps(asdict(intake), indent=1)}\n\n"
+              f"What the finished letter must contain:\n{items}\n\n"
+              f"Template draft to rewrite:\n{template}"),
+        names=[intake.veteran_name],
     )
     if response.stop_reason == "refusal":
         raise DraftRefused("The model declined to draft this letter; use the template draft instead.")
     if response.stop_reason == "max_tokens":
         raise RuntimeError("The draft was cut off; use the template draft or try again.")
     text = "".join(block.text for block in response.content if block.type == "text").strip()
-    return _enforce_rules(text) + "\n"
+    return _enforce_rules(cloud_gate.restore(text, key)) + "\n"
 
 
 def _enforce_rules(text: str) -> str:

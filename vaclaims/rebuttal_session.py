@@ -176,7 +176,15 @@ TOOLS = [
 
 
 def call_tool(s: Session, name: str, args: dict) -> str:
-    """Run one tool call against the session and return text for the chat model."""
+    """Run one tool call against the session and return text for the chat model. The result is redacted
+    (`vaclaims.cloud_gate.scrub`), including the veteran's name, because it may go to a cloud model and can quote the
+    local decision letter and exam report. `python -m vaclaims rebuttal` renders the full memo locally."""
+    from .cloud_gate import scrub
+
+    return scrub(_run_tool(s, name, args), [s.input.get("veteran_name") or ""])
+
+
+def _run_tool(s: Session, name: str, args: dict) -> str:
     try:
         if name == "next_question":
             c = next_question(s)

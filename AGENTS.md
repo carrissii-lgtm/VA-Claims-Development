@@ -52,4 +52,7 @@ decisions. The output helps veterans and their representatives; it is not legal 
 ## Network
 
 Most commands work offline. These need network access: `fetch` and `cite --as-of` (www.ecfr.gov, www.govinfo.gov),
-and `nexus draft --ai` (Anthropic API and credentials). Tests do not need network.
+and `nexus draft --ai` / `read-letter --ai` (Anthropic API and credentials). Tests do not need network.
+- Every request to a cloud model must go through `vaclaims.cloud_gate.send`, which redacts identifiers locally and
+  refuses to send if any remain; never call a model client directly (`tests/test_cloud_gate.py` checks this).
+  Chat tool results must pass through `cloud_gate.scrub`.

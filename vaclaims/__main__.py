@@ -317,7 +317,7 @@ def cmd_read_letter(args):
 
             reading = verify_reading(text, _json.loads(Path(args.reading).read_text(encoding="utf-8")))
         else:
-            reading = ai_read(text) if args.ai else read(text)
+            reading = ai_read(text, names=args.name or []) if args.ai else read(text)
     except ImportError:
         sys.exit("The AI reader needs the anthropic package: pip install anthropic")
     print(f"Decision date: {reading.decision_date or 'not found'}\n\nIssues decided:")
@@ -562,11 +562,13 @@ def cmd_rebuttal_session(args):
                                                         "page": args.page, "shows": args.shows, "note": args.note})
     elif args.action == "add":
         result = call_tool(session, "add_user_point", {"text": args.text})
+    elif args.out:
+        from .rebuttal_session import memo
+
+        Path(args.out).write_text(memo(session), encoding="utf-8")  # local file: the full, unredacted memo
+        result = _json.dumps({"wrote": args.out})
     else:
         result = call_tool(session, "render_memo", {})
-        if args.out:
-            Path(args.out).write_text(result, encoding="utf-8")
-            result = _json.dumps({"wrote": args.out})
     session.save(args.session)
     print(result)
 
@@ -767,7 +769,9 @@ def main(argv=None):
     s = sub.add_parser("read-letter", help="read a VA decision letter (text) and suggest the review option")
     s.add_argument("file")
     s.add_argument("--decision", default="initial", choices=["initial", "supplemental", "higher_level_review", "board"])
-    s.add_argument("--ai", action="store_true", help="read with Claude (needs anthropic package and API key)")
+    s.add_argument("--ai", action="store_true", help="read with Claude (needs anthropic package and API key); "
+                   "identifiers are redacted locally first")
+    s.add_argument("--name", action="append", help="a name to redact before --ai sends the letter (repeatable)")
     s.add_argument("--reading", help="JSON reading produced by another AI such as ChatGPT (see prompts/); it is checked "
                                      "against the letter")
     s.set_defaults(func=cmd_read_letter)
